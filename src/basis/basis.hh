@@ -18,7 +18,11 @@ class Basis
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Documentation TODO
+  //! Constructor & destructor
+  explicit Basis(DataSet& data);
+  virtual ~Basis() = default;
+
+  //! Evaluates basis functions for each method, see documentation under each method's header file
   virtual std::vector<double> evaluate_basis(double x);
 
   /* ------------------------------------------------------------------------ */
@@ -27,7 +31,7 @@ public:
 
 protected:
   //! Documentation TODO
-  DataSet dataSet;
+  DataSet& dataSet;
 };
 
 /* -------------------------------------------------------------------------- */

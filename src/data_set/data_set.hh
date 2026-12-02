@@ -1,43 +1,14 @@
-#ifndef __DATA_SET__HH__
-#define __DATA_SET__HH__
+#pragma once
 
-/* -------------------------------------------------------------------------- */
-#include "../types/data_point.hh"
 #include "../types/interval.hh"
-
 #include <cstddef>
 
-/**
-  * Documentation TODO
-  */
-
-class DataSet{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
+// Read-only view of samples with strictly increasing x coordinates.
+class DataSet {
 public:
-
-  //! Documentation TODO
-  virtual ~DataSet();
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  virtual Interval get_sample_interval(double x);
-  //! Documentation TODO
-  virtual std::size_t size();
-  //! Documentation TODO
-  virtual DataPoint get_point(std::size_t index);
-  //! Documentation TODO
-  virtual Interval get_bounds();
-
+    virtual ~DataSet() = 0;
+    virtual std::size_t size() const = 0;
+    virtual DataPoint get_point(std::size_t index) const = 0;
+    virtual Interval get_sample_interval(double x) const = 0;
+    virtual Interval get_bounds() const = 0;
 };
-
-/* -------------------------------------------------------------------------- */
-#endif //__DATA_SET__HH__

@@ -1,66 +1,22 @@
-#ifndef __DISK_DATA_SET__HH__
-#define __DISK_DATA_SET__HH__
-
-/* -------------------------------------------------------------------------- */
-#include "../streamable/streamable.hh"
-#include "../types/data_point.hh"
-#include "../types/interval.hh"
+#pragma once
 #include "data_set.hh"
+#include "../streamable/binary_records.hh"
+#include "../streamable/streamable.hh"
 
-#include <cstddef>
-#include <string>
-#include <vector>
-
-/**
-  * Documentation TODO
-  */
-
-class DiskDataSet: public DataSet, public Streamable{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
+// Input is a headerless sequence of finite native double pairs (x, y),
+// sorted by strictly increasing x. Only knots inside the closed range are visible.
+class DiskDataSet : public DataSet, public Streamable<DataPoint> {
 public:
-
-  //! Documentation TODO
-  DiskDataSet(std::string filePath, Interval bounds);
-  //! Documentation TODO
-  ~DiskDataSet();
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  Interval get_sample_interval(double x);
-  //! Documentation TODO
-  std::size_t size();
-  //! Documentation TODO
-  DataPoint get_point(std::size_t index);
-  //! Documentation TODO
-  Interval get_bounds();
-
+    DiskDataSet(const std::string& filePath, Interval range);
+    std::size_t size() const override { return length; }
+    DataPoint get_point(std::size_t index) const override;
+    Interval get_sample_interval(double x) const override;
+    Interval get_bounds() const override;
+    // A block of k spline intervals contains k+1 knots, sharing its last knot
+    // with the next block. Fewer than two knots yields no intervals.
+    std::vector<DataPoint> chunk_streamer(std::size_t count = 4096) override;
+    void rewind() override { nextInterval = 0; }
 private:
-
-  //! Documentation TODO
-  std::vector<DataPoint> chunk_streamer();
-
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-private:
-
-  //!Documentation TODO
-  Interval bounds;
-  //!Documentation TODO
-  std::string dataFilePath;
-
+    BinaryRecords<DataPoint> records;
+    std::size_t offset{}, length, nextInterval{};
 };
-
-/* -------------------------------------------------------------------------- */
-#endif //__DISK_DATA_SET__HH__

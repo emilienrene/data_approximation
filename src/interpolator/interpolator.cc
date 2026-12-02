@@ -1,33 +1,19 @@
 #include "interpolator.hh"
 #include "../data_set/data_set.hh"
 
-#include <optional>
-#include <utility>
+/* -------------------------------------------------------------------------- */
+
+Interpolator::Interpolator(DataSet& data)
+    : dataSet(data)
+{
+
+}
 
 /* -------------------------------------------------------------------------- */
 
- Interpolator::Interpolator(DataSet data) : dataSet(std::move(data)){
-
+const DataSet& Interpolator::get_data_set()
+{
+    return dataSet;
 }
 
-
-
-/* --------------------------------------------------------------------------- */
-
-std::optional<double> Interpolator::compute(double x){
-
-}
-
-
-
-/* --------------------------------------------------------------------------- */
-
-const DataSet& Interpolator::get_data_set(){
-
-}
-
-
-
-/* --------------------------------------------------------------------------- */
-
-
+/* -------------------------------------------------------------------------- */

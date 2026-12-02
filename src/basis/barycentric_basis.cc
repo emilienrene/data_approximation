@@ -21,7 +21,7 @@ std::vector<double> BarycentricBasis::evaluate_basis(double x)
         }
 
         if (next > rightBound.x) {
-            std::cout << "Right bound is not a sample; stopping at previous point.\n";
+            std::cerr << "Right bound is not a sample; stopping at previous point.\n";
             break;
         }
 

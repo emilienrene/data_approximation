@@ -4,45 +4,34 @@
 /* -------------------------------------------------------------------------- */
 #include "../data_set/data_set.hh"
 
-#include <optional>
-#include <utility>
-
 /**
-  * Documentation TODO
-  */
+ * Documentation TODO
+ */
 
-class Interpolator{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  Interpolator(DataSet data) : dataSet(std::move(data));
+class Interpolator
+{
 
   /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
+  /* Methods                                                                   */
   /* ------------------------------------------------------------------------ */
 
 public:
+  //! Documentation TODO
+  explicit Interpolator(DataSet& data);
+  virtual ~Interpolator() = default;
 
   //! Documentation TODO
-  virtual std::optional<double> compute(double x);
+  virtual DataPoint compute(double x) = 0;
   //! Documentation TODO
   const DataSet& get_data_set();
 
-
   /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
+  /* Members                                                                   */
   /* ------------------------------------------------------------------------ */
 
 protected:
-
-  //!Documentation TODO
-  DataSet dataSet;
-
+  //! Documentation TODO
+  DataSet& dataSet;
 };
 
 /* -------------------------------------------------------------------------- */

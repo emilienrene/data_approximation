@@ -24,6 +24,13 @@ public:
   //! This method takes an x-coordinate as input, then returns the correct basis functions computed at that specific x-point, sorted in a vector such as [basis_1(x), basis_2(x)].
   std::vector<double> evaluate_basis(double x);
 
+
+  /* ------------------------------------------------------------------------ */
+  /* Members                                                                  */
+  /* ------------------------------------------------------------------------ */
+
+private:
+
   //! These members are the bounds within which the interpolator builds the interpolation function
   DataPoint leftBound;
   DataPoint rightBound;

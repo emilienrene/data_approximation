@@ -9,17 +9,17 @@
 #include <vector>
 
 /**
-  * The Barycentric Interpolator object can compute the y-coordinate associated with a queried x-coordinate using the basis module 
-  */
+ * The Barycentric Interpolator object can compute the y-coordinate associated with a queried x-coordinate using the basis module
+ */
 
-class Barycentric: public Interpolator{
+class Barycentric : public Interpolator
+{
 
   /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
+  /* Methods                                                                   */
   /* ------------------------------------------------------------------------ */
 
 public:
-
   //! Method which computes the y-coordinate associated with the queried x-coordinate based on coefficients and basis/
   DataPoint compute(double x);
 
@@ -29,19 +29,20 @@ public:
   //! Method which collects sample y-values in increasing x order within the bounds
   void compute_coefficients(DataPoint leftBound, DataPoint rightBound);
 
-
   /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
+  /* Members                                                                   */
   /* ------------------------------------------------------------------------ */
 
 private:
-
   //! Vector containing the basis function values which are weighted by their respective coefficients
   BarycentricBasis basis;
 
   //! Vector containing the coefficients which are used to weight each basis function
   std::vector<double> coefficients;
 
+  //! These members are the bounds within which the interpolator builds the interpolation function
+  DataPoint leftBound;
+  DataPoint rightBound;
 };
 
 /* -------------------------------------------------------------------------- */

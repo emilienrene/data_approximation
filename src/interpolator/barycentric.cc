@@ -1,6 +1,7 @@
 #include "barycentric.hh"
 #include "../basis/barycentric_basis.hh"
 #include "../types/data_point.hh"
+
 #include <iostream>
 #include <stdexcept>
 
@@ -21,6 +22,8 @@ DataPoint Barycentric::compute(double x)
     return DataPoint{x, y};
 }
 
+/* -------------------------------------------------------------------------- */
+
 void Barycentric::compute_coefficients(DataPoint leftBound, DataPoint rightBound)
 {
     if (leftBound.x > rightBound.x) {
@@ -39,7 +42,7 @@ void Barycentric::compute_coefficients(DataPoint leftBound, DataPoint rightBound
             throw std::runtime_error("Dataset traversal did not advance.");
         }
         if (next.x > rightBound.x) {
-            std::cout << "Right bound is not a sample; stopping at previous point.\n";
+            std::cerr << "Right bound is not a sample; stopping at previous point.\n";
             break;
         }
 
@@ -48,6 +51,8 @@ void Barycentric::compute_coefficients(DataPoint leftBound, DataPoint rightBound
     }
     coefficients = std::move(nodes);
 }
+
+/* -------------------------------------------------------------------------- */
 
 Barycentric::Barycentric(DataSet& data, DataPoint left, DataPoint right)
     : Interpolator(data), basis(dataSet, left, right)

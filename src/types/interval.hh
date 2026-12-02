@@ -1,3 +1,5 @@
+#include "data_point.hh"
+
 #ifndef __INTERVAL__HH__
 #define __INTERVAL__HH__
 
@@ -16,9 +18,9 @@ class Interval{
 public:
 
   //!Documentation TODO
-  double leftBound;
+  DataPoint leftBound;
   //!Documentation TODO
-  double rightBound;
+  DataPoint rightBound;
 
 };
 

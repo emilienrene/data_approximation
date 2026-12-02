@@ -18,11 +18,15 @@ class BarycentricBasis : public Basis
   /* ------------------------------------------------------------------------ */
 
 public:
+  //! Constructor which initiates an interval over which the interpolator will be built
+  BarycentricBasis(DataSet& data, DataPoint left, DataPoint right);
+
   //! This method takes an x-coordinate as input, then returns the correct basis functions computed at that specific x-point, sorted in a vector such as [basis_1(x), basis_2(x)].
   std::vector<double> evaluate_basis(double x);
+
   //! These members are the bounds within which the interpolator builds the interpolation function
-  double leftBound;
-  double rightBound;
+  DataPoint leftBound;
+  DataPoint rightBound;
 
 /* -------------------------------------------------------------------------- */
 };

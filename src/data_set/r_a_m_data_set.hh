@@ -1,59 +1,14 @@
-#ifndef __R_A_M_DATA_SET__HH__
-#define __R_A_M_DATA_SET__HH__
-
-/* -------------------------------------------------------------------------- */
-#include "../types/data_point.hh"
-#include "../types/interval.hh"
+#pragma once
 #include "data_set.hh"
-
-#include <cstddef>
 #include <vector>
 
-/**
-  * Documentation TODO
-  */
-
-class RAMDataSet: public DataSet{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
+class RAMDataSet : public DataSet {
 public:
-
-  //! Documentation TODO
-  RAMDataSet(std::vector<DataPoint> data, Interval bounds);
-  //! Documentation TODO
-  ~RAMDataSet();
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  Interval get_sample_interval(double x);
-  //! Documentation TODO
-  std::size_t size();
-  //! Documentation TODO
-  DataPoint get_point(std::size_t index);
-  //! Documentation TODO
-  Interval get_bounds();
-
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
+    RAMDataSet(std::vector<DataPoint> points, Interval range);
+    std::size_t size() const override { return data.size(); }
+    DataPoint get_point(std::size_t index) const override { return data.at(index); }
+    Interval get_sample_interval(double x) const override;
+    Interval get_bounds() const override;
 private:
-
-  //!Documentation TODO
-  Interval bounds;
-  //!Documentation TODO
-  std::vector<DataPoint> data;
-
+    std::vector<DataPoint> data;
 };
-
-/* -------------------------------------------------------------------------- */
-#endif //__R_A_M_DATA_SET__HH__

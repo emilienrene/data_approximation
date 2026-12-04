@@ -25,7 +25,7 @@ public:
   TestDataSet(std::initializer_list<DataPoint> points) : samples(points) {}
 
   //! At an interior node choose its right interval; at the final node choose the last interval.
-  Interval get_sample_interval(double x) override
+  Interval get_sample_interval(double x) const override
   {
       if (samples.size() < 2 || x < samples.front().x || x > samples.back().x) {
           throw std::out_of_range("Test query has no sample interval.");
@@ -39,9 +39,9 @@ public:
   }
 
   //! Expose the valid fixture through the production DataSet interface.
-  std::size_t size() override { return samples.size(); }
-  DataPoint get_point(std::size_t index) override { return samples.at(index); }
-  Interval get_bounds() override { return Interval{samples.front(), samples.back()}; }
+  std::size_t size() const override { return samples.size(); }
+  DataPoint get_point(std::size_t index) const override { return samples.at(index); }
+  Interval get_bounds() const override { return Interval{samples.front(), samples.back()}; }
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */

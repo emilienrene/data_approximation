@@ -1,44 +1,15 @@
-#ifndef __STREAMABLE__HH__
-#define __STREAMABLE__HH__
+#pragma once
+#include <cstddef>
+#include <vector>
 
-/* -------------------------------------------------------------------------- */
-#include <string>
-
-/**
-  * Documentation TODO
-  */
-
-class Streamable{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
+// Each step returns at most count records. An empty result signals EOF.
+template<class Record>
+class Streamable {
 public:
-
-  //! Documentation TODO
-  virtual ~Streamable();
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  virtual typename chunk_streamer();
-
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-protected:
-
-  //!Documentation TODO
-  std::string filePath;
-
+    virtual ~Streamable() = 0;
+    virtual std::vector<Record> chunk_streamer(std::size_t count = 4096) = 0;
+    virtual void rewind() = 0;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //__STREAMABLE__HH__
+template<class Record>
+Streamable<Record>::~Streamable() = default;

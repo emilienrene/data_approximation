@@ -1,0 +1,34 @@
+/* -------------------------------------------------------------------------- */
+#include "interpolator_test.hh"
+#include "lagrange_test.hh"
+#include "barycentric_test.hh"
+#include "cubic_splines_test.hh"
+#include "natural_splines_test.hh"
+
+/* -------------------------------------------------------------------------- */
+
+//! Master test entry point for the interpolator module.
+int main(int argc, char* argv[])
+{
+    return TestSupport::run(argc, argv, {
+        {"InterpolatorTest.reference_and_dispatch", InterpolatorTest::reference_and_dispatch},
+        {"InterpolatorTest.virtual_destruction", InterpolatorTest::virtual_destruction},
+        {"LagrangeTest.linear_reproduction", LagrangeTest::linear_reproduction},
+        {"LagrangeTest.changing_coefficients", LagrangeTest::changing_coefficients},
+        {"BarycentricTest.polynomial_reproduction", BarycentricTest::polynomial_reproduction},
+        {"BarycentricTest.selected_bounds", BarycentricTest::selected_bounds},
+        {"BarycentricTest.constant_reproduction", BarycentricTest::constant_reproduction},
+        {"CubicSplinesTest.boundary_dispatch_and_quadratic", CubicSplinesTest::boundary_dispatch_and_quadratic},
+        {"CubicSplinesTest.nonzero_interval_origin", CubicSplinesTest::nonzero_interval_origin},
+        {"NaturalSplinesTest.selected_bounds", NaturalSplinesTest::selected_bounds},
+        {"NaturalSplinesTest.query_bounds", NaturalSplinesTest::query_bounds},
+        {"NaturalSplinesTest.bounds_between_samples", NaturalSplinesTest::bounds_between_samples},
+        {"NaturalSplinesTest.insufficient_samples", NaturalSplinesTest::insufficient_samples},
+        {"NaturalSplinesTest.known_curve", NaturalSplinesTest::known_curve},
+        {"NaturalSplinesTest.two_point_line", NaturalSplinesTest::two_point_line},
+        {"NaturalSplinesTest.nonuniform_affine", NaturalSplinesTest::nonuniform_affine},
+        {"NaturalSplinesTest.smoothness_and_natural_ends", NaturalSplinesTest::smoothness_and_natural_ends}
+    });
+}
+
+/* -------------------------------------------------------------------------- */

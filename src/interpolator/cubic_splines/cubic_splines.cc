@@ -9,6 +9,13 @@
 
 DataPoint CubicSplines::compute(double x)
 {
+    if (x < leftBound.x || x > rightBound.x) {
+        throw std::out_of_range("Query is outside the selected spline domain.");
+    }
+    if (x == rightBound.x) {
+        return DataPoint{x, rightBound.y};
+    }
+
     Interval interval = dataSet.get_sample_interval(x);
     const auto& local = coefficients.at(interval.leftBound.x);
     std::vector<double> values = basis.evaluate_basis(x);
@@ -47,7 +54,9 @@ void CubicSplines::compute_coefficients(DataPoint leftBound, DataPoint rightBoun
     const std::size_t count = dataSet.size();
     for (std::size_t i = 0; i < count; ++i) {
         DataPoint point = dataSet.get_point(i);
-        samples.push_back(point);
+        if (point.x >= leftBound.x && point.x <= rightBound.x) {
+            samples.push_back(point);
+        }
     }
 
     if (samples.size() < 2) {
@@ -111,6 +120,9 @@ void CubicSplines::compute_coefficients(DataPoint leftBound, DataPoint rightBoun
             (M[i + 1] - M[i]) / (6.0 * h[i])
         };
     }
+
+    this->leftBound = samples.front();
+    this->rightBound = samples.back();
 
 }
 

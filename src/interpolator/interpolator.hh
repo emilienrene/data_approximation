@@ -5,7 +5,7 @@
 #include "../data_set/data_set.hh"
 
 /**
- * Documentation TODO
+ * Generic parent object Interpolator
  */
 
 class Interpolator
@@ -16,21 +16,19 @@ class Interpolator
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Documentation TODO
+  //! Constructor and destructor
   explicit Interpolator(DataSet& data);
   virtual ~Interpolator() = default;
 
-  //! Documentation TODO
+  //! Virtual method to compute an y-coordinate for a queried x-coordinate
   virtual DataPoint compute(double x) = 0;
-  //! Documentation TODO
-  const DataSet& get_data_set();
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                   */
   /* ------------------------------------------------------------------------ */
 
 protected:
-  //! Documentation TODO
+  //! Reference to the pre-existing DataSet object
   DataSet& dataSet;
 };
 

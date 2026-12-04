@@ -5,22 +5,22 @@
 #include "visualizer.hh"
 
 /**
-  * Documentation TODO
-  */
+ * Display the shared interpolated dataset using Gnuplot.
+ */
 
-class GNUPlot: public Visualizer{
+class GNUPlot : public Visualizer
+{
 
   /* ------------------------------------------------------------------------ */
   /* Methods                                                                  */
   /* ------------------------------------------------------------------------ */
 
 public:
+  //! Inherit the constructor which prepares the interpolated dataset.
+  using Visualizer::Visualizer;
 
-  //! Documentation TODO
-  void plot();
-  //! Documentation TODO
-  virtual InterpolatedData generate_dataset();
-
+  //! Display a connected curve and throw if Gnuplot cannot complete the plot.
+  void plot() override;
 };
 
 /* -------------------------------------------------------------------------- */

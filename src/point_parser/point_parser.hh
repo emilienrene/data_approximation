@@ -1,47 +1,14 @@
-#ifndef __POINT_PARSER__HH__
-#define __POINT_PARSER__HH__
+#pragma once
 
-/* -------------------------------------------------------------------------- */
-#include <fstream>
+#include "../types/data_point.hh"
+#include <istream>
 #include <optional>
 
-/**
-  * Documentation TODO
-  */
-
-class PointParser{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
+class PointParser {
 public:
-
-  //! Documentation TODO
-  PointParser(std::ifstream& input);
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  virtual void begin(std::ifstream& input);
-  //! Documentation TODO
-  virtual std::optional<Point> readNext();
-
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-protected:
-
-  //!Documentation TODO
-  std::ifstream input;
-
+    virtual ~PointParser() = default;
+    // Borrow the stream starting at its current position.
+    virtual void begin(std::istream& input) = 0;
+    // Return one finite sample, or nullopt at a clean end of input.
+    virtual std::optional<DataPoint> readNext() = 0;
 };
-
-/* -------------------------------------------------------------------------- */
-#endif //__POINT_PARSER__HH__

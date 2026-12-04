@@ -1,4 +1,4 @@
-#include "sorted_samples.hh"
+#include "sample_lookup.hh"
 #include <algorithm>
 #include <stdexcept>
 

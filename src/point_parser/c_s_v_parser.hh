@@ -1,40 +1,7 @@
-#ifndef __C_S_V_PARSER__HH__
-#define __C_S_V_PARSER__HH__
+#pragma once
+#include "text_point_parser.hh"
 
-/* -------------------------------------------------------------------------- */
-#include "point_parser.hh"
-
-#include <fstream>
-#include <istream>
-#include <optional>
-
-/**
-  * Documentation TODO
-  */
-
-class CSVParser: public PointParser{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
+class CSVParser : public TextPointParser {
 public:
-
-  //! Documentation TODO
-  CSVParser(std::ifstream& input) : PointParser(input);
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  void begin(std::istream& input);
-  //! Documentation TODO
-  std::optional<Point> readNext();
-
+    explicit CSVParser(std::istream& input);
 };
-
-/* -------------------------------------------------------------------------- */
-#endif //__C_S_V_PARSER__HH__

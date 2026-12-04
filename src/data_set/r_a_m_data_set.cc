@@ -1,5 +1,5 @@
 #include "r_a_m_data_set.hh"
-#include "sorted_samples.hh"
+#include "sample_lookup.hh"
 #include <cmath>
 #include <stdexcept>
 

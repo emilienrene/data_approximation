@@ -1,5 +1,5 @@
 #include "disk_data_set.hh"
-#include "sorted_samples.hh"
+#include "sample_lookup.hh"
 
 static_assert(sizeof(DataPoint) == 2 * sizeof(double));
 

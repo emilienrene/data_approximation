@@ -1,33 +1,12 @@
-#ifndef __BINARY_PARSER__HH__
-#define __BINARY_PARSER__HH__
-
-/* -------------------------------------------------------------------------- */
+#pragma once
 #include "point_parser.hh"
 
-#include <fstream>
-#include <istream>
-#include <optional>
-
-/**
-  * Documentation TODO
-  */
-
-class BinaryParser: public PointParser{
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
+// Each headerless record is a pair of native doubles in x, y order.
+class BinaryParser : public PointParser {
 public:
-
-  //! Documentation TODO
-  void begin(std::istream& input);
-  //! Documentation TODO
-  BinaryParser(std::ifstream& input) : PointParser(input);
-  //! Documentation TODO
-  std::optional<Point> readNext();
-
+    explicit BinaryParser(std::istream& input) : source(&input) {}
+    void begin(std::istream& input) override { source = &input; }
+    std::optional<DataPoint> readNext() override;
+private:
+    std::istream* source;
 };
-
-/* -------------------------------------------------------------------------- */
-#endif //__BINARY_PARSER__HH__

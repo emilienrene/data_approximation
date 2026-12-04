@@ -1,57 +1,23 @@
-#ifndef __DATA_LOADER__HH__
-#define __DATA_LOADER__HH__
+#pragma once
 
-/* -------------------------------------------------------------------------- */
 #include "data_set/data_set.hh"
-#include "point_parser/point_parser.hh"
-#include "types/interval.hh"
+#include "data_set/r_a_m_data_set.hh"
+#include <filesystem>
+#include <memory>
 
-#include <string>
+enum class PointFormat { automatic, csv, whitespace, binary };
 
-/**
-  * Documentation TODO
-  */
-
-class DataLoader{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
+class DataLoader {
 public:
+    // capacity is the maximum number of points held in a sorting run or RAM dataset.
+    explicit DataLoader(const std::filesystem::path& input, std::size_t capacity = 65536,
+                        PointFormat format = PointFormat::automatic);
 
-  //! Documentation TODO
-  DataLoader(std::string filePath);
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  DataSet get_data(Interval range);
+    std::unique_ptr<RAMDataSet> get_data(Interval range) const;
+    std::unique_ptr<DataSet> get_spline_data(Interval range) const;
+    const std::filesystem::path& binary_path() const { return sortedPath; }
 
 private:
-
-  //! Documentation TODO
-  void external_merge_sort();
-  //! Documentation TODO
-  void preprocess();
-
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-private:
-
-  //!Documentation TODO
-  PointParser dataParser;
-  //!Documentation TODO
-  std::string filePath;
-
+    std::size_t capacity;
+    std::filesystem::path sortedPath;
 };
-
-/* -------------------------------------------------------------------------- */
-#endif //__DATA_LOADER__HH__

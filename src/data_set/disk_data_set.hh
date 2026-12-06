@@ -24,30 +24,23 @@ public:
     /* ------------------------------------------------------------------------ */
 
     //! Return the number of records in this view.
-    std::size_t size() const override { return length; }
+    std::size_t size() const override;
     //! Return the sample at the zero-based index in this view.
     DataPoint get_point(std::size_t index) const override;
     //! Search the resident block first when consecutive queries lie nearby.
     std::size_t interval_index(double x) const override;
     //! Read knots for consecutive intervals without changing the stream cursor.
     std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override;
-    std::size_t interval_count() const override { return length ? length - 1 : 0; }
+    std::size_t interval_count() const override;
 
-    Interval get_sample_interval(double x) const override {
-        return DataSet::get_sample_interval(x);
-    }
-    std::pair<std::size_t, std::size_t> sample_indices(Interval range) const override {
-        return DataSet::sample_indices(range);
-    }
-    Interval get_bounds() const override {
-        return DataSet::get_bounds();
-    }
-    std::vector<DataPoint> chunk_streamer(std::size_t count = 4096) override {
-        return Streamable<DataPoint>::chunk_streamer(count);
-    }
-    void rewind() override { Streamable<DataPoint>::rewind(); }
+    Interval get_sample_interval(double x) const override;
+    std::pair<std::size_t, std::size_t> sample_indices(Interval range) const override;
+    Interval get_bounds() const override;
+    std::vector<DataPoint> chunk_streamer(std::size_t count = 4096) override;
+    void rewind() override;
 
 private:
+    std::size_t nextInterval{};
 
     /* ------------------------------------------------------------------------ */
     /* Members                                                                  */

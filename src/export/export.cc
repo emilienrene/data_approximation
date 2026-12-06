@@ -20,3 +20,5 @@ void Export::for_each_sample(const std::function<void(DataPoint)>& consume) cons
     }
     consume(interpolator.compute(bounds.rightBound.x));
 }
+
+Export::~Export() = default;

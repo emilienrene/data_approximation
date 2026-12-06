@@ -5,10 +5,21 @@ MATH-458 C++/OOP course project (EPFL)
 
 Run `build/cli/main` with no arguments for guided setup, or
 `build/cli/main --interactive samples.csv` to start with a file. Press Enter
-to accept a displayed default. Enter a single x coordinate for one evaluation,
-or leave it blank to choose a sampling step. Prompts go to stderr, so redirect
-stdout to save the result. Scripts can use the flags below without prompts.
-`--output csv` and `--output svg` select the exporter; `--plot` also selects SVG.
+to accept a displayed default. Choose `values`, `coefficients` or `svg`, then
+confirm the suggested output path or enter your own. Values and plots accept
+a single query x or a sampling step. Coefficients describe the entire fit.
+
+With command-line flags, `--output values`, `--dump` (or `--output coefficients`)
+and `--plot` (or `--output svg`) save files beside the input. For `samples.csv`
+the defaults are `samples.values.csv`, `samples.coefficients.csv` and `samples.svg`.
+Use `--output-file PATH` for a different destination. A successful export replaces
+that destination. Omitting all output flags prints sampled values to stdout.
+
+Spline coefficient CSV contains one row per interval: `x_left,x_right,a,b,c,d`,
+where the value at x is `a + b*t + c*t² + d*t³` for `t = x - x_left`.
+Lagrange exports the node coordinates and their ordinates in the global cardinal basis.
+Barycentric exports the nodes, their coefficients, and each weight's sign and
+logarithmic magnitude (the weights share an arbitrary common scale).
 
 Build from the project root. This example forces disk storage with a capacity
 of two points and fits a natural spline one interval at a time.
@@ -23,7 +34,7 @@ ctest --test-dir build/cli --output-on-failure
 ```
 
 Use `--step DX` to sample the fitted domain, including its final knot. CSV output groups up to 1,024 complete rows per batch and writes each batch
-to stdout. Shell redirection can save a large result with bounded output memory. `--range LEFT RIGHT` selects input knots inclusively.
+to the chosen destination. `--range LEFT RIGHT` selects input knots inclusively.
 The first and last selected knots determine the fitted domain. See
 `build/cli/main --help` for formats, methods and defaults. Input CSV has two
 numeric fields per row and no header. The loader also accepts whitespace pairs
@@ -36,7 +47,7 @@ temporary equation and coefficient files when their owners finish using them.
 With gnuplot on your PATH, write a standalone SVG and open it in a browser.
 
 ```sh
-build/cli/main samples.csv --method natural --step 0.02 --plot > curve.svg
+build/cli/main samples.csv --method natural --step 0.02 --plot --output-file curve.svg
 ```
 
 The line shows the same evaluations you get with CSV output. Circles mark the
@@ -102,9 +113,8 @@ which takes quadratic time per off-knot query. Barycentric fits one polynomial t
 with quadratic weight setup and linear evaluation per query. It stores weights
 in logarithmic form to avoid overflow in the product of node spacings.
 
-`Streamable<Record>` is a separate, stateful abstract base. Each instance
-stores its own sequential position. The file readers override its pure virtual
-operations and delegate cursor handling to the shared base definitions.
+`Streamable<Record>` is a stateless interface for indexed and sequential interval reads.
+Each file-backed implementation owns its next interval index.
 `chunk_streamer(k)` advances it, `rewind()` resets it, and
 `read_intervals(first, k)` leaves it in place. A block of three intervals
 needs four knots but exactly three coefficient records. Both types advance by
@@ -163,7 +173,7 @@ executable as well as the class tests.
 | Parsing and storage | Parser, loader and dataset tests exercise text and binary records, range selection and indexed reads. |
 | Global polynomial interpolation | Basis and interpolator tests check cardinal weights and polynomial reproduction. The CLI test evaluates both formulas between knots of a known quadratic. |
 | Cubic splines | Natural spline tests check endpoint curvature and smoothness. Disk spline tests exercise chunk boundaries and compare fits across storage backends. |
-| Export and CLI | Dump and pipeline tests exercise CSV and guided input. The CLI test also checks generated SVG when gnuplot is available. |
+| Export and CLI | Dump and pipeline tests exercise CSV, coefficient export and guided input. The CLI test also checks generated SVG when gnuplot is available. |
 
 With Doxygen on your PATH, configure and build the reference from the project root:
 

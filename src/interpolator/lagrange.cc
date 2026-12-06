@@ -1,3 +1,4 @@
+#include <ostream>
 #include "lagrange.hh"
 #include <stdexcept>
 
@@ -18,4 +19,10 @@ DataPoint Lagrange::compute(double x) {
     for (std::size_t i = 0; i < values.size(); ++i)
         result += static_cast<long double>(values[i]) * coefficients[i];
     return {x, static_cast<double>(result)};
+}
+
+void Lagrange::write_coefficients(std::ostream& output) const {
+    output << "x,coefficient\n";
+    for (std::size_t i = 0; i < coefficients.size(); ++i)
+        output << dataSet.get_point(i).x << ',' << coefficients[i] << '\n';
 }

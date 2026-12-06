@@ -7,6 +7,8 @@ add_subdirectory("${src}/basis/tests" basis)
 add_subdirectory("${src}/interpolator/tests" interpolator)
 
 add_library(data_test_dependencies STATIC
+    ${src}/tests/test_support.cc
+    ${src}/tests/test_dataset.cc
     ${src}/data_loader.cc
     ${src}/data_set/data_set.cc
     ${src}/data_set/disk_data_set.cc
@@ -16,9 +18,16 @@ add_library(data_test_dependencies STATIC
     ${src}/point_parser/point_parser.cc
     ${src}/point_parser/white_space_parser.cc
     ${src}/streamable/spline_coefficients.cc
+    ${src}/streamable/temporary_directory.cc
 )
 target_include_directories(data_test_dependencies PUBLIC "${src}")
 target_compile_features(data_test_dependencies PUBLIC cxx_std_17)
+
+if(MSVC)
+    target_compile_options(data_test_dependencies PRIVATE /UNDEBUG)
+else()
+    target_compile_options(data_test_dependencies PRIVATE -UNDEBUG)
+endif()
 
 foreach(source IN ITEMS
     tests/data_loader_test.cpp
@@ -62,6 +71,7 @@ target_sources(disk_spline_test PRIVATE
     ${src}/basis/cubic_splines_basis.cc
     ${src}/interpolator/interpolator.cc
     ${src}/interpolator/cubic_splines/cubic_splines.cc
+    ${src}/interpolator/cubic_splines/second_order_derivative_ends.cc
 )
 
 target_sources(dump_test PRIVATE

@@ -16,24 +16,21 @@ public:
     /* ------------------------------------------------------------------------ */
 
     //! Destroy the PointParser object.
-    virtual ~PointParser() = default;
+    virtual ~PointParser();
 
     /* ------------------------------------------------------------------------ */
     /* Methods                                                                  */
     /* ------------------------------------------------------------------------ */
 
     //! Borrow the stream starting at its current position.
-    virtual void begin(std::istream& input) {
-        source = &input;
-        line = 0;
-    }
+    virtual void begin(std::istream& input);
     //! Return one finite sample, or nullopt at a clean end of input.
     virtual std::optional<DataPoint> readNext() = 0;
 
 protected:
-    PointParser() = default;
+    PointParser();
     /// Borrow an input stream at its current position.
-    explicit PointParser(std::istream& input) : source(&input) {}
+    explicit PointParser(std::istream& input);
     /// Delimiter between the two coordinates in a text record.
     enum class Separator { comma, whitespace };
     /// Parse the next text point using the chosen delimiter.

@@ -22,13 +22,10 @@ class BasisProbe : public Basis
   /* ------------------------------------------------------------------------ */
 
 public:
-    BasisProbe(DataSet& data, bool& destroyed) : Basis(data), destroyed(destroyed) {}
-    ~BasisProbe() override { destroyed = true; }
-    std::vector<double> evaluate_basis(double x) override
-    {
-        return {dataSet.get_point(0).y + x};
-    }
-    const DataSet* dataset_address() const { return &dataSet; }
+    BasisProbe(DataSet& data, bool& destroyed);
+    ~BasisProbe() override;
+    std::vector<double> evaluate_basis(double x) override;
+    const DataSet* dataset_address() const;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */
@@ -47,25 +44,10 @@ class BasisTest
 
 public:
   //! Keep the original dataset and dispatch through the base interface.
-  static void reference_and_dispatch()
-  {
-      TestDataSet data{{0, 4}, {1, 7}};
-      bool destroyed = false;
-      BasisProbe probe(data, destroyed);
-      assert(probe.dataset_address() == &data);
-      Basis& base = probe;
-      TestSupport::vector_near(base.evaluate_basis(0.5), {4.5});
-  }
+  static void reference_and_dispatch();
 
   //! Destroy a derived basis safely through a base pointer.
-  static void virtual_destruction()
-  {
-      TestDataSet data{{0, 4}, {1, 7}};
-      bool destroyed = false;
-      Basis* base = new BasisProbe(data, destroyed);
-      delete base;
-      assert(destroyed);
-  }
+  static void virtual_destruction();
 };
 
 /* -------------------------------------------------------------------------- */

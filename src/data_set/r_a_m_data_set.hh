@@ -21,22 +21,14 @@ public:
     /* ------------------------------------------------------------------------ */
 
     //! Return the number of records in this view.
-    std::size_t size() const override { return data.size(); }
+    std::size_t size() const override;
     //! Return the sample at the zero-based index in this view.
-    DataPoint get_point(std::size_t index) const override { return data.at(index); }
+    DataPoint get_point(std::size_t index) const override;
 
-    Interval get_sample_interval(double x) const override {
-        return DataSet::get_sample_interval(x);
-    }
-    std::size_t interval_index(double x) const override {
-        return DataSet::interval_index(x);
-    }
-    std::pair<std::size_t, std::size_t> sample_indices(Interval range) const override {
-        return DataSet::sample_indices(range);
-    }
-    Interval get_bounds() const override {
-        return DataSet::get_bounds();
-    }
+    Interval get_sample_interval(double x) const override;
+    std::size_t interval_index(double x) const override;
+    std::pair<std::size_t, std::size_t> sample_indices(Interval range) const override;
+    Interval get_bounds() const override;
 
 private:
 

@@ -18,7 +18,8 @@
 class EvaluationOnlyProbe : public Interpolator
 {
 public:
-    DataPoint compute(double x) override { return {x, 0}; }
+    void write_coefficients(std::ostream&) const override;
+    DataPoint compute(double x) override;
 };
 
 static_assert(std::is_abstract_v<EvaluationOnlyProbe>,
@@ -32,10 +33,11 @@ class InterpolatorProbe : public Interpolator
   /* ------------------------------------------------------------------------ */
 
 public:
-    explicit InterpolatorProbe(bool& destroyed) : destroyed(destroyed) {}
-    ~InterpolatorProbe() override { destroyed = true; }
-    void compute_coefficients() override { value = 8; }
-    DataPoint compute(double x) override { return {x, value}; }
+    explicit InterpolatorProbe(bool& destroyed);
+    ~InterpolatorProbe() override;
+    void compute_coefficients() override;
+    void write_coefficients(std::ostream&) const override;
+    DataPoint compute(double x) override;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */
@@ -55,26 +57,10 @@ class InterpolatorTest
 
 public:
   //! Fit and evaluate through the abstract parent interface.
-  static void reference_and_dispatch()
-  {
-      static_assert(std::is_abstract<Interpolator>::value, "Interpolator must be abstract");
-      bool destroyed = false;
-      InterpolatorProbe probe(destroyed);
-      Interpolator& base = probe;
-      base.compute_coefficients();
-      DataPoint value = base.compute(0.25);
-      TestSupport::near(value.x, 0.25);
-      TestSupport::near(value.y, 8);
-  }
+  static void reference_and_dispatch();
 
   //! Invoke the child destructor when destroying through the parent.
-  static void virtual_destruction()
-  {
-      bool destroyed = false;
-      Interpolator* base = new InterpolatorProbe(destroyed);
-      delete base;
-      assert(destroyed);
-  }
+  static void virtual_destruction();
 };
 
 /* -------------------------------------------------------------------------- */

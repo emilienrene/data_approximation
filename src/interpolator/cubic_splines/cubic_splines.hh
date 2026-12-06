@@ -14,13 +14,14 @@ public:
     //! Default to zero slope at both endpoints (clamped).
     explicit CubicSplines(DataSet& data,
                  std::size_t chunkIntervals = 4096);
-    ~CubicSplines() override = default;
+    ~CubicSplines() override;
 
     /* Methods */
     //! Evaluate the fitted polynomial on the interval containing x.
     DataPoint compute(double x) override;
     //! Refit using every knot in the dataset.
     void compute_coefficients() override;
+    void write_coefficients(std::ostream& output) const override;
 
 protected:
     /// Select slope or curvature as the endpoint constraint.

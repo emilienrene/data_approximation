@@ -7,8 +7,7 @@ class SecondOrderDerivativeEnds : public CubicSplines {
 public:
     /// Fit with the same specified curvature at both endpoints.
     explicit SecondOrderDerivativeEnds(DataSet& data,
-                              std::size_t chunkIntervals = 4096, double secondDerivative = 0.0)
-        : CubicSplines(data, {Derivative::second, secondDerivative}, chunkIntervals) {}
+                              std::size_t chunkIntervals = 4096, double secondDerivative = 0.0);
 };
 
 #endif // SECONDORDERDERIVATIVEENDSHEADERDEF

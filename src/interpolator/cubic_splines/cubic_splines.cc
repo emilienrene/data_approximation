@@ -1,3 +1,4 @@
+#include <ostream>
 #include "cubic_splines.hh"
 #include "../../point_parser/binary_parser.hh"
 #include <algorithm>
@@ -155,3 +156,25 @@ DataPoint CubicSplines::compute(double x) {
     const double t = x - knot.x;
     return {x, ((p[3]*t + p[2])*t + p[1])*t + p[0]};
 }
+
+void CubicSplines::write_coefficients(std::ostream& output) const {
+    output << "x_left,x_right,a,b,c,d\n";
+    double left = dataSet.get_point(0).x;
+    auto row = [&](std::size_t i, const SplinePolynomial& p) {
+        const double right = dataSet.get_point(i + 1).x;
+        output << left << ',' << right;
+        for (double coefficient : p) output << ',' << coefficient;
+        output << '\n';
+        left = right;
+    };
+    if (file) {
+        for (std::size_t first = 0; first < file->size(); ) {
+            auto block = file->read_intervals(first, chunkIntervals);
+            for (const auto& p : block) row(first++, p);
+        }
+    } else {
+        for (std::size_t i = 0; i < polynomials.size(); ++i) row(i, polynomials[i]);
+    }
+}
+
+CubicSplines::~CubicSplines() = default;

@@ -64,3 +64,29 @@ std::vector<DataPoint> DiskDataSet::read_intervals(std::size_t first, std::size_
     reader.read_records(offset + first, knots.size(), knots.data());
     return knots;
 }
+
+std::vector<DataPoint> DiskDataSet::chunk_streamer(std::size_t count) {
+    if (!count) throw std::invalid_argument("Chunk size must be positive");
+    count = std::min(count, interval_count() - nextInterval);
+    auto block = read_intervals(nextInterval, count);
+    nextInterval += count;
+    return block;
+}
+
+std::size_t DiskDataSet::size() const { return length; }
+
+std::size_t DiskDataSet::interval_count() const { return length ? length - 1 : 0; }
+
+Interval DiskDataSet::get_sample_interval(double x) const {
+    return DataSet::get_sample_interval(x);
+}
+
+std::pair<std::size_t, std::size_t> DiskDataSet::sample_indices(Interval range) const {
+    return DataSet::sample_indices(range);
+}
+
+Interval DiskDataSet::get_bounds() const {
+    return DataSet::get_bounds();
+}
+
+void DiskDataSet::rewind() { nextInterval = 0; }

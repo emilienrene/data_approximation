@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
-#include <limits>
 #include <stdexcept>
 #include <type_traits>
 
@@ -19,7 +18,7 @@ public:
     /* ------------------------------------------------------------------------ */
 
     //! Start reading points from the supplied stream.
-    explicit BinaryParser(std::istream& input) : PointParser(input) {}
+    explicit BinaryParser(std::istream& input);
 
     //! Own a seekable file of fixed-size records (sample pairs by default).
     explicit BinaryParser(const std::filesystem::path& path, std::size_t recordBytes = sizeof(DataPoint));
@@ -38,26 +37,15 @@ public:
 
     //! Read from the owned file without advancing sequential sample traversal.
     template<class Record>
-    void read_records(std::size_t first, std::size_t count, Record* dest) const {
-        static_assert(std::is_trivially_copyable_v<Record>);
-        const auto length = record_count();
-        if (sizeof(Record) != recordBytes) throw std::invalid_argument("Binary record size mismatch");
-        if (first > length || count > length - first) throw std::out_of_range("Record range");
-        if (!count) return;
-        constexpr auto maximum = static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max());
-        if (count > maximum / sizeof(Record) ||
-            first > static_cast<std::size_t>(std::numeric_limits<std::streamoff>::max()) / sizeof(Record))
-            throw std::length_error("Binary record read exceeds stream limits");
-        input.seekg(static_cast<std::streamoff>(first * sizeof(Record)));
-        if (!input || !input.read(reinterpret_cast<char*>(dest),
-                                  static_cast<std::streamsize>(count * sizeof(Record))))
-            throw std::runtime_error("Error reading binary records");
-    }
+    void read_records(std::size_t first, std::size_t count, Record* dest) const;
 private:
+    void read_record_bytes(std::size_t first, std::size_t count, std::size_t elementBytes, char* dest) const;
     mutable std::ifstream input;
     std::size_t recordBytes{};
     std::size_t records{};
     std::size_t nextSample{};
 };
+
+#include "binary_parser_templates.cc"
 
 #endif // BINARYPARSERHEADERDEF

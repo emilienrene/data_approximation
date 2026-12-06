@@ -31,3 +31,15 @@ std::optional<DataPoint> PointParser::read_text_point(Separator separator) {
     if (source->bad() || !source->eof()) throw std::runtime_error("Error reading input stream");
     return std::nullopt;
 }
+
+PointParser::~PointParser() = default;
+
+void PointParser::begin(std::istream& input) {
+    source = &input;
+    line = 0;
+}
+
+PointParser::PointParser() = default;
+
+PointParser::PointParser(std::istream& input)
+    : source(&input) {}

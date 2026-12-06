@@ -10,7 +10,7 @@ class Export {
 public:
     /// Borrow the fitted interpolator and define the output grid.
     Export(Interpolator& interpolator, Interval bounds, double step);
-    virtual ~Export() = default;
+    virtual ~Export();
     /// Write the sampled result to the destination stream.
     virtual void write(std::ostream& output) const = 0;
 protected:

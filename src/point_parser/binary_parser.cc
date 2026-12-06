@@ -1,5 +1,6 @@
 #include "binary_parser.hh"
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 BinaryParser::BinaryParser(const std::filesystem::path& path, std::size_t recordBytes)
@@ -43,3 +44,21 @@ std::optional<DataPoint> BinaryParser::readNext() {
     if (!source->bad() && source->eof() && source->gcount() == 0) return std::nullopt;
     throw std::runtime_error("Incomplete or unreadable binary point");
 }
+
+void BinaryParser::read_record_bytes(std::size_t first, std::size_t count, std::size_t elementBytes, char* dest) const {
+    const auto length = record_count();
+    if (elementBytes != recordBytes) throw std::invalid_argument("Binary record size mismatch");
+    if (first > length || count > length - first) throw std::out_of_range("Record range");
+    if (!count) return;
+    constexpr auto maximum = static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max());
+    if (count > maximum / elementBytes ||
+        first > static_cast<std::size_t>(std::numeric_limits<std::streamoff>::max()) / elementBytes)
+        throw std::length_error("Binary record read exceeds stream limits");
+    input.seekg(static_cast<std::streamoff>(first * elementBytes));
+    if (!input || !input.read(dest,
+                              static_cast<std::streamsize>(count * elementBytes)))
+        throw std::runtime_error("Error reading binary records");
+}
+
+BinaryParser::BinaryParser(std::istream& input)
+    : PointParser(input) {}

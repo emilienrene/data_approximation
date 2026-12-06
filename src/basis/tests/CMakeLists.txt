@@ -6,6 +6,12 @@ get_filename_component(SRC "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 
 add_executable(basis_tests
     main.cpp
+    basis_test.cc
+    lagrange_basis_test.cc
+    cubic_splines_basis_test.cc
+    barycentric_basis_test.cc
+    ${SRC}/tests/test_support.cc
+    ${SRC}/tests/test_dataset.cc
     ${SRC}/data_set/data_set.cc
     ${SRC}/basis/basis.cc
     ${SRC}/basis/lagrange_basis.cc

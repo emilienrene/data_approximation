@@ -24,6 +24,9 @@ public:
   //! Recompute the weights from all sample coordinates.
   void compute_weights();
 
+  /// Return the logarithm of the absolute barycentric weight at node i.
+  long double log_weight(std::size_t i) const;
+
   //! This method takes an x-coordinate as input, then returns the correct basis functions computed at that specific x-point, sorted in a vector such as [basis_1(x), basis_2(x)].
   std::vector<double> evaluate_basis(double x);
 

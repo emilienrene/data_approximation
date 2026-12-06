@@ -29,6 +29,7 @@ public:
 
   //! Store the ordinate of each knot as its cardinal basis coefficient.
   void compute_coefficients() override;
+  void write_coefficients(std::ostream& output) const override;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                   */

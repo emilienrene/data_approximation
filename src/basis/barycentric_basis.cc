@@ -46,3 +46,5 @@ std::vector<double> BarycentricBasis::evaluate_basis(double x) {
     for (std::size_t i = 0; i < nodes.size(); ++i) values[i] = terms[i] / sum;
     return values;
 }
+
+long double BarycentricBasis::log_weight(std::size_t i) const { return logWeights.at(i); }

@@ -36,7 +36,7 @@ public:
     //! Open a RAM or disk dataset according to the size of the selected range.
     std::unique_ptr<DataSet> get_spline_data(Interval range, std::size_t chunkIntervals = 4096) const;
     //! Return the path of the sorted binary output.
-    const std::filesystem::path& binary_path() const { return sortedPath; }
+    const std::filesystem::path& binary_path() const;
 
 private:
 

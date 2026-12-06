@@ -4,6 +4,8 @@
 #include "interpolator/barycentric.hh"
 #include "interpolator/lagrange.hh"
 #include "interpolator/cubic_splines/second_order_derivative_ends.hh"
+#include "streamable/temporary_directory.hh"
+#include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <utility>
@@ -11,7 +13,31 @@
 Pipeline::Pipeline(std::filesystem::path input, PipelineOptions options)
     : input(std::move(input)), options(options) {}
 
-void Pipeline::execute() const { execute(std::cout); }
+std::filesystem::path default_output_file(const std::filesystem::path& input, OutputFormat format) {
+    auto base = input.parent_path() / input.stem();
+    if (format == OutputFormat::svg) return base += ".svg";
+    if (format == OutputFormat::coefficients) return base += ".coefficients.csv";
+    return base += ".values.csv";
+}
+
+void Pipeline::execute() const {
+    if (options.outputFile.empty() && options.outputFormat == OutputFormat::csv) {
+        execute(std::cout);
+        return;
+    }
+    auto path = options.outputFile.empty() ? default_output_file(input, options.outputFormat) : options.outputFile;
+    if (std::filesystem::exists(path) && std::filesystem::equivalent(input, path))
+        throw std::invalid_argument("Output file must differ from the input file");
+    auto work = scratch_files::create_directory(std::filesystem::absolute(path).parent_path());
+    auto temporary = *work / "output";
+    std::ofstream output;
+    output.exceptions(std::ios::failbit | std::ios::badbit);
+    output.open(temporary, std::ios::binary);
+    execute(output);
+    output.close();
+    std::filesystem::rename(temporary, path);
+    std::cerr << "Saved " << path << '\n';
+}
 
 void Pipeline::execute(std::ostream& output) const {
     DataLoader broker(input, options.capacity, options.format);
@@ -34,6 +60,10 @@ void Pipeline::execute(std::ostream& output) const {
         else
             fit = std::make_unique<Barycentric>(*ram);
         data = std::move(ram);
+    }
+    if (options.outputFormat == OutputFormat::coefficients) {
+        Dump::write_coefficients(*fit, output);
+        return;
     }
     if (options.query) {
         double x = *options.query;

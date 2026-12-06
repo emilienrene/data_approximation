@@ -20,7 +20,7 @@ class Basis
 public:
   //! Constructor & destructor
   explicit Basis(DataSet& data);
-  virtual ~Basis() = default;
+  virtual ~Basis();
 
   //! Evaluates basis functions for each method, see documentation under each method's header file
   virtual std::vector<double> evaluate_basis(double x) = 0;

@@ -129,3 +129,5 @@ std::unique_ptr<DataSet> DataLoader::get_spline_data(Interval range, std::size_t
     if (selection->size() > capacity) return selection;
     return load_ram(*selection);
 }
+
+const std::filesystem::path& DataLoader::binary_path() const { return sortedPath; }

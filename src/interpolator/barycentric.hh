@@ -29,6 +29,7 @@ public:
 
   //! Method which collects sample y-values in increasing x order
   void compute_coefficients() override;
+    void write_coefficients(std::ostream& output) const override;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                   */

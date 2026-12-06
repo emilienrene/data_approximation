@@ -27,18 +27,17 @@ public:
     /* ------------------------------------------------------------------------ */
 
     //! Return the number of records in this view.
-    std::size_t size() const { return reader.record_count(); }
-    std::size_t interval_count() const override { return size(); }
+    std::size_t size() const;
+    std::size_t interval_count() const override;
     std::vector<SplinePolynomial> read_intervals(std::size_t first, std::size_t count) const override;
     //! Read the coefficients for a single interval without advancing the stream cursor.
     SplinePolynomial at(std::size_t index) const;
 
-    std::vector<SplinePolynomial> chunk_streamer(std::size_t count = 4096) override {
-        return Streamable<SplinePolynomial>::chunk_streamer(count);
-    }
-    void rewind() override { Streamable<SplinePolynomial>::rewind(); }
+    std::vector<SplinePolynomial> chunk_streamer(std::size_t count = 4096) override;
+    void rewind() override;
 
 private:
+    std::size_t nextInterval{};
 
     /* ------------------------------------------------------------------------ */
     /* Members                                                                  */

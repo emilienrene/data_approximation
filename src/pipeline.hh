@@ -10,12 +10,14 @@
 enum class Method { natural, clamped, lagrange, barycentric };
 
 /// Product written by the pipeline.
-enum class OutputFormat { csv, svg };
+enum class OutputFormat { csv, svg, coefficients };
 
 /// Inputs controlling selection, fitting and export for one pipeline run.
 struct PipelineOptions {
-    /// Choose sampled values or a plot.
+    /// Choose sampled values, a plot, or fitted coefficients.
     OutputFormat outputFormat = OutputFormat::csv;
+    /// Destination path. An empty path selects the default for the output format.
+    std::filesystem::path outputFile;
     /// Algorithm used to construct the interpolant.
     Method method = Method::natural;
     /// Input syntax, inferred from the file extension by default.
@@ -33,6 +35,9 @@ struct PipelineOptions {
     double step = 1.0;
 };
 
+/// Derive the output filename from the input stem and output format.
+std::filesystem::path default_output_file(const std::filesystem::path& input, OutputFormat format);
+
 /// Load the selected samples, fit an interpolator and export the result.
 class Pipeline {
 public:
@@ -40,7 +45,7 @@ public:
     explicit Pipeline(std::filesystem::path input, PipelineOptions options = {});
     /// Run the pipeline and send its output to the supplied stream.
     void execute(std::ostream& output) const;
-    /// Run the pipeline with standard output as the destination.
+    /// Run the pipeline using the configured destination or standard output.
     void execute() const;
 private:
     std::filesystem::path input;

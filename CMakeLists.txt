@@ -39,3 +39,14 @@ if(BUILD_TESTING)
     add_test(NAME cli_pipeline COMMAND ${CMAKE_COMMAND}
         -Dprogram=$<TARGET_FILE:main> -P ${CMAKE_CURRENT_SOURCE_DIR}/src/tests/cli_test.cmake)
 endif()
+
+# Build the oral-exam reference independently of the executable and tests.
+find_package(Doxygen QUIET)
+if(DOXYGEN_FOUND)
+    configure_file(docs/Doxyfile.in Doxyfile @ONLY)
+    add_custom_target(docs
+        COMMAND "${DOXYGEN_EXECUTABLE}" "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        COMMENT "Generating the interpolation API reference"
+        VERBATIM)
+endif()

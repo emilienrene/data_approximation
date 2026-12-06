@@ -1,3 +1,4 @@
+/// @file pipeline.hh
 #ifndef PIPELINEHEADERDEF
 #define PIPELINEHEADERDEF
 #include "data_loader.hh"
@@ -5,26 +6,41 @@
 #include <limits>
 #include <optional>
 
+/// Interpolation method used to fit the selected knots.
 enum class Method { natural, clamped, lagrange, barycentric };
 
+/// Product written by the pipeline.
 enum class OutputFormat { csv, svg };
 
+/// Inputs controlling selection, fitting and export for one pipeline run.
 struct PipelineOptions {
+    /// Choose sampled values or a plot.
     OutputFormat outputFormat = OutputFormat::csv;
+    /// Algorithm used to construct the interpolant.
     Method method = Method::natural;
+    /// Input syntax, inferred from the file extension by default.
     PointFormat format = PointFormat::automatic;
+    /// Maximum number of knots in a sorting run or an in-memory dataset.
     std::size_t capacity = 65536;
+    /// Maximum intervals per block during a disk-backed spline fit.
     std::size_t chunkIntervals = 4096;
+    /// Inclusive x bounds for selecting input knots.
     Interval range{{-std::numeric_limits<double>::infinity(), 0},
                    { std::numeric_limits<double>::infinity(), 0}};
+    /// When set, sample at this single x coordinate.
     std::optional<double> query;
+    /// Positive spacing between output samples on the fitted domain.
     double step = 1.0;
 };
 
+/// Load the selected samples, fit an interpolator and export the result.
 class Pipeline {
 public:
+    /// Store the input path and options for execution.
     explicit Pipeline(std::filesystem::path input, PipelineOptions options = {});
+    /// Run the pipeline and send its output to the supplied stream.
     void execute(std::ostream& output) const;
+    /// Run the pipeline with standard output as the destination.
     void execute() const;
 private:
     std::filesystem::path input;

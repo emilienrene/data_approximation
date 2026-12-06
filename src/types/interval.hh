@@ -6,7 +6,7 @@
 /* -------------------------------------------------------------------------- */
 
 /**
-  * Documentation TODO
+  * Closed interval bounded by two sample points.
   */
 
 class Interval{
@@ -17,9 +17,9 @@ class Interval{
 
 public:
 
-  //!Documentation TODO
+  //! Left endpoint.
   DataPoint leftBound;
-  //!Documentation TODO
+  //! Right endpoint.
   DataPoint rightBound;
 
 };

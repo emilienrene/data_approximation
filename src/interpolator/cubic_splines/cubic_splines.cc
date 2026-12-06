@@ -5,11 +5,13 @@
 #include <fstream>
 #include <stdexcept>
 
-// The forward pass records one equation per interval:
-// left curvature = constant - factor * right curvature.
+/// Reduced equation saved for backward substitution on one interval.
 struct SplineRow {
-    double constant, factor;
-    double y, width, slope;
+    double constant; ///< Constant in left curvature = constant - factor * right curvature.
+    double factor;   ///< Multiplier of the right curvature.
+    double y;        ///< Ordinate of the left knot.
+    double width;    ///< Distance between the two knots.
+    double slope;    ///< Secant slope between the two knots.
 };
 
 static SplineRow forward_step(DataPoint left, DataPoint right, const SplineRow* previous,

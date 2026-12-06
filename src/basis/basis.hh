@@ -7,7 +7,7 @@
 #include <vector>
 
 /**
- * Documentation TODO
+ * Evaluate interpolation basis functions on a borrowed dataset.
  */
 
 class Basis
@@ -30,7 +30,7 @@ public:
   /* ------------------------------------------------------------------------ */
 
 protected:
-  //! Documentation TODO
+  //! Knots defining the basis. The dataset must outlive this object.
   DataSet& dataSet;
 };
 

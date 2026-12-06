@@ -30,14 +30,14 @@ public:
       }
   }
 
-  //! Refresh neighboring y-values when queries change intervals.
+  //! Reproduce the quadratic 3x - x^2 across both nonuniform intervals.
   static void changing_coefficients()
   {
       RAMDataSet data({{0, 0}, {1, 2}, {3, 0}});
       Lagrange interpolation(data);
-      TestSupport::near(interpolation.compute(0.5).y, 1);
-      TestSupport::near(interpolation.compute(2).y, 1);
-      TestSupport::near(interpolation.compute(0.25).y, 0.5);
+      TestSupport::near(interpolation.compute(0.5).y, 1.25);
+      TestSupport::near(interpolation.compute(2).y, 2);
+      TestSupport::near(interpolation.compute(0.25).y, 0.6875);
       TestSupport::near(interpolation.compute(1).y, 2);
   }
 };

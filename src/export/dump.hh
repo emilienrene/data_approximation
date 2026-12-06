@@ -3,6 +3,7 @@
 #include "export.hh"
 #include <iosfwd>
 
+/// Export sampled values as buffered CSV.
 class Dump : public Export {
 public:
     using Export::Export;

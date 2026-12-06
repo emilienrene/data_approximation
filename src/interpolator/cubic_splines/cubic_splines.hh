@@ -23,10 +23,15 @@ public:
     void compute_coefficients() override;
 
 protected:
+    /// Select slope or curvature as the endpoint constraint.
     enum class Derivative { first, second };
     //! Prescribe the same derivative order and value at both outer knots.
-    struct EndpointCondition { Derivative order; double value; };
+    struct EndpointCondition {
+        Derivative order; ///< Derivative constrained at each endpoint.
+        double value;     ///< Prescribed derivative value.
+    };
 
+    /// Fit using the endpoint rule supplied by the derived class.
     CubicSplines(DataSet& data,
                  EndpointCondition condition, std::size_t chunkIntervals = 4096);
 

@@ -97,8 +97,8 @@ knots are outside the cached range. During a disk fit the forward pass owns the
 knot buffer, and the backward pass only needs equations and coefficients. For spline fitting the loader chooses between them by counting
 the selected knots. Each interpolator fits the entire dataset supplied by the loader.
 `Lagrange` and `Barycentric` accept a `RAMDataSet&`,
-so the capacity check happens before construction. Here Lagrange uses the
-two bracketing samples. Barycentric fits one polynomial to the selected nodes,
+so the capacity check happens before construction. Lagrange evaluates the full polynomial by the direct product formula,
+which takes quadratic time per off-knot query. Barycentric fits one polynomial to the selected nodes,
 with quadratic weight setup and linear evaluation per query. It stores weights
 in logarithmic form to avoid overflow in the product of node spacings.
 
@@ -146,7 +146,55 @@ curvature. Both accept a positive number of intervals per chunk (default 4096).
 Adjacent chunks share a knot. A forward pass carries the reduced tridiagonal
 equation at each knot into the next chunk. Once the right endpoint condition
 is known, a backward pass propagates the knot curvatures and writes one cubic
-per interval. This gives a single CÂ² spline across the selected range. For a
+per interval. This gives a single C² spline across the selected range. For a
 disk dataset the solve takes linear time, linear temporary disk space and
 memory proportional to the chunk size. Evaluating a point uses binary search
 and reads only the polynomial for its interval.
+
+## Validation and API documentation
+
+The [project brief](docs/project-presentation.pdf) gives the report requirements
+on pages 2-3 and the interpolation assignment on page 7. The root CMake build
+requires a C++17 compiler. Run CTest from that build to include the central
+executable as well as the class tests.
+
+| Feature | What the tests check |
+| --- | --- |
+| Parsing and storage | Parser, loader and dataset tests exercise text and binary records, range selection and indexed reads. |
+| Global polynomial interpolation | Basis and interpolator tests check cardinal weights and polynomial reproduction. The CLI test evaluates both formulas between knots of a known quadratic. |
+| Cubic splines | Natural spline tests check endpoint curvature and smoothness. Disk spline tests exercise chunk boundaries and compare fits across storage backends. |
+| Export and CLI | Dump and pipeline tests exercise CSV and guided input. The CLI test also checks generated SVG when gnuplot is available. |
+
+With Doxygen on your PATH, configure and build the reference from the project root:
+
+```sh
+cmake -S . -B build/cli
+cmake --build build/cli --target docs
+```
+
+Open `build/cli/docs/html/index.html` for the report and
+`build/cli/docs/html/hierarchy.html` for the class hierarchy. Documentation
+warnings fail the docs target.
+
+## Limitations and future work
+
+Both global polynomial methods require the selected knots to fit in RAM.
+High-degree interpolation can oscillate between equally spaced knots, even
+when it reproduces every input value. The natural and clamped spline paths
+support larger datasets, but the disk solve requires temporary space for one
+reduced equation and one polynomial per interval. Native binary point files
+assume compatible representations of a pair of doubles. SVG export requires
+gnuplot. The pipeline evaluates only inside the selected knot range.
+
+A useful next experiment is to benchmark chunk sizes on the same disk dataset,
+recording runtime and peak memory while checking the fitted values against the
+RAM solver. A possible numerical extension is a not-a-knot boundary condition
+with a test that reproduces a cubic on nonuniform knots.
+
+## AI assistance
+
+OpenAI Codex assisted with the dataset and streaming design, pipeline and
+export integration, and associated tests. The course-requirement review also
+used Codex to correct the direct Lagrange formula, document the API and prepare
+this report. The course requires AI-assisted changes to be identified in the
+corresponding commit messages as well.

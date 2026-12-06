@@ -1,0 +1,14 @@
+PROJECT_NAME           = "Data approximation"
+PROJECT_BRIEF          = "MATH-458 interpolation pipeline"
+OUTPUT_DIRECTORY       = "@CMAKE_CURRENT_BINARY_DIR@/docs"
+INPUT                  = README.md app src
+USE_MDFILE_AS_MAINPAGE = README.md
+FILE_PATTERNS          = *.hh *.cc *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */tests/* */tests.cpp
+JAVADOC_AUTOBRIEF      = YES
+SOURCE_BROWSER         = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES
+WARN_AS_ERROR          = YES

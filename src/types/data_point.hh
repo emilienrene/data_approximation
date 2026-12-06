@@ -4,7 +4,7 @@
 /* -------------------------------------------------------------------------- */
 
 /**
- * Documentation TODO
+ * A sample or evaluated point in the interpolation plane.
  */
 
 class DataPoint
@@ -15,9 +15,9 @@ class DataPoint
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Documentation TODO
+  //! Abscissa.
   double x;
-  //! Documentation TODO
+  //! Ordinate.
   double y;
 };
 

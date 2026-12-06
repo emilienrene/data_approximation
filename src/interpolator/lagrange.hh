@@ -21,13 +21,13 @@ class Lagrange : public Interpolator
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Method which computes the y-coordinate associated with the queried x-coordinate based on coefficients and basis/
+  //! Evaluate the weighted sum of the cardinal basis functions at x.
   DataPoint compute(double x) override;
 
-  //! Fit the piecewise linear interpolant on the dataset.
+  //! Fit the global Lagrange polynomial through all selected knots.
   explicit Lagrange(RAMDataSet& data);
 
-  //! Store the nodal coefficients for every interval.
+  //! Store the ordinate of each knot as its cardinal basis coefficient.
   void compute_coefficients() override;
 
   /* ------------------------------------------------------------------------ */

@@ -13,8 +13,9 @@ void Lagrange::compute_coefficients() {
 }
 
 DataPoint Lagrange::compute(double x) {
-    const auto left = dataSet.interval_index(x);
-    if (coefficients.size() == 1) return {x, coefficients.front()};
     const auto values = basis.evaluate_basis(x);
-    return {x, coefficients[left] * values[0] + coefficients[left + 1] * values[1]};
+    long double result = 0.0L;
+    for (std::size_t i = 0; i < values.size(); ++i)
+        result += static_cast<long double>(values[i]) * coefficients[i];
+    return {x, static_cast<double>(result)};
 }

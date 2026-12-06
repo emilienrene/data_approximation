@@ -33,6 +33,7 @@ public:
 
     //! Release the owned file, if any, and restart on a borrowed sample stream.
     void begin(std::istream& input) override;
+    /// Return the number of fixed-width records in the backing file.
     std::size_t record_count() const;
 
     //! Read from the owned file without advancing sequential sample traversal.

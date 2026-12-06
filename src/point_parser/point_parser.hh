@@ -32,9 +32,13 @@ public:
 
 protected:
     PointParser() = default;
+    /// Borrow an input stream at its current position.
     explicit PointParser(std::istream& input) : source(&input) {}
+    /// Delimiter between the two coordinates in a text record.
     enum class Separator { comma, whitespace };
+    /// Parse the next text point using the chosen delimiter.
     std::optional<DataPoint> read_text_point(Separator separator);
+    /// Borrowed stream supplying the next record.
     std::istream* source{};
 
 private:

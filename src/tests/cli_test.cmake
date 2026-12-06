@@ -15,7 +15,10 @@ endfunction()
 
 check("1,1\n2,4\n" --range 1 2 --step 2)
 check("0.25,0.15625\n" --method clamped --range 0 1 --at 0.25 --capacity 1 --chunk 1)
-check("1.5,2.5\n" --method lagrange --at 1.5)
+# Both polynomial methods reproduce x^2 halfway between two knots.
+foreach(method lagrange barycentric)
+    check("1.5,2.25\n" --method ${method} --at 1.5)
+endforeach()
 check("2,4\n" --method barycentric --at 2)
 foreach(method lagrange barycentric)
     execute_process(COMMAND "${program}" "${input}" --method ${method} --capacity 2
@@ -44,7 +47,7 @@ execute_process(COMMAND "${program}" --interactive INPUT_FILE "${answers}"
 if(status EQUAL 0 OR NOT prompts MATCHES "Input ended" OR NOT output STREQUAL "")
     message(FATAL_ERROR "Expected guided setup to stop on EOF")
 endif()
-check("1.5,2.5\n" --method lagrange --at 1.5 --output csv)
+check("1.5,2.25\n" --method lagrange --at 1.5 --output csv)
 find_program(gnuplot gnuplot)
 if(gnuplot)
     foreach(plot_options IN ITEMS "--capacity;2;--chunk;1;--step;0.125" "--at;1.5" "--at;2")

@@ -1,3 +1,4 @@
+/// @file spline_coefficients.hh
 #ifndef SPLINECOEFFICIENTSHEADERDEF
 #define SPLINECOEFFICIENTSHEADERDEF
 #include "../point_parser/binary_parser.hh"

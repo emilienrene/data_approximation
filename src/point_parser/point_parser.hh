@@ -1,14 +1,44 @@
-#pragma once
+#ifndef POINTPARSERHEADERDEF
+#define POINTPARSERHEADERDEF
 
 #include "../types/data_point.hh"
 #include <istream>
 #include <optional>
 
+/**
+ * Read finite sample points from a borrowed input stream.
+ */
 class PointParser {
 public:
+
+    /* ------------------------------------------------------------------------ */
+    /* Constructors/Destructors                                                 */
+    /* ------------------------------------------------------------------------ */
+
+    //! Destroy the PointParser object.
     virtual ~PointParser() = default;
-    // Borrow the stream starting at its current position.
-    virtual void begin(std::istream& input) = 0;
-    // Return one finite sample, or nullopt at a clean end of input.
+
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
+
+    //! Borrow the stream starting at its current position.
+    virtual void begin(std::istream& input) {
+        source = &input;
+        line = 0;
+    }
+    //! Return one finite sample, or nullopt at a clean end of input.
     virtual std::optional<DataPoint> readNext() = 0;
+
+protected:
+    PointParser() = default;
+    explicit PointParser(std::istream& input) : source(&input) {}
+    enum class Separator { comma, whitespace };
+    std::optional<DataPoint> read_text_point(Separator separator);
+    std::istream* source{};
+
+private:
+    std::size_t line{};
 };
+
+#endif // POINTPARSERHEADERDEF

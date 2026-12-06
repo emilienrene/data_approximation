@@ -1,9 +1,10 @@
-#ifndef __BARYCENTRIC__HH__
-#define __BARYCENTRIC__HH__
+#ifndef BARYCENTRICHEADERDEF
+#define BARYCENTRICHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../types/data_point.hh"
 #include "interpolator.hh"
+#include "../data_set/r_a_m_data_set.hh"
 #include "../basis/barycentric_basis.hh"
 
 #include <vector>
@@ -21,29 +22,28 @@ class Barycentric : public Interpolator
 
 public:
   //! Method which computes the y-coordinate associated with the queried x-coordinate based on coefficients and basis/
-  DataPoint compute(double x);
+  DataPoint compute(double x) override;
 
-  //! Constructor which initializes the coefficients member and the custom interpolation range
-  explicit Barycentric(DataSet& data, DataPoint left, DataPoint right);
+  //! Fit all samples in the dataset.
+  explicit Barycentric(RAMDataSet& data);
 
-  //! Method which collects sample y-values in increasing x order within the bounds
-  void compute_coefficients(DataPoint leftBound, DataPoint rightBound);
+  //! Method which collects sample y-values in increasing x order
+  void compute_coefficients() override;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                   */
   /* ------------------------------------------------------------------------ */
 
 private:
+  //! Dataset supplying the samples used for interpolation.
+  DataSet& dataSet;
   //! Vector containing the basis function values which are weighted by their respective coefficients
   BarycentricBasis basis;
 
   //! Vector containing the coefficients which are used to weight each basis function
   std::vector<double> coefficients;
 
-  //! These members are the bounds within which the interpolator builds the interpolation function
-  DataPoint leftBound;
-  DataPoint rightBound;
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__BARYCENTRIC__HH__
+#endif //BARYCENTRICHEADERDEF

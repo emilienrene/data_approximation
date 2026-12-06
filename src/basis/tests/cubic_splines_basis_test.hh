@@ -1,5 +1,5 @@
-#ifndef __CUBICSPLINESBASISTEST__HH__
-#define __CUBICSPLINESBASISTEST__HH__
+#ifndef CUBICSPLINESBASISTESTHEADERDEF
+#define CUBICSPLINESBASISTESTHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
@@ -39,4 +39,4 @@ public:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__CUBICSPLINESBASISTEST__HH__
+#endif //CUBICSPLINESBASISTESTHEADERDEF

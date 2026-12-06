@@ -1,60 +1,43 @@
-#ifndef __CUBIC_SPLINES__HH__
-#define __CUBIC_SPLINES__HH__
+#ifndef CUBICSPLINESHEADERDEF
+#define CUBICSPLINESHEADERDEF
 
-/* -------------------------------------------------------------------------- */
-#include "../../types/data_point.hh"
-#include "../../types/interval.hh"
-#include "../../basis/cubic_splines_basis.hh"
 #include "../interpolator.hh"
+#include "../../data_set/data_set.hh"
+#include "../../streamable/spline_coefficients.hh"
+#include "../../streamable/temporary_directory.hh"
+#include <memory>
 
-#include <array>
-#include <map>
-#include <vector>
-
-/**
- * The Cubic Splines Interpolator object can compute the y-coordinate associated with a queried x-coordinate using the basis module
- */
-
-class CubicSplines : public Interpolator
-{
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                   */
-  /* ------------------------------------------------------------------------ */
-
+/** Fit one C² cubic spline to all knots in the dataset. */
+class CubicSplines : public Interpolator {
 public:
-  //! Method which computes the y-coordinate associated with the queried x-coordinate based on coefficients and basis/
-  DataPoint compute(double x);
+    /* Constructors/Destructors */
+    //! Default to zero slope at both endpoints (clamped).
+    explicit CubicSplines(DataSet& data,
+                 std::size_t chunkIntervals = 4096);
+    ~CubicSplines() override = default;
 
-  //! Constructor which initializes the coefficients member and the custom interpolation range
-  explicit CubicSplines(DataSet& data, DataPoint left, DataPoint right);
-
-  //! Method which collects sample y-values in increasing x order within the bounds
-  void compute_coefficients(DataPoint leftBound, DataPoint rightBound);
+    /* Methods */
+    //! Evaluate the fitted polynomial on the interval containing x.
+    DataPoint compute(double x) override;
+    //! Refit using every knot in the dataset.
+    void compute_coefficients() override;
 
 protected:
-  //! Documentation TODO
-  virtual void apply_boundary_conditions(
-      std::vector<double>& lower,
-      std::vector<double>& diagonal,
-      std::vector<double>& upper,
-      std::vector<double>& rhs) = 0;
+    enum class Derivative { first, second };
+    //! Prescribe the same derivative order and value at both outer knots.
+    struct EndpointCondition { Derivative order; double value; };
 
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                   */
-  /* ------------------------------------------------------------------------ */
+    CubicSplines(DataSet& data,
+                 EndpointCondition condition, std::size_t chunkIntervals = 4096);
 
 private:
-  //! Vector containing the basis function values which are weighted by their respective coefficients
-  CubicSplinesBasis basis;
-
-  //! Vector containing the coefficients which are used to weight each basis function
-  std::map<double, std::array<double, 4>> coefficients;
-
-  //! These members are the bounds within which the interpolator builds the interpolation function
-  DataPoint leftBound;
-  DataPoint rightBound;
+    /* Members */
+    DataSet& dataSet;
+    EndpointCondition condition;
+    std::size_t chunkIntervals;
+    std::vector<SplinePolynomial> polynomials;
+    scratch_files::Directory scratch{nullptr, &scratch_files::remove_directory};
+    std::unique_ptr<SplineCoefficients> file;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //__CUBIC_SPLINES__HH__
+#endif // CUBICSPLINESHEADERDEF

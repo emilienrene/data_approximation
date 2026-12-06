@@ -1,49 +1,34 @@
-#ifndef __PIPELINE__HH__
-#define __PIPELINE__HH__
+#ifndef PIPELINEHEADERDEF
+#define PIPELINEHEADERDEF
+#include "data_loader.hh"
+#include <iosfwd>
+#include <limits>
+#include <optional>
 
-/* -------------------------------------------------------------------------- */
-#include "export/export.hh"
-#include "interpolator/interpolator.hh"
+enum class Method { natural, clamped, lagrange, barycentric };
 
-#include <string>
+enum class OutputFormat { csv, svg };
 
-/**
-  * Documentation TODO
-  */
-
-class Pipeline{
-
-  /* ------------------------------------------------------------------------ */
-  /* Constructors/Destructors                                                 */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  Pipeline(std::string dataFilePath);
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-public:
-
-  //! Documentation TODO
-  void execute();
-
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
-private:
-
-  //!Documentation TODO
-  Interpolator interpolator;
-  //!Documentation TODO
-  Export expo;
-
+struct PipelineOptions {
+    OutputFormat outputFormat = OutputFormat::csv;
+    Method method = Method::natural;
+    PointFormat format = PointFormat::automatic;
+    std::size_t capacity = 65536;
+    std::size_t chunkIntervals = 4096;
+    Interval range{{-std::numeric_limits<double>::infinity(), 0},
+                   { std::numeric_limits<double>::infinity(), 0}};
+    std::optional<double> query;
+    double step = 1.0;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //__PIPELINE__HH__
+class Pipeline {
+public:
+    explicit Pipeline(std::filesystem::path input, PipelineOptions options = {});
+    void execute(std::ostream& output) const;
+    void execute() const;
+private:
+    std::filesystem::path input;
+    PipelineOptions options;
+};
+
+#endif // PIPELINEHEADERDEF

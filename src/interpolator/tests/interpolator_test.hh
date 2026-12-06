@@ -1,5 +1,5 @@
-#ifndef __INTERPOLATORTEST__HH__
-#define __INTERPOLATORTEST__HH__
+#ifndef INTERPOLATORTESTHEADERDEF
+#define INTERPOLATORTESTHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
@@ -15,6 +15,15 @@
  * Test-only specialization exposing the parent behavior under test.
  */
 
+class EvaluationOnlyProbe : public Interpolator
+{
+public:
+    DataPoint compute(double x) override { return {x, 0}; }
+};
+
+static_assert(std::is_abstract_v<EvaluationOnlyProbe>,
+              "An interpolator must implement compute_coefficients");
+
 class InterpolatorProbe : public Interpolator
 {
 
@@ -23,10 +32,10 @@ class InterpolatorProbe : public Interpolator
   /* ------------------------------------------------------------------------ */
 
 public:
-    InterpolatorProbe(DataSet& data, bool& destroyed) : Interpolator(data), destroyed(destroyed) {}
+    explicit InterpolatorProbe(bool& destroyed) : destroyed(destroyed) {}
     ~InterpolatorProbe() override { destroyed = true; }
-    DataPoint compute(double x) override { return DataPoint{x, dataSet.get_point(0).y}; }
-    const DataSet* dataset_address() const { return &dataSet; }
+    void compute_coefficients() override { value = 8; }
+    DataPoint compute(double x) override { return {x, value}; }
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */
@@ -34,6 +43,7 @@ public:
 
 private:
     bool& destroyed;
+    double value{};
 };
 
 class InterpolatorTest
@@ -44,15 +54,14 @@ class InterpolatorTest
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Use the original dataset through the abstract parent interface.
+  //! Fit and evaluate through the abstract parent interface.
   static void reference_and_dispatch()
   {
       static_assert(std::is_abstract<Interpolator>::value, "Interpolator must be abstract");
-      TestDataSet data{{0, 8}, {1, 9}};
       bool destroyed = false;
-      InterpolatorProbe probe(data, destroyed);
-      assert(probe.dataset_address() == &data);
+      InterpolatorProbe probe(destroyed);
       Interpolator& base = probe;
+      base.compute_coefficients();
       DataPoint value = base.compute(0.25);
       TestSupport::near(value.x, 0.25);
       TestSupport::near(value.y, 8);
@@ -61,13 +70,12 @@ public:
   //! Invoke the child destructor when destroying through the parent.
   static void virtual_destruction()
   {
-      TestDataSet data{{0, 8}, {1, 9}};
       bool destroyed = false;
-      Interpolator* base = new InterpolatorProbe(data, destroyed);
+      Interpolator* base = new InterpolatorProbe(destroyed);
       delete base;
       assert(destroyed);
   }
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__INTERPOLATORTEST__HH__
+#endif //INTERPOLATORTESTHEADERDEF

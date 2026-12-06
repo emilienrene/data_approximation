@@ -1,36 +1,19 @@
-#ifndef __INTERPOLATOR__HH__
-#define __INTERPOLATOR__HH__
+#ifndef INTERPOLATORHEADERDEF
+#define INTERPOLATORHEADERDEF
 
-/* -------------------------------------------------------------------------- */
-#include "../data_set/data_set.hh"
+#include "../types/data_point.hh"
 
-/**
- * Generic parent object Interpolator
- */
-
-class Interpolator
-{
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                   */
-  /* ------------------------------------------------------------------------ */
-
+/** Interface for computing interpolation coefficients and evaluating an interpolant. */
+class Interpolator {
 public:
-  //! Constructor and destructor
-  explicit Interpolator(DataSet& data);
-  virtual ~Interpolator() = default;
+    /* Constructors/Destructors */
+    virtual ~Interpolator() = 0;
 
-  //! Virtual method to compute an y-coordinate for a queried x-coordinate
-  virtual DataPoint compute(double x) = 0;
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                   */
-  /* ------------------------------------------------------------------------ */
-
-protected:
-  //! Reference to the pre-existing DataSet object
-  DataSet& dataSet;
+    /* Methods */
+    //! Compute the coefficients for the full dataset.
+    virtual void compute_coefficients() = 0;
+    //! Evaluate the interpolant at x.
+    virtual DataPoint compute(double x) = 0;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //__INTERPOLATOR__HH__
+#endif // INTERPOLATORHEADERDEF

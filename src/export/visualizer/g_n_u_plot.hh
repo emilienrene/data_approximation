@@ -1,27 +1,11 @@
-#ifndef __G_N_U_PLOT__HH__
-#define __G_N_U_PLOT__HH__
-
-/* -------------------------------------------------------------------------- */
+#ifndef GNUPLOTHEADERDEF
+#define GNUPLOTHEADERDEF
 #include "visualizer.hh"
 
-/**
-  * Documentation TODO
-  */
-
-class GNUPlot: public Visualizer{
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
+class GNUPlot final : public Visualizer {
 public:
-
-  //! Documentation TODO
-  void plot();
-  //! Documentation TODO
-  virtual InterpolatedData generate_dataset();
-
+    using Visualizer::Visualizer;
+    void write(std::ostream& output) const override;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //__G_N_U_PLOT__HH__
+#endif // GNUPLOTHEADERDEF

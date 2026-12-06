@@ -1,11 +1,174 @@
-
-#include <cstdio>
-#include <cstdlib>
+#include "../src/pipeline.hh"
+#include <charconv>
+#include <cmath>
 #include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string_view>
 
-int main(int argc, char ** argv){
+namespace {
+constexpr auto usage =
+    "Usage: main [--interactive [INPUT]]\n"
+    "       main INPUT [--method natural|clamped|lagrange|barycentric]\n"
+    "            [--range LEFT RIGHT] [--at X | --step DX] [--capacity POINTS]\n"
+    "            [--chunk INTERVALS] [--format auto|csv|whitespace|binary]\n"
+    "            [--output csv|svg | --plot]\n"
+    "With no arguments, answer prompts on stderr. Results go to stdout.\n"
+    "Defaults: natural, all knots, step 1, capacity 65536, chunk 4096, CSV output.\n"
+    "Clamped uses zero slope at both endpoints. SVG requires gnuplot.\n";
 
-/// ... your code here ...
+Method method(std::string_view s) {
+    if (s == "natural") return Method::natural;
+    if (s == "clamped") return Method::clamped;
+    if (s == "lagrange") return Method::lagrange;
+    if (s == "barycentric") return Method::barycentric;
+    throw std::invalid_argument("Choose natural, clamped, lagrange or barycentric.");
+}
 
-  return EXIT_FAILURE;
+PointFormat format(std::string_view s) {
+    if (s == "auto") return PointFormat::automatic;
+    if (s == "csv") return PointFormat::csv;
+    if (s == "whitespace") return PointFormat::whitespace;
+    if (s == "binary") return PointFormat::binary;
+    throw std::invalid_argument("Choose auto, csv, whitespace or binary.");
+}
+
+OutputFormat output_format(std::string_view s) {
+    if (s == "csv") return OutputFormat::csv;
+    if (s == "svg") return OutputFormat::svg;
+    throw std::invalid_argument("Choose csv or svg.");
+}
+
+double number(const std::string& token) {
+    std::istringstream input(token);
+    double value;
+    if (!(input >> value) || !(input >> std::ws).eof() || !std::isfinite(value))
+        throw std::invalid_argument("Expected a finite number: " + token);
+    return value;
+}
+
+double step_size(const std::string& token) {
+    double value = number(token);
+    if (value <= 0) throw std::invalid_argument("Step must be positive.");
+    return value;
+}
+
+std::size_t count(std::string_view token) {
+    std::size_t value = 0;
+    const char* end = token.data() + token.size();
+    auto result = std::from_chars(token.data(), end, value);
+    if (result.ec != std::errc{} || result.ptr != end || value == 0)
+        throw std::invalid_argument("Expected a positive integer: " + std::string(token));
+    return value;
+}
+
+Interval range(const std::string& left, const std::string& right) {
+    Interval result{{number(left), 0}, {number(right), 0}};
+    if (result.leftBound.x > result.rightBound.x)
+        throw std::invalid_argument("Range endpoints must be ordered.");
+    return result;
+}
+
+PipelineOptions parse(int argc, char** argv) {
+    PipelineOptions options;
+    bool stepGiven = false;
+    for (int i = 2; i < argc; ++i) {
+        std::string flag = argv[i];
+        auto next = [&]() -> std::string {
+            if (++i == argc) throw std::invalid_argument("Missing value for " + flag);
+            return argv[i];
+        };
+        if (flag == "--plot") options.outputFormat = OutputFormat::svg;
+        else if (flag == "--output") options.outputFormat = output_format(next());
+        else if (flag == "--capacity") options.capacity = count(next());
+        else if (flag == "--chunk") options.chunkIntervals = count(next());
+        else if (flag == "--at") options.query = number(next());
+        else if (flag == "--step") {
+            stepGiven = true;
+            options.step = step_size(next());
+        } else if (flag == "--range") {
+            auto left = next();
+            options.range = range(left, next());
+        } else if (flag == "--method") options.method = method(next());
+        else if (flag == "--format") options.format = format(next());
+        else throw std::invalid_argument("Unknown option: " + flag);
+    }
+    if (stepGiven && options.query)
+        throw std::invalid_argument("Choose one of --step and --at.");
+    return options;
+}
+
+template<class Parse>
+auto ask(std::string_view label, Parse parse_answer) {
+    for (;;) {
+        std::cerr << label << ": " << std::flush;
+        std::string reply;
+        if (!std::getline(std::cin, reply))
+            throw std::runtime_error("Input ended before the configuration was complete.");
+        try {
+            return parse_answer(reply);
+        } catch (const std::invalid_argument& error) {
+            std::cerr << error.what() << '\n';
+        }
+    }
+}
+
+Pipeline interactive(std::filesystem::path path) {
+    if (path.empty()) {
+        path = ask("Input file", [](const std::string& s) {
+            if (s.empty()) throw std::invalid_argument("Enter a file path.");
+            return s;
+        });
+    }
+    PipelineOptions options;
+    options.format = ask("File format (auto/csv/whitespace/binary) [auto]", [&](auto& s) {
+        return s.empty() ? options.format : format(s);
+    });
+    options.method = ask("Method (natural/clamped/lagrange/barycentric) [natural]", [&](auto& s) {
+        return s.empty() ? options.method : method(s);
+    });
+    options.range = ask("Knot range as LEFT RIGHT [all]", [&](auto& s) {
+        if (s.empty()) return options.range;
+        std::istringstream values(s);
+        std::string left, right, extra;
+        if (!(values >> left >> right) || values >> extra)
+            throw std::invalid_argument("Enter two endpoints or press Enter for all knots.");
+        return range(left, right);
+    });
+    options.query = ask("Single query x [Enter to sample the range]", [](auto& s) -> std::optional<double> {
+        if (s.empty()) return std::nullopt;
+        return number(s);
+    });
+    if (!options.query)
+        options.step = ask("Sampling step [1]", [&](auto& s) { return s.empty() ? options.step : step_size(s); });
+    options.capacity = ask("RAM capacity in points [65536]", [&](auto& s) {
+        return s.empty() ? options.capacity : count(s);
+    });
+    if (options.method == Method::natural || options.method == Method::clamped)
+        options.chunkIntervals = ask("Spline chunk size in intervals [4096]", [&](auto& s) {
+            return s.empty() ? options.chunkIntervals : count(s);
+        });
+    options.outputFormat = ask("Output (csv/svg) [csv]", [&](auto& s) {
+        return s.empty() ? options.outputFormat : output_format(s);
+    });
+    return Pipeline(path, options);
+}
+}
+
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+        std::cout << usage;
+        return 0;
+    }
+    try {
+        if (argc == 1 || std::string_view(argv[1]) == "--interactive") {
+            if (argc > 3) throw std::invalid_argument("Usage: main --interactive [INPUT]");
+            interactive(argc == 3 ? argv[2] : "").execute();
+        } else {
+            Pipeline(argv[1], parse(argc, argv)).execute();
+        }
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
 }

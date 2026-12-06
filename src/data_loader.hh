@@ -1,23 +1,52 @@
-#pragma once
+#ifndef DATALOADERHEADERDEF
+#define DATALOADERHEADERDEF
 
 #include "data_set/data_set.hh"
 #include "data_set/r_a_m_data_set.hh"
 #include <filesystem>
 #include <memory>
 
+//! Input formats supported by the data loader.
 enum class PointFormat { automatic, csv, whitespace, binary };
 
+/**
+ * Parse input samples, sort by x, and open a dataset for an inclusive range.
+ */
 class DataLoader {
 public:
-    // capacity is the maximum number of points held in a sorting run or RAM dataset.
+
+    /* ------------------------------------------------------------------------ */
+    /* Constructors/Destructors                                                 */
+    /* ------------------------------------------------------------------------ */
+
+    //! Parse and externally sort the input, preserving the original file.
+    //! @param input Path to the source sample file.
+    //! @param capacity Maximum number of points in a sorting run or RAM dataset.
+    //! @param format Input format, or automatic to select by file extension.
     explicit DataLoader(const std::filesystem::path& input, std::size_t capacity = 65536,
                         PointFormat format = PointFormat::automatic);
 
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
+
+    //! Load the selected points into RAM, subject to the configured capacity.
     std::unique_ptr<RAMDataSet> get_data(Interval range) const;
-    std::unique_ptr<DataSet> get_spline_data(Interval range) const;
+    //! Open a RAM or disk dataset according to the size of the selected range.
+    std::unique_ptr<DataSet> get_spline_data(Interval range, std::size_t chunkIntervals = 4096) const;
+    //! Return the path of the sorted binary output.
     const std::filesystem::path& binary_path() const { return sortedPath; }
 
 private:
+
+    /* ------------------------------------------------------------------------ */
+    /* Members                                                                  */
+    /* ------------------------------------------------------------------------ */
+
+    //! Maximum number of points in a sorting run or RAM dataset.
     std::size_t capacity;
+    //! Path to the sorted binary output.
     std::filesystem::path sortedPath;
 };
+
+#endif // DATALOADERHEADERDEF

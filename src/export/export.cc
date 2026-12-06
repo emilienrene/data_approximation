@@ -1,46 +1,22 @@
 #include "export.hh"
-
 #include <cmath>
 #include <stdexcept>
-#include <utility>
-#include <vector>
-
-/* -------------------------------------------------------------------------- */
 
 Export::Export(Interpolator& interpolator, Interval bounds, double step)
-    : interpolatedData(generate_dataset(interpolator, bounds, step))
-{
+    : interpolator(interpolator), bounds(bounds), step(step) {
+    if (!std::isfinite(step) || step <= 0)
+        throw std::invalid_argument("Sampling step must be finite and positive");
+    if (!std::isfinite(bounds.leftBound.x) || !std::isfinite(bounds.rightBound.x) ||
+        bounds.leftBound.x > bounds.rightBound.x)
+        throw std::invalid_argument("Sampling bounds must be finite and ordered");
 }
 
-/* -------------------------------------------------------------------------- */
-
-RAMDataSet Export::generate_dataset(Interpolator& interpolator, Interval bounds, double step)
-{
-    double left = bounds.leftBound.x;
-    double right = bounds.rightBound.x;
-
-    if (!std::isfinite(left) || !std::isfinite(right) || left > right) {
-        throw std::invalid_argument("Sampling bounds must be finite and ordered.");
-    }
-    if (!std::isfinite(step) || step <= 0.0) {
-        throw std::invalid_argument("Sampling step must be finite and positive.");
-    }
-
-    std::vector<DataPoint> points;
-    double x = left;
-
-    while (x < right) {
-        points.push_back(interpolator.compute(x));
+void Export::for_each_sample(const std::function<void(DataPoint)>& consume) const {
+    for (double x = bounds.leftBound.x; x < bounds.rightBound.x; ) {
+        consume(interpolator.compute(x));
         double next = x + step;
-        if (next >= right) {
-            break;
-        }
+        if (next == x) throw std::invalid_argument("Step too small to advance at this x");
         x = next;
     }
-
-    points.push_back(interpolator.compute(right));
-    Interval sampledBounds{points.front(), points.back()};
-    return RAMDataSet(std::move(points), sampledBounds);
+    consume(interpolator.compute(bounds.rightBound.x));
 }
-
-/* -------------------------------------------------------------------------- */

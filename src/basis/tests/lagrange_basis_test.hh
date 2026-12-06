@@ -1,5 +1,5 @@
-#ifndef __LAGRANGEBASISTEST__HH__
-#define __LAGRANGEBASISTEST__HH__
+#ifndef LAGRANGEBASISTESTHEADERDEF
+#define LAGRANGEBASISTESTHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
@@ -48,4 +48,4 @@ public:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__LAGRANGEBASISTEST__HH__
+#endif //LAGRANGEBASISTESTHEADERDEF

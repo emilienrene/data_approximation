@@ -1,25 +1,17 @@
-#ifndef __VISUALIZER__HH__
-#define __VISUALIZER__HH__
-
-/* -------------------------------------------------------------------------- */
+#ifndef VISUALIZERHEADERDEF
+#define VISUALIZERHEADERDEF
 #include "../export.hh"
+#include "../../data_set/data_set.hh"
 
-/**
-  * Documentation TODO
-  */
-
-class Visualizer: public Export{
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
+// Plot the selected knots and the same evaluations that CSV export would produce.
+class Visualizer : public Export {
 public:
-
-  //! Documentation TODO
-  virtual void plot(bounds unnamed, step_size unnamed);
-
+    Visualizer(Interpolator& fit, Interval bounds, double step, const DataSet& knots);
+protected:
+    void for_each_plot_point(bool drawKnots, const std::function<void(DataPoint)>& emit) const;
+private:
+    const DataSet& knots;
+    Interval domain;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //__VISUALIZER__HH__
+#endif // VISUALIZERHEADERDEF

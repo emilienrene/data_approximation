@@ -1,39 +1,22 @@
-#ifndef __EXPORT__HH__
-#define __EXPORT__HH__
-
-/* -------------------------------------------------------------------------- */
-#include "../data_set/r_a_m_data_set.hh"
+#ifndef EXPORTHEADERDEF
+#define EXPORTHEADERDEF
 #include "../interpolator/interpolator.hh"
 #include "../types/interval.hh"
+#include <functional>
+#include <iosfwd>
 
-/**
- * Shared parent which prepares interpolated data for visualization and dumping
- */
-
-class Export
-{
-
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
-
+// Drives sampling while each output implementation consumes one point at a time.
+class Export {
 public:
-  //! Construct the sampled dataset over the requested range, including both endpoints
-  Export(Interpolator& interpolator, Interval bounds, double step);
-  virtual ~Export() = default;
-
-private:
-  //! Query the interpolator at each sampling position and propagate interpolation errors
-  RAMDataSet generate_dataset(Interpolator& interpolator, Interval bounds, double step);
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
+    Export(Interpolator& interpolator, Interval bounds, double step);
+    virtual ~Export() = default;
+    virtual void write(std::ostream& output) const = 0;
 protected:
-  //! Sampled points shared by the output implementations
-  RAMDataSet interpolatedData;
+    void for_each_sample(const std::function<void(DataPoint)>& consume) const;
+private:
+    Interpolator& interpolator;
+    Interval bounds;
+    double step;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //__EXPORT__HH__
+#endif // EXPORTHEADERDEF

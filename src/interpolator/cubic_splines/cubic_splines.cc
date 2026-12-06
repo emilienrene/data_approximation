@@ -1,129 +1,155 @@
 #include "cubic_splines.hh"
-#include "../../types/data_point.hh"
-#include "../../basis/cubic_splines_basis.hh"
-
+#include "../../point_parser/binary_parser.hh"
+#include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <stdexcept>
 
-/* -------------------------------------------------------------------------- */
+// The forward pass records one equation per interval:
+// left curvature = constant - factor * right curvature.
+struct SplineRow {
+    double constant, factor;
+    double y, width, slope;
+};
 
-DataPoint CubicSplines::compute(double x)
-{
-    if (x < leftBound.x || x > rightBound.x) {
-        throw std::out_of_range("Query is outside the selected spline domain.");
-    }
-    if (x == rightBound.x) {
-        return DataPoint{x, rightBound.y};
-    }
+static SplineRow forward_step(DataPoint left, DataPoint right, const SplineRow* previous,
+                              bool prescribedSlope, double endValue) {
+    const double width = right.x - left.x;
+    const double slope = (right.y - left.y) / width;
+    if (!(width > 0) || !std::isfinite(width) || !std::isfinite(slope))
+        throw std::invalid_argument("Invalid spline interval");
 
-    Interval interval = dataSet.get_sample_interval(x);
-    const auto& local = coefficients.at(interval.leftBound.x);
-    std::vector<double> values = basis.evaluate_basis(x);
-
-    if (values.size() != local.size()) {
-        throw std::runtime_error("Basis and coefficient counts do not match.");
-    }
-
-    double y = 0.0;
-    for (std::size_t j = 0; j < 4; ++j) {
-        y += local[j] * values[j];
+    if (!previous) {
+        if (prescribedSlope)
+            return {3 * (slope - endValue) / width, 0.5, left.y, width, slope};
+        return {endValue, 0, left.y, width, slope};
     }
 
-    return DataPoint{x, y};
+    // Equal slopes on either side of this knot give the interior equation.
+    const double diagonal = 2 * (previous->width + width) - previous->width * previous->factor;
+    const double rhs = 6 * (slope - previous->slope) - previous->width * previous->constant;
+    if (!(diagonal > 0) || !std::isfinite(diagonal))
+        throw std::runtime_error("Invalid pivot in spline solve");
+    return {rhs / diagonal, width / diagonal, left.y, width, slope};
 }
 
-/* -------------------------------------------------------------------------- */
-
-CubicSplines::CubicSplines(
-    DataSet& data, DataPoint left, DataPoint right)
-    : Interpolator(data),
-      basis(dataSet),
-      leftBound(left),
-      rightBound(right)
-{
+static double final_curvature(const SplineRow& last, bool prescribedSlope, double endValue) {
+    if (!prescribedSlope) return endValue;
+    // At the right end: M_left + 2*M_right = 6*(end slope - interval slope)/width.
+    return (6 * (endValue - last.slope) / last.width - last.constant) / (2 - last.factor);
 }
 
-/* -------------------------------------------------------------------------- */
-
-void CubicSplines::compute_coefficients(DataPoint leftBound, DataPoint rightBound)
-{
-    std::vector<DataPoint> samples;
-    std::vector<double> h;
-    std::vector<double> delta;
-
-    const std::size_t count = dataSet.size();
-    for (std::size_t i = 0; i < count; ++i) {
-        DataPoint point = dataSet.get_point(i);
-        if (point.x >= leftBound.x && point.x <= rightBound.x) {
-            samples.push_back(point);
-        }
-    }
-
-    if (samples.size() < 2) {
-        throw std::invalid_argument("Cubic splines require at least two samples within the bounds.");
-
-    }
-
-    for (std::size_t i = 0; i + 1 < samples.size(); ++i) {
-        double width = samples[i + 1].x - samples[i].x;
-        double slope = (samples[i + 1].y - samples[i].y) / width;
-        if (!std::isfinite(width) || !std::isfinite(slope)) {
-            throw std::invalid_argument("Spline interval width or slope is not finite.");
-        }
-        h.push_back(width);
-        delta.push_back(slope);
-    }
-
-    const std::size_t n = samples.size();
-
-    std::vector<double> lower(n, 0.0);
-    std::vector<double> diagonal(n, 0.0);
-    std::vector<double> upper(n, 0.0);
-    std::vector<double> rhs(n, 0.0);
-
-    for (std::size_t i = 1; i < n - 1; ++i) {
-        lower[i] = h[i - 1];
-        diagonal[i] = 2.0 * (h[i - 1] + h[i]);
-        upper[i] = h[i];
-        rhs[i] = 6.0 * (delta[i] - delta[i - 1]);
-    }
-
-    apply_boundary_conditions(lower, diagonal, upper, rhs);
-
-    for (std::size_t i = 1; i < n; ++i) {
-        if (diagonal[i - 1] == 0.0) {
-            throw std::runtime_error("Tridiagonal solver encountered a zero pivot.");
-        }
-        double factor = lower[i] / diagonal[i - 1];
-        diagonal[i] -= factor * upper[i - 1];
-        rhs[i] -= factor * rhs[i - 1];
-    }
-
-    if (diagonal[n - 1] == 0.0) {
-        throw std::runtime_error("Tridiagonal solver encountered a zero pivot.");
-    }
-
-    std::vector<double> M(n, 0.0);
-    M[n - 1] = rhs[n - 1] / diagonal[n - 1];
-
-    for (std::size_t i = n - 1; i > 0; --i) {
-        M[i - 1] = (rhs[i - 1] - upper[i - 1] * M[i]) / diagonal[i - 1];
-    }
-
-    coefficients.clear();
-
-    for (std::size_t i = 0; i + 1 < n; ++i) {
-        coefficients[samples[i].x] = {
-            samples[i].y,
-            delta[i] - h[i] * (2.0 * M[i] + M[i + 1]) / 6.0,
-            M[i] / 2.0,
-            (M[i + 1] - M[i]) / (6.0 * h[i])
-        };
-    }
-
-    this->leftBound = samples.front();
-    this->rightBound = samples.back();
-
+// With the right curvature known, the saved equation determines the left one.
+// Carry that curvature to the next interval as we move backwards.
+static SplinePolynomial backward_step(const SplineRow& row, double& rightCurvature) {
+    const double leftCurvature = row.constant - row.factor * rightCurvature;
+    SplinePolynomial polynomial{
+        row.y,
+        row.slope - row.width * (2 * leftCurvature + rightCurvature) / 6,
+        leftCurvature / 2,
+        (rightCurvature - leftCurvature) / (6 * row.width)
+    };
+    for (double value : polynomial)
+        if (!std::isfinite(value)) throw std::runtime_error("Non-finite cubic spline coefficient");
+    rightCurvature = leftCurvature;
+    return polynomial;
 }
 
-/* -------------------------------------------------------------------------- */
+static std::ofstream open_output(const std::filesystem::path& path) {
+    std::ofstream output;
+    output.exceptions(std::ios::badbit | std::ios::failbit);
+    output.open(path, std::ios::binary);
+    return output;
+}
+
+static void fit_on_disk(const Streamable<DataPoint>& data, std::size_t intervals,
+                        std::size_t chunkSize, bool prescribedSlope, double endValue,
+                        const std::filesystem::path& directory) {
+    auto forward = open_output(directory / "rows");
+    SplineRow previous{};
+    for (std::size_t start = 0; start < intervals; ) {
+        const auto count = std::min(chunkSize, intervals - start);
+        auto knots = data.read_intervals(start, count);
+        std::vector<SplineRow> rows(count);
+        for (std::size_t j = 0; j < count; ++j) {
+            previous = forward_step(knots[j], knots[j + 1], start + j == 0 ? nullptr : &previous,
+                                    prescribedSlope, endValue);
+            rows[j] = previous;
+        }
+        forward.write(reinterpret_cast<const char*>(rows.data()), count * sizeof(SplineRow));
+        start += count;
+    }
+    forward.close();
+
+    double curvature = final_curvature(previous, prescribedSlope, endValue);
+    BinaryParser saved(directory / "rows", sizeof(SplineRow));
+    auto output = open_output(directory / "coefficients");
+    for (std::size_t end = intervals; end > 0; ) {
+        const auto count = std::min(chunkSize, end);
+        const auto start = end - count;
+        std::vector<SplineRow> rows(count);
+        saved.read_records(start, count, rows.data());
+        std::vector<SplinePolynomial> block(count);
+        for (std::size_t j = count; j-- > 0; )
+            block[j] = backward_step(rows[j], curvature);
+        output.seekp(start * sizeof(SplinePolynomial));
+        output.write(reinterpret_cast<const char*>(block.data()), count * sizeof(SplinePolynomial));
+        end = start;
+    }
+    output.close();
+}
+
+CubicSplines::CubicSplines(DataSet& data,
+                           std::size_t chunkIntervals)
+    : CubicSplines(data, {Derivative::first, 0.0}, chunkIntervals) {}
+
+CubicSplines::CubicSplines(DataSet& data,
+                           EndpointCondition condition, std::size_t chunkIntervals)
+    : dataSet(data), condition(condition), chunkIntervals(chunkIntervals) {
+    if (!chunkIntervals) throw std::invalid_argument("Spline chunk size must be positive");
+    compute_coefficients();
+}
+
+void CubicSplines::compute_coefficients() {
+    const auto knots = dataSet.size();
+    if (knots < 2) throw std::invalid_argument("Cubic splines require at least two selected knots");
+    const std::size_t intervals = knots - 1;
+    const bool prescribedSlope = condition.order == Derivative::first;
+
+    if (auto stream = dynamic_cast<const Streamable<DataPoint>*>(&dataSet)) {
+        auto work = scratch_files::create_directory(std::filesystem::temp_directory_path());
+        fit_on_disk(*stream, intervals, chunkIntervals, prescribedSlope, condition.value, *work);
+        std::filesystem::remove(*work / "rows");
+        file = std::make_unique<SplineCoefficients>(*work / "coefficients");
+        scratch = std::move(work);
+    } else {
+        std::vector<SplineRow> rows;
+        rows.reserve(intervals);
+        auto a = dataSet.get_point(0);
+        for (std::size_t i = 1; i < knots; ++i) {
+            auto b = dataSet.get_point(i);
+            rows.push_back(forward_step(a, b, rows.empty() ? nullptr : &rows.back(),
+                                        prescribedSlope, condition.value));
+            a = b;
+        }
+        double curvature = final_curvature(rows.back(), prescribedSlope, condition.value);
+        std::vector<SplinePolynomial> result(intervals);
+        for (std::size_t i = intervals; i-- > 0; )
+            result[i] = backward_step(rows[i], curvature);
+        polynomials = std::move(result);
+    }
+}
+
+DataPoint CubicSplines::compute(double x) {
+    const auto lastKnot = dataSet.size() - 1;
+    const auto left = dataSet.interval_index(x);
+    const auto knot = dataSet.get_point(left);
+    if (x == knot.x) return knot;
+    if (left + 1 == lastKnot) {
+        auto last = dataSet.get_point(lastKnot);
+        if (x == last.x) return last;
+    }
+    const auto p = file ? file->at(left) : polynomials.at(left);
+    const double t = x - knot.x;
+    return {x, ((p[3]*t + p[2])*t + p[1])*t + p[0]};
+}

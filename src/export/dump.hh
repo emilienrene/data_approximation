@@ -1,15 +1,12 @@
-#ifndef __DUMP__HH__
-#define __DUMP__HH__
-
-/* -------------------------------------------------------------------------- */
+#ifndef DUMPHEADERDEF
+#define DUMPHEADERDEF
 #include "export.hh"
+#include <iosfwd>
 
-/**
-  * Documentation TODO
-  */
-
-class Dump: public Export{
+class Dump : public Export {
+public:
+    using Export::Export;
+    void write(std::ostream& output) const override;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //__DUMP__HH__
+#endif // DUMPHEADERDEF

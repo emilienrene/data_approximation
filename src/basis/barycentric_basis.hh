@@ -1,5 +1,5 @@
-#ifndef __BARYCENTRIC_BASIS__HH__
-#define __BARYCENTRIC_BASIS__HH__
+#ifndef BARYCENTRICBASISHEADERDEF
+#define BARYCENTRICBASISHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "basis.hh"
@@ -18,8 +18,11 @@ class BarycentricBasis : public Basis
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Constructor which initiates an interval over which the interpolator will be built
-  BarycentricBasis(DataSet& data, DataPoint left, DataPoint right);
+  //! Build the cardinal basis for every sample in the dataset.
+  explicit BarycentricBasis(DataSet& data);
+
+  //! Recompute the weights from all sample coordinates.
+  void compute_weights();
 
   //! This method takes an x-coordinate as input, then returns the correct basis functions computed at that specific x-point, sorted in a vector such as [basis_1(x), basis_2(x)].
   std::vector<double> evaluate_basis(double x);
@@ -31,11 +34,11 @@ public:
 
 private:
 
-  //! These members are the bounds within which the interpolator builds the interpolation function
-  DataPoint leftBound;
-  DataPoint rightBound;
+  //! Sample coordinates and logarithms of the absolute barycentric weights.
+  std::vector<double> nodes;
+  std::vector<long double> logWeights;
 
 /* -------------------------------------------------------------------------- */
 };
 
-#endif //__BARYCENTRIC_BASIS__HH__
+#endif //BARYCENTRICBASISHEADERDEF

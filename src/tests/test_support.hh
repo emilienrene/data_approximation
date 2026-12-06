@@ -1,5 +1,5 @@
-#ifndef __TEST_SUPPORT__HH__
-#define __TEST_SUPPORT__HH__
+#ifndef TESTSUPPORTHEADERDEF
+#define TESTSUPPORTHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include <algorithm>
@@ -8,6 +8,7 @@
 #include <exception>
 #include <iostream>
 #include <string>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -23,6 +24,18 @@ class TestSupport
   /* ------------------------------------------------------------------------ */
 
 public:
+  //! Require the operation to throw the expected exception type.
+  template<class Exception, class Operation>
+  static void throws(Operation operation)
+  {
+      try {
+          operation();
+      } catch (const Exception&) {
+          return;
+      }
+      throw std::runtime_error("Expected an exception");
+  }
+
   //! Compare floating-point results with absolute and relative tolerance.
   static void near(double actual, double expected, double tolerance = 1e-11)
   {
@@ -77,4 +90,4 @@ public:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__TEST_SUPPORT__HH__
+#endif //TESTSUPPORTHEADERDEF

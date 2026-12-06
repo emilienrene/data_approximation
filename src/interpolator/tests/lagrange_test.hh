@@ -1,5 +1,5 @@
-#ifndef __LAGRANGETEST__HH__
-#define __LAGRANGETEST__HH__
+#ifndef LAGRANGETESTHEADERDEF
+#define LAGRANGETESTHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
@@ -21,8 +21,8 @@ public:
   //! Reproduce an affine function on nonuniform intervals.
   static void linear_reproduction()
   {
-      TestDataSet data{{0, 1}, {2, 5}, {5, 11}};
-      Lagrange interpolation(data, 0.5);
+      RAMDataSet data({{0, 1}, {2, 5}, {5, 11}});
+      Lagrange interpolation(data);
       for (double x : {0.0, 0.5, 2.0, 3.5, 5.0}) {
           DataPoint value = interpolation.compute(x);
           TestSupport::near(value.x, x);
@@ -33,8 +33,8 @@ public:
   //! Refresh neighboring y-values when queries change intervals.
   static void changing_coefficients()
   {
-      TestDataSet data{{0, 0}, {1, 2}, {3, 0}};
-      Lagrange interpolation(data, 0.5);
+      RAMDataSet data({{0, 0}, {1, 2}, {3, 0}});
+      Lagrange interpolation(data);
       TestSupport::near(interpolation.compute(0.5).y, 1);
       TestSupport::near(interpolation.compute(2).y, 1);
       TestSupport::near(interpolation.compute(0.25).y, 0.5);
@@ -43,4 +43,4 @@ public:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__LAGRANGETEST__HH__
+#endif //LAGRANGETESTHEADERDEF

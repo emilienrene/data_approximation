@@ -1,5 +1,5 @@
-#ifndef __BASIS__HH__
-#define __BASIS__HH__
+#ifndef BASISHEADERDEF
+#define BASISHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../data_set/data_set.hh"
@@ -23,7 +23,7 @@ public:
   virtual ~Basis() = default;
 
   //! Evaluates basis functions for each method, see documentation under each method's header file
-  virtual std::vector<double> evaluate_basis(double x);
+  virtual std::vector<double> evaluate_basis(double x) = 0;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */
@@ -35,4 +35,4 @@ protected:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__BASIS__HH__
+#endif //BASISHEADERDEF

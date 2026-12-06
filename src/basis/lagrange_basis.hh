@@ -1,5 +1,5 @@
-#ifndef __LAGRANGE_BASIS__HH__
-#define __LAGRANGE_BASIS__HH__
+#ifndef LAGRANGEBASISHEADERDEF
+#define LAGRANGEBASISHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "basis.hh"
@@ -24,4 +24,4 @@ public:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__LAGRANGE_BASIS__HH__
+#endif //LAGRANGEBASISHEADERDEF

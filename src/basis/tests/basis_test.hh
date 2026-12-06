@@ -1,5 +1,5 @@
-#ifndef __BASISTEST__HH__
-#define __BASISTEST__HH__
+#ifndef BASISTESTHEADERDEF
+#define BASISTESTHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
@@ -69,4 +69,4 @@ public:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__BASISTEST__HH__
+#endif //BASISTESTHEADERDEF

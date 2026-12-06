@@ -1,26 +1,25 @@
-#ifndef __DATA_POINT__HH__
-#define __DATA_POINT__HH__
+#ifndef DATAPOINTHEADERDEF
+#define DATAPOINTHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 
 /**
-  * Documentation TODO
-  */
+ * Documentation TODO
+ */
 
-class DataPoint{
+class DataPoint
+{
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */
   /* ------------------------------------------------------------------------ */
 
 public:
-
-  //!Documentation TODO
+  //! Documentation TODO
   double x;
-  //!Documentation TODO
+  //! Documentation TODO
   double y;
-
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__DATA_POINT__HH__
+#endif //DATAPOINTHEADERDEF

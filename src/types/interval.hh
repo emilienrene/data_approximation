@@ -1,7 +1,7 @@
 #include "data_point.hh"
 
-#ifndef __INTERVAL__HH__
-#define __INTERVAL__HH__
+#ifndef INTERVALHEADERDEF
+#define INTERVALHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 
@@ -25,4 +25,4 @@ public:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__INTERVAL__HH__
+#endif //INTERVALHEADERDEF

@@ -1,9 +1,10 @@
-#ifndef __LAGRANGE__HH__
-#define __LAGRANGE__HH__
+#ifndef LAGRANGEHEADERDEF
+#define LAGRANGEHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../types/data_point.hh"
 #include "interpolator.hh"
+#include "../data_set/r_a_m_data_set.hh"
 #include "../basis/lagrange_basis.hh"
 
 #include <vector>
@@ -21,19 +22,21 @@ class Lagrange : public Interpolator
 
 public:
   //! Method which computes the y-coordinate associated with the queried x-coordinate based on coefficients and basis/
-  DataPoint compute(double x);
+  DataPoint compute(double x) override;
 
-  //! Constructor which initializes the coefficients member for a given queried x-coordinate
-  explicit Lagrange(DataSet& data, double x);
+  //! Fit the piecewise linear interpolant on the dataset.
+  explicit Lagrange(RAMDataSet& data);
 
-  //! Store the y-values of the two samples surrounding the query
-  void compute_coefficients(DataPoint leftBound, DataPoint rightBound);
+  //! Store the nodal coefficients for every interval.
+  void compute_coefficients() override;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                   */
   /* ------------------------------------------------------------------------ */
 
 private:
+  //! Dataset supplying the samples used for interpolation.
+  DataSet& dataSet;
   //! Vector containing the basis function values which are weighted by their respective coefficients
   LagrangeBasis basis;
 
@@ -42,4 +45,4 @@ private:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__LAGRANGE__HH__
+#endif //LAGRANGEHEADERDEF

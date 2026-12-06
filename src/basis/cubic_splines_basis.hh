@@ -1,5 +1,5 @@
-#ifndef __CUBIC_SPLINES_BASIS__HH__
-#define __CUBIC_SPLINES_BASIS__HH__
+#ifndef CUBICSPLINESBASISHEADERDEF
+#define CUBICSPLINESBASISHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "basis.hh"
@@ -24,4 +24,4 @@ public:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__CUBIC_SPLINES_BASIS__HH__
+#endif //CUBICSPLINESBASISHEADERDEF

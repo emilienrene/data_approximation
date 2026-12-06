@@ -1,63 +1,25 @@
 #include "barycentric.hh"
-#include "../basis/barycentric_basis.hh"
-#include "../types/data_point.hh"
 
-#include <iostream>
-#include <stdexcept>
-
-/* -------------------------------------------------------------------------- */
-
-DataPoint Barycentric::compute(double x)
-{
-    std::vector<double> values = basis.evaluate_basis(x);
-
-    if (values.size() != coefficients.size()) {
-        throw std::runtime_error("Basis and coefficient counts do not match.");
-    }
-
-    double y = 0.0;
-    for (std::size_t i = 0; i < coefficients.size(); ++i) {
-        y += coefficients[i] * values[i];
-    }
-    return DataPoint{x, y};
+static std::vector<double> sample_values(const DataSet& data) {
+    std::vector<double> values(data.size());
+    for (std::size_t i = 0; i < values.size(); ++i)
+        values[i] = data.get_point(i).y;
+    return values;
 }
 
-/* -------------------------------------------------------------------------- */
+Barycentric::Barycentric(RAMDataSet& data)
+    : dataSet(data), basis(data), coefficients(sample_values(data)) {}
 
-void Barycentric::compute_coefficients(DataPoint leftBound, DataPoint rightBound)
-{
-    if (leftBound.x > rightBound.x) {
-        throw std::invalid_argument("Left bound must not exceed right bound.");
-    }
-
-    std::vector<double> nodes;
-    nodes.push_back(leftBound.y);
-    double current = leftBound.x;
-
-    while (current < rightBound.x) {
-        Interval interval = dataSet.get_sample_interval(current);
-        DataPoint next = interval.rightBound;
-
-        if (next.x <= current) {
-            throw std::runtime_error("Dataset traversal did not advance.");
-        }
-        if (next.x > rightBound.x) {
-            std::cerr << "Right bound is not a sample; stopping at previous point.\n";
-            break;
-        }
-
-        nodes.push_back(next.y);
-        current = next.x;
-    }
-    coefficients = std::move(nodes);
+void Barycentric::compute_coefficients() {
+    auto values = sample_values(dataSet);
+    basis.compute_weights();
+    coefficients.swap(values);
 }
 
-/* -------------------------------------------------------------------------- */
-
-Barycentric::Barycentric(DataSet& data, DataPoint left, DataPoint right)
-    : Interpolator(data), basis(dataSet, left, right)
-{
-    compute_coefficients(left, right);
+DataPoint Barycentric::compute(double x) {
+    const auto values = basis.evaluate_basis(x);
+    long double y = 0;
+    for (std::size_t i = 0; i < coefficients.size(); ++i)
+        y += static_cast<long double>(coefficients[i]) * values[i];
+    return {x, static_cast<double>(y)};
 }
-
-/* -------------------------------------------------------------------------- */

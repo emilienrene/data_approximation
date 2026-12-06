@@ -1,5 +1,5 @@
-#ifndef __TEST_DATASET__HH__
-#define __TEST_DATASET__HH__
+#ifndef TESTDATASETHEADERDEF
+#define TESTDATASETHEADERDEF
 
 /* -------------------------------------------------------------------------- */
 #include "../data_set/data_set.hh"
@@ -43,6 +43,13 @@ public:
   DataPoint get_point(std::size_t index) const override { return samples.at(index); }
   Interval get_bounds() const override { return Interval{samples.front(), samples.back()}; }
 
+    std::size_t interval_index(double x) const override {
+        return DataSet::interval_index(x);
+    }
+    std::pair<std::size_t, std::size_t> sample_indices(Interval range) const override {
+        return DataSet::sample_indices(range);
+    }
+
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */
   /* ------------------------------------------------------------------------ */
@@ -53,4 +60,4 @@ private:
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__TEST_DATASET__HH__
+#endif //TESTDATASETHEADERDEF

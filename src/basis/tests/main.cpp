@@ -17,7 +17,7 @@ int main(int argc, char* argv[])
         {"LagrangeBasisTest.changing_intervals", LagrangeBasisTest::changing_intervals},
         {"BarycentricBasisTest.cardinal_nodes", BarycentricBasisTest::cardinal_nodes},
         {"BarycentricBasisTest.nonuniform_weights", BarycentricBasisTest::nonuniform_weights},
-        {"BarycentricBasisTest.selected_bounds", BarycentricBasisTest::selected_bounds},
+        {"BarycentricBasisTest.full_dataset", BarycentricBasisTest::full_dataset},
         {"BarycentricBasisTest.two_nodes", BarycentricBasisTest::two_nodes},
         {"CubicSplinesBasisTest.shifted_powers", CubicSplinesBasisTest::shifted_powers},
         {"CubicSplinesBasisTest.changing_intervals", CubicSplinesBasisTest::changing_intervals}

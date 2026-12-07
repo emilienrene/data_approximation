@@ -114,7 +114,11 @@ with quadratic weight setup and linear evaluation per query. It stores weights
 in logarithmic form to avoid overflow in the product of node spacings.
 
 `Streamable<Record>` is a stateless interface for indexed and sequential interval reads.
-Each file-backed implementation owns its next interval index.
+Each file-backed implementation owns its next interval index. Following the
+course text's explicit-instantiation example, `streamable.cc` defines the pure
+virtual destructor and explicitly instantiates the class for `DataPoint` and
+`SplinePolynomial`. A stream using a new record type needs its own explicit
+instantiation in that source file.
 `chunk_streamer(k)` advances it, `rewind()` resets it, and
 `read_intervals(first, k)` leaves it in place. A block of three intervals
 needs four knots but exactly three coefficient records. Both types advance by
@@ -209,8 +213,8 @@ OpenAI Codex assisted with the dataset and streaming design, pipeline and
 export integration, and associated tests. In commit `12c481a`, Codex assisted
 with making `Streamable` stateless, moving cursor ownership into the two
 file-backed implementations, and moving function bodies into `.cc` files.
-The headers include the generic template definitions so callers can
-instantiate them with their own types. The course-requirement review also
+The later switch to explicit instantiation for the two supported stream record
+types was also AI-assisted. The course-requirement review also
 used Codex to correct the direct Lagrange formula, document the API and prepare
 this report. The course requires AI-assisted changes to be identified in the
 corresponding commit messages as well.

@@ -16,6 +16,7 @@ add_executable(interpolator_tests
     ${SRC}/point_parser/point_parser.cc
     ${SRC}/point_parser/binary_parser.cc
     ${SRC}/data_set/r_a_m_data_set.cc
+    ${SRC}/streamable/streamable.cc
     ${SRC}/streamable/spline_coefficients.cc
     ${SRC}/streamable/temporary_directory.cc
     ${SRC}/data_set/disk_data_set.cc

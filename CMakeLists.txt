@@ -5,6 +5,7 @@ add_executable(main
     app/main.cc
     src/types/data_point.cc
     src/types/interval.cc
+    src/streamable/streamable.cc
     src/streamable/spline_coefficients.cc
     src/streamable/temporary_directory.cc
     src/data_set/data_set.cc

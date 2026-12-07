@@ -17,6 +17,7 @@ add_library(data_test_dependencies STATIC
     ${src}/point_parser/c_s_v_parser.cc
     ${src}/point_parser/point_parser.cc
     ${src}/point_parser/white_space_parser.cc
+    ${src}/streamable/streamable.cc
     ${src}/streamable/spline_coefficients.cc
     ${src}/streamable/temporary_directory.cc
 )

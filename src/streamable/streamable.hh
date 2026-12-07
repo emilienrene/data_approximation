@@ -21,6 +21,4 @@ public:
     virtual void rewind() = 0;
 };
 
-#include "streamable.cc"
-
 #endif // STREAMABLEHEADERDEF

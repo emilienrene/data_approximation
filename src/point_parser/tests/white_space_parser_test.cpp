@@ -7,7 +7,7 @@ int main() {
     WhiteSpaceParser concrete(input);
     PointParser& parser = concrete;
     auto point = parser.readNext();
-    assert(point && point->x == 2 && point->y == -3);
+    assert(point && point->x() == 2 && point->y() == -3);
     assert(!parser.readNext());
     std::istringstream malformed("2,3");
     parser.begin(malformed);

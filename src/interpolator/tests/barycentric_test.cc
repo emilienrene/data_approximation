@@ -5,8 +5,8 @@ void BarycentricTest::polynomial_reproduction() {
     Barycentric interpolation(data);
     for (double x : {-1.0, -0.5, 0.0, 0.5, 2.0, 3.0, 4.0}) {
         DataPoint value = interpolation.compute(x);
-        TestSupport::near(value.x, x);
-        TestSupport::near(value.y, x*x*x - 2*x + 1);
+        TestSupport::near(value.x(), x);
+        TestSupport::near(value.y(), x*x*x - 2*x + 1);
     }
 }
 
@@ -16,7 +16,7 @@ void BarycentricTest::full_dataset() {
     interpolation.compute_coefficients();
     for (std::size_t i = 0; i < data.size(); ++i) {
         auto point = data.get_point(i);
-        TestSupport::near(interpolation.compute(point.x).y, point.y);
+        TestSupport::near(interpolation.compute(point.x()).y(), point.y());
     }
 }
 
@@ -24,6 +24,6 @@ void BarycentricTest::constant_reproduction() {
     RAMDataSet data({{0, 7}, {1, 7}, {4, 7}});
     Barycentric interpolation(data);
     for (double x : {3.0, 0.0, 0.25, 4.0, 1.0}) {
-        TestSupport::near(interpolation.compute(x).y, 7);
+        TestSupport::near(interpolation.compute(x).y(), 7);
     }
 }

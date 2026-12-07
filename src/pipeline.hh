@@ -27,8 +27,8 @@ struct PipelineOptions {
     /// Maximum intervals per block during a disk-backed spline fit.
     std::size_t chunkIntervals = 4096;
     /// Inclusive x bounds for selecting input knots.
-    Interval range{{-std::numeric_limits<double>::infinity(), 0},
-                   { std::numeric_limits<double>::infinity(), 0}};
+    Interval range{{std::numeric_limits<double>::lowest(), 0},
+                   { std::numeric_limits<double>::max(), 0}};
     /// When set, sample at this single x coordinate.
     std::optional<double> query;
     /// Positive spacing between output samples on the fitted domain.

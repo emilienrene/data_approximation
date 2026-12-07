@@ -45,7 +45,7 @@ int main() {
              << std::setprecision(std::numeric_limits<double>::max_digits10);
     for (int i = 0; i <= 2050; ++i) {
         const auto p = fit.compute(i);
-        expected << p.x << ',' << p.y << '\n';
+        expected << p.x() << ',' << p.y() << '\n';
     }
     assert(buffer.str() == expected.str());
     assert((buffer.rowsPerWrite == std::vector<std::size_t>{1024, 1024, 3}));

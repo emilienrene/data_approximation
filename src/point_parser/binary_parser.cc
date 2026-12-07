@@ -1,5 +1,6 @@
 #include "binary_parser.hh"
-#include <cmath>
+#include <algorithm>
+#include <array>
 #include <limits>
 #include <stdexcept>
 
@@ -25,27 +26,24 @@ std::size_t BinaryParser::record_count() const {
 
 std::optional<DataPoint> BinaryParser::readNext() {
     if (input.is_open()) {
-        if (recordBytes != sizeof(DataPoint)) throw std::logic_error("Expected binary sample records");
+        if (recordBytes != 2 * sizeof(double)) throw std::logic_error("Expected binary sample records");
         if (nextSample == records) return std::nullopt;
-        DataPoint point;
-        read_records(nextSample, 1, &point);
+        double values[2];
+        read_record_bytes(nextSample, 1, sizeof(values), reinterpret_cast<char*>(values));
+        DataPoint point{values[0], values[1]};
         ++nextSample;
-        if (!std::isfinite(point.x) || !std::isfinite(point.y))
-            throw std::invalid_argument("Non-finite binary sample");
         return point;
     }
     if (!source) throw std::logic_error("No binary input stream");
     double values[2];
     if (source->read(reinterpret_cast<char*>(values), sizeof(values))) {
-        if (!std::isfinite(values[0]) || !std::isfinite(values[1]))
-            throw std::invalid_argument("Non-finite binary sample");
         return DataPoint{values[0], values[1]};
     }
     if (!source->bad() && source->eof() && source->gcount() == 0) return std::nullopt;
     throw std::runtime_error("Incomplete or unreadable binary point");
 }
 
-void BinaryParser::read_record_bytes(std::size_t first, std::size_t count, std::size_t elementBytes, char* dest) const {
+void BinaryParser::seek_records(std::size_t first, std::size_t count, std::size_t elementBytes) const {
     const auto length = record_count();
     if (elementBytes != recordBytes) throw std::invalid_argument("Binary record size mismatch");
     if (first > length || count > length - first) throw std::out_of_range("Record range");
@@ -55,9 +53,28 @@ void BinaryParser::read_record_bytes(std::size_t first, std::size_t count, std::
         first > static_cast<std::size_t>(std::numeric_limits<std::streamoff>::max()) / elementBytes)
         throw std::length_error("Binary record read exceeds stream limits");
     input.seekg(static_cast<std::streamoff>(first * elementBytes));
-    if (!input || !input.read(dest,
-                              static_cast<std::streamsize>(count * elementBytes)))
+    if (!input) throw std::runtime_error("Error seeking to binary record");
+}
+
+void BinaryParser::read_record_bytes(std::size_t first, std::size_t count, std::size_t elementBytes, char* dest) const {
+    seek_records(first, count, elementBytes);
+    if (count && !input.read(dest, static_cast<std::streamsize>(count * elementBytes)))
         throw std::runtime_error("Error reading binary records");
+}
+
+void BinaryParser::read_points(std::size_t first, std::size_t count, DataPoint* dest) const {
+    using Coordinates = double[2];
+    seek_records(first, count, sizeof(Coordinates));
+    // Decode consecutive records in bounded batches, validating each point before assignment.
+    std::array<Coordinates, 256> buffer;
+    while (count) {
+        const auto batch = std::min(count, buffer.size());
+        if (!input.read(reinterpret_cast<char*>(buffer.data()), batch * sizeof(Coordinates)))
+            throw std::runtime_error("Error reading binary samples");
+        for (std::size_t i = 0; i < batch; ++i)
+            *dest++ = DataPoint{buffer[i][0], buffer[i][1]};
+        count -= batch;
+    }
 }
 
 BinaryParser::BinaryParser(std::istream& input)

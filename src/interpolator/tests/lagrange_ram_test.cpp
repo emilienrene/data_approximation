@@ -12,7 +12,7 @@ static void ram_only() {
 static void singleton() {
     RAMDataSet data({{1,1}});
     Lagrange interpolation(data);
-    TestSupport::near(interpolation.compute(1).y, 1);
+    TestSupport::near(interpolation.compute(1).y(), 1);
 }
 
 int main(int argc, char** argv) {

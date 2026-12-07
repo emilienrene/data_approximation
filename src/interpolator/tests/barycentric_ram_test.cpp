@@ -15,9 +15,9 @@ static void large_interval() {
     RAMDataSet data(std::move(points));
     Barycentric global(data);
     for (double x : {299.25, 299.75})
-        TestSupport::near(global.compute(x).y, 2*x+1, 1e-11);
+        TestSupport::near(global.compute(x).y(), 2*x+1, 1e-11);
     global.compute_coefficients();
-    TestSupport::near(global.compute(300.5).y, 602, 1e-11);
+    TestSupport::near(global.compute(300.5).y(), 602, 1e-11);
 }
 
 int main(int argc, char** argv) {

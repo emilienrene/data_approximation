@@ -20,6 +20,8 @@ add_executable(interpolator_tests
     ${SRC}/streamable/spline_coefficients.cc
     ${SRC}/streamable/temporary_directory.cc
     ${SRC}/data_set/disk_data_set.cc
+    ${SRC}/types/data_point.cc
+    ${SRC}/types/interval.cc
     ${SRC}/data_set/data_set.cc
     ${SRC}/basis/basis.cc
     ${SRC}/basis/lagrange_basis.cc

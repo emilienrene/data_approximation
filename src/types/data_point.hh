@@ -1,25 +1,26 @@
 #ifndef DATAPOINTHEADERDEF
 #define DATAPOINTHEADERDEF
 
-/* -------------------------------------------------------------------------- */
-
-/**
- * A sample or evaluated point in the interpolation plane.
- */
-
-class DataPoint
-{
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
+/// A finite sample or evaluated point in the interpolation plane.
+class DataPoint {
 public:
-  //! Abscissa.
-  double x;
-  //! Ordinate.
-  double y;
+    /// Construct the origin.
+    DataPoint();
+
+    /// Construct a point with the given coordinates.
+    /// @param x Finite abscissa.
+    /// @param y Finite ordinate.
+    /// @throws std::invalid_argument If either coordinate is non-finite.
+    DataPoint(double x, double y);
+
+    /// @return The abscissa.
+    double x() const noexcept;
+    /// @return The ordinate.
+    double y() const noexcept;
+
+private:
+    double xCoordinate;
+    double yCoordinate;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //DATAPOINTHEADERDEF
+#endif // DATAPOINTHEADERDEF

@@ -56,7 +56,7 @@ void GNUPlot::write(std::ostream &output) const
              << "set terminal svg size 960,540\nset output ARG1\n"
                 "set xlabel 'x'\nset ylabel 'y'\nset grid\nset key outside top center horizontal\n";
     auto point = [&](DataPoint p)
-    { commands << p.x << ' ' << p.y << '\n'; };
+    { commands << p.x() << ' ' << p.y() << '\n'; };
     commands << "$curve << EOD\n";
     for_each_plot_point(false, point);
     commands << "EOD\n$knots << EOD\n";

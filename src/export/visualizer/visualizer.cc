@@ -8,8 +8,8 @@
 // Emit them in x order so a narrow peak or trough survives downsampling.
 void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(DataPoint)> &emit) const
 {
-    const long double left = domain.leftBound.x;
-    const long double width = static_cast<long double>(domain.rightBound.x) - left;
+    const long double left = domain.leftBound().x();
+    const long double width = static_cast<long double>(domain.rightBound().x()) - left;
     int column = -1;
     std::array<DataPoint, 4> group{};
     auto flush = [&]
@@ -18,9 +18,9 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Da
             return;
         auto ordered = group;
         std::sort(ordered.begin(), ordered.end(), [](auto a, auto b)
-                  { return a.x < b.x; });
+                  { return a.x() < b.x(); });
         for (std::size_t i = 0; i < ordered.size(); ++i)
-            if (i == 0 || ordered[i].x != ordered[i - 1].x)
+            if (i == 0 || ordered[i].x() != ordered[i - 1].x())
                 emit(ordered[i]);
     };
     auto consume = [&](DataPoint p)
@@ -29,8 +29,8 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Da
         long double position = 0;
         if (width > 0)
         {
-            position = std::isfinite(width) ? (p.x - left) / width
-                                            : (p.x / 2 - left / 2) / (domain.rightBound.x / 2 - left / 2);
+            position = std::isfinite(width) ? (p.x() - left) / width
+                                            : (p.x() / 2 - left / 2) / (domain.rightBound().x() / 2 - left / 2);
         }
         int next = std::min(959, static_cast<int>(position * 960));
         if (next != column)
@@ -41,9 +41,9 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Da
         }
         else
         {
-            if (p.y < group[1].y)
+            if (p.y() < group[1].y())
                 group[1] = p;
-            if (p.y > group[2].y)
+            if (p.y() > group[2].y())
                 group[2] = p;
             group[3] = p;
         }

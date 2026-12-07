@@ -14,7 +14,7 @@ void NaturalSplinesTest::insufficient_samples() {
 void NaturalSplinesTest::smoothness_and_natural_ends() {
     TestDataSet data{{0, 0}, {1, 1}, {2, 0}};
     NaturalSplines spline(data);
-    auto f = [&](double x) { return spline.compute(x).y; };
+    auto f = [&](double x) { return spline.compute(x).y(); };
     const double e = 1e-3;
     double left_first = (3*f(1) - 4*f(1-e) + f(1-2*e)) / (2*e);
     double right_first = (-3*f(1) + 4*f(1+e) - f(1+2*e)) / (2*e);
@@ -41,7 +41,7 @@ void NaturalSplinesTest::query_bounds() {
         }
         assert(caught);
     }
-    TestSupport::near(spline.compute(0.5).y, 0.6875);
+    TestSupport::near(spline.compute(0.5).y(), 0.6875);
 }
 
 void NaturalSplinesTest::full_dataset() {
@@ -50,25 +50,25 @@ void NaturalSplinesTest::full_dataset() {
     spline.compute_coefficients();
     for (std::size_t i = 0; i < data.size(); ++i) {
         auto point = data.get_point(i);
-        TestSupport::near(spline.compute(point.x).y, point.y);
+        TestSupport::near(spline.compute(point.x()).y(), point.y());
     }
 }
 
 void NaturalSplinesTest::known_curve() {
     TestDataSet data{{0, 0}, {1, 1}, {2, 0}};
     NaturalSplines spline(data);
-    TestSupport::near(spline.compute(0).y, 0);
-    TestSupport::near(spline.compute(1).y, 1);
-    TestSupport::near(spline.compute(2).y, 0);
-    TestSupport::near(spline.compute(0.5).y, 0.6875);
-    TestSupport::near(spline.compute(1.5).y, 0.6875);
+    TestSupport::near(spline.compute(0).y(), 0);
+    TestSupport::near(spline.compute(1).y(), 1);
+    TestSupport::near(spline.compute(2).y(), 0);
+    TestSupport::near(spline.compute(0.5).y(), 0.6875);
+    TestSupport::near(spline.compute(1.5).y(), 0.6875);
 }
 
 void NaturalSplinesTest::two_point_line() {
     TestDataSet data{{2, 5}, {6, 13}};
     NaturalSplines spline(data);
     for (double x : {2.0, 3.0, 5.0, 6.0}) {
-        TestSupport::near(spline.compute(x).y, 2*x + 1);
+        TestSupport::near(spline.compute(x).y(), 2*x + 1);
     }
 }
 
@@ -76,6 +76,6 @@ void NaturalSplinesTest::nonuniform_affine() {
     TestDataSet data{{0, 1}, {0.5, 2}, {2, 5}, {5, 11}};
     NaturalSplines spline(data);
     for (double x : {0.0, 0.25, 0.5, 1.5, 2.0, 4.0, 5.0}) {
-        TestSupport::near(spline.compute(x).y, 2*x + 1);
+        TestSupport::near(spline.compute(x).y(), 2*x + 1);
     }
 }

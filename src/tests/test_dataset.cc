@@ -1,11 +1,11 @@
 #include "test_dataset.hh"
 
 Interval TestDataSet::get_sample_interval(double x) const {
-    if (samples.size() < 2 || x < samples.front().x || x > samples.back().x) {
+    if (samples.size() < 2 || x < samples.front().x() || x > samples.back().x()) {
         throw std::out_of_range("Test query has no sample interval.");
     }
     for (std::size_t i = 0; i + 1 < samples.size(); ++i) {
-        if (x < samples[i + 1].x || i + 2 == samples.size()) {
+        if (x < samples[i + 1].x() || i + 2 == samples.size()) {
             return Interval{samples[i], samples[i + 1]};
         }
     }

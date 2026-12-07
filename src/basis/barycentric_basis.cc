@@ -12,7 +12,7 @@ void BarycentricBasis::compute_weights() {
     if (!dataSet.size()) throw std::invalid_argument("Barycentric interpolation requires a sample");
     std::vector<double> coordinates(dataSet.size());
     for (std::size_t i = 0; i < coordinates.size(); ++i)
-        coordinates[i] = dataSet.get_point(i).x;
+        coordinates[i] = dataSet.get_point(i).x();
     // Store log(abs(w_i)). Forming the product of hundreds of spacings
     // directly can overflow even when all normalized basis values are small.
     std::vector<long double> logs(coordinates.size());

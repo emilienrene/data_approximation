@@ -7,8 +7,8 @@ void InterpolatorTest::reference_and_dispatch() {
     Interpolator& base = probe;
     base.compute_coefficients();
     DataPoint value = base.compute(0.25);
-    TestSupport::near(value.x, 0.25);
-    TestSupport::near(value.y, 8);
+    TestSupport::near(value.x(), 0.25);
+    TestSupport::near(value.y(), 8);
 }
 
 void InterpolatorTest::virtual_destruction() {

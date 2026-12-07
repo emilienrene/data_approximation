@@ -10,6 +10,8 @@ add_library(data_test_dependencies STATIC
     ${src}/tests/test_support.cc
     ${src}/tests/test_dataset.cc
     ${src}/data_loader.cc
+    ${src}/types/data_point.cc
+    ${src}/types/interval.cc
     ${src}/data_set/data_set.cc
     ${src}/data_set/disk_data_set.cc
     ${src}/data_set/r_a_m_data_set.cc

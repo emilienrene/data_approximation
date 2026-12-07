@@ -64,10 +64,7 @@ std::size_t count(std::string_view token) {
 }
 
 Interval range(const std::string& left, const std::string& right) {
-    Interval result{{number(left), 0}, {number(right), 0}};
-    if (result.leftBound.x > result.rightBound.x)
-        throw std::invalid_argument("Range endpoints must be ordered.");
-    return result;
+    return {{number(left), 0}, {number(right), 0}};
 }
 
 PipelineOptions parse(int argc, char** argv) {

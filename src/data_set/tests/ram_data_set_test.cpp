@@ -4,6 +4,7 @@
 #include "data_set/disk_data_set.hh"
 #include "streamable/spline_coefficients.hh"
 #include <type_traits>
+#include <limits>
 
 static_assert(std::is_abstract_v<DataSet>);
 static_assert(std::is_abstract_v<Streamable<DataPoint>>);
@@ -13,11 +14,20 @@ static_assert(std::is_convertible_v<DiskDataSet*, Streamable<DataPoint>*>);
 static_assert(std::is_convertible_v<SplineCoefficients*, Streamable<SplinePolynomial>*>);
 
 int main() {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    for (double invalid : {nan, inf, -inf}) {
+        TestSupport::throws<std::invalid_argument>([&] { DataPoint{invalid, 0}; });
+        TestSupport::throws<std::invalid_argument>([&] { DataPoint{0, invalid}; });
+    }
+    TestSupport::throws<std::invalid_argument>([] { Interval{{2, 0}, {1, 0}}; });
+    Interval singleton{{2, 3}, {2, -1}};
+    assert(singleton.leftBound().y() == 3 && singleton.rightBound().y() == -1);
     RAMDataSet ram({{1,1},{2,4},{3,9}});
     const DataSet& data = ram;
-    assert(data.size() == 3 && data.get_bounds().leftBound.x == 1);
-    assert(data.get_sample_interval(2).rightBound.x == 3);
-    assert(data.get_sample_interval(3).leftBound.x == 2);
+    assert(data.size() == 3 && data.get_bounds().leftBound().x() == 1);
+    assert(data.get_sample_interval(2).rightBound().x() == 3);
+    assert(data.get_sample_interval(3).leftBound().x() == 2);
     TestSupport::throws<std::out_of_range>([&] { data.get_point(3); });
     TestSupport::throws<std::out_of_range>([&] { data.get_sample_interval(0); });
     TestSupport::throws<std::invalid_argument>([] {

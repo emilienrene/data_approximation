@@ -1,28 +1,25 @@
-#include "data_point.hh"
-
 #ifndef INTERVALHEADERDEF
 #define INTERVALHEADERDEF
 
-/* -------------------------------------------------------------------------- */
+#include "data_point.hh"
 
-/**
-  * Closed interval bounded by two sample points.
-  */
-
-class Interval{
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
-
+/// A closed interval ordered by its endpoint abscissae.
+class Interval {
 public:
+    /// Construct a closed interval, allowing equal endpoint abscissae.
+    /// @param left Left endpoint.
+    /// @param right Right endpoint.
+    /// @throws std::invalid_argument If left lies to the right of right.
+    Interval(DataPoint left, DataPoint right);
 
-  //! Left endpoint.
-  DataPoint leftBound;
-  //! Right endpoint.
-  DataPoint rightBound;
+    /// @return The left endpoint.
+    DataPoint leftBound() const noexcept;
+    /// @return The right endpoint.
+    DataPoint rightBound() const noexcept;
 
+private:
+    DataPoint leftEndpoint;
+    DataPoint rightEndpoint;
 };
 
-/* -------------------------------------------------------------------------- */
-#endif //INTERVALHEADERDEF
+#endif // INTERVALHEADERDEF

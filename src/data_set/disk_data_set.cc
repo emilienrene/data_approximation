@@ -34,11 +34,11 @@ DataPoint DiskDataSet::get_point(std::size_t index) const {
 }
 
 std::size_t DiskDataSet::interval_index(double x) const {
-    if (cachedKnots.empty() || !(cachedKnots.front().x <= x && x <= cachedKnots.back().x))
+    if (cachedKnots.empty() || !(cachedKnots.front().x() <= x && x <= cachedKnots.back().x()))
         return DataSet::interval_index(x);
     if (length == 1) return 0;
     auto right = std::upper_bound(cachedKnots.begin(), cachedKnots.end(), x,
-                                  [](double x, const DataPoint& knot) { return x < knot.x; });
+                                  [](double x, const DataPoint& knot) { return x < knot.x(); });
     auto left = cachedFirst + static_cast<std::size_t>(right - cachedKnots.begin()) - 1;
     return std::min(left, length - 2);
 }

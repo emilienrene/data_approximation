@@ -20,10 +20,10 @@ static std::ofstream output_file(const fs::path& path) {
 
 static void save_run(std::vector<DataPoint>& points, const fs::path& path) {
     std::sort(points.begin(), points.end(), [](const DataPoint& a, const DataPoint& b) {
-        return a.x < b.x;
+        return a.x() < b.x();
     });
     for (std::size_t i = 1; i < points.size(); ++i)
-        if (points[i - 1].x == points[i].x)
+        if (points[i - 1].x() == points[i].x())
             throw std::invalid_argument("Duplicate sample x");
     auto output = output_file(path);
     if (!points.empty())
@@ -39,8 +39,8 @@ static void merge_runs(const fs::path& left, const fs::path& right, const fs::pa
     BinaryParser leftParser(a), rightParser(b);
     auto p = leftParser.readNext(), q = rightParser.readNext();
     while (p || q) {
-        if (p && q && p->x == q->x) throw std::invalid_argument("Duplicate sample x");
-        if (!q || (p && p->x < q->x)) {
+        if (p && q && p->x() == q->x()) throw std::invalid_argument("Duplicate sample x");
+        if (!q || (p && p->x() < q->x())) {
             output.write(reinterpret_cast<const char*>(&*p), sizeof(DataPoint));
             p = leftParser.readNext();
         } else {

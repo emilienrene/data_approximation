@@ -10,7 +10,7 @@ static std::size_t sorted_sample_bound(const DataSet &data, double x, bool upper
     while (first < end)
     {
         auto mid = first + (end - first) / 2;
-        auto sample = data.get_point(mid).x;
+        auto sample = data.get_point(mid).x();
         if (sample < x || (upper && sample == x))
             first = mid + 1;
         else
@@ -20,10 +20,8 @@ static std::size_t sorted_sample_bound(const DataSet &data, double x, bool upper
 }
 
 std::pair<std::size_t, std::size_t> DataSet::sample_indices(Interval range) const {
-    if (!(range.leftBound.x <= range.rightBound.x))
-        throw std::invalid_argument("Invalid sample range");
-    return {sorted_sample_bound(*this, range.leftBound.x, false),
-            sorted_sample_bound(*this, range.rightBound.x, true)};
+    return {sorted_sample_bound(*this, range.leftBound().x(), false),
+            sorted_sample_bound(*this, range.rightBound().x(), true)};
 }
 
 Interval DataSet::get_bounds() const {
@@ -33,7 +31,7 @@ Interval DataSet::get_bounds() const {
 
 std::size_t DataSet::interval_index(double x) const {
     auto bounds = get_bounds();
-    if (!(bounds.leftBound.x <= x && x <= bounds.rightBound.x))
+    if (!(bounds.leftBound().x() <= x && x <= bounds.rightBound().x()))
         throw std::out_of_range("Query outside sample bounds");
     if (size() == 1) return 0;
     return std::min(sorted_sample_bound(*this, x, true) - 1, size() - 2);

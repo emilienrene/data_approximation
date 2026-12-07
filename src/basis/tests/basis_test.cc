@@ -23,7 +23,7 @@ BasisProbe::BasisProbe(DataSet& data, bool& destroyed)
 BasisProbe::~BasisProbe() { destroyed = true; }
 
 std::vector<double> BasisProbe::evaluate_basis(double x) {
-    return {dataSet.get_point(0).y + x};
+    return {dataSet.get_point(0).y() + x};
 }
 
 const DataSet* BasisProbe::dataset_address() const { return &dataSet; }

@@ -24,7 +24,7 @@ public:
     //! Own a seekable file of fixed-size records (sample pairs by default).
     /// @param path File to open for indexed record reads.
     /// @param recordBytes Positive byte width of one record. Defaults to a sample pair.
-    explicit BinaryParser(const std::filesystem::path& path, std::size_t recordBytes = sizeof(DataPoint));
+    explicit BinaryParser(const std::filesystem::path& path, std::size_t recordBytes = 2 * sizeof(double));
 
     /* ------------------------------------------------------------------------ */
     /* Methods                                                                  */
@@ -48,6 +48,8 @@ public:
     template<class Record>
     void read_records(std::size_t first, std::size_t count, Record* dest) const;
 private:
+    void seek_records(std::size_t first, std::size_t count, std::size_t elementBytes) const;
+    void read_points(std::size_t first, std::size_t count, DataPoint* dest) const;
     void read_record_bytes(std::size_t first, std::size_t count, std::size_t elementBytes, char* dest) const;
     mutable std::ifstream input;
     std::size_t recordBytes{};

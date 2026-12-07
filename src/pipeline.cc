@@ -44,17 +44,14 @@ void Pipeline::execute(std::ostream& output) const {
     const bool spline = options.method == Method::natural || options.method == Method::clamped;
     std::unique_ptr<DataSet> data;
     std::unique_ptr<Interpolator> fit;
-    Interval bounds;
     if (spline) {
         data = broker.get_spline_data(options.range, options.chunkIntervals);
-        bounds = data->get_bounds();
         if (options.method == Method::natural)
             fit = std::make_unique<SecondOrderDerivativeEnds>(*data, options.chunkIntervals);
         else
             fit = std::make_unique<CubicSplines>(*data, options.chunkIntervals);
     } else {
         auto ram = broker.get_data(options.range);
-        bounds = ram->get_bounds();
         if (options.method == Method::lagrange)
             fit = std::make_unique<Lagrange>(*ram);
         else
@@ -65,9 +62,10 @@ void Pipeline::execute(std::ostream& output) const {
         Dump::write_coefficients(*fit, output);
         return;
     }
+    Interval bounds = data->get_bounds();
     if (options.query) {
         double x = *options.query;
-        if (!(bounds.leftBound.x <= x && x <= bounds.rightBound.x))
+        if (!(bounds.leftBound().x() <= x && x <= bounds.rightBound().x()))
             throw std::out_of_range("Query outside selected knots");
         bounds = {{x, 0}, {x, 0}};
     }

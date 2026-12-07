@@ -17,15 +17,15 @@ struct SplineRow {
 
 static SplineRow forward_step(DataPoint left, DataPoint right, const SplineRow* previous,
                               bool prescribedSlope, double endValue) {
-    const double width = right.x - left.x;
-    const double slope = (right.y - left.y) / width;
+    const double width = right.x() - left.x();
+    const double slope = (right.y() - left.y()) / width;
     if (!(width > 0) || !std::isfinite(width) || !std::isfinite(slope))
         throw std::invalid_argument("Invalid spline interval");
 
     if (!previous) {
         if (prescribedSlope)
-            return {3 * (slope - endValue) / width, 0.5, left.y, width, slope};
-        return {endValue, 0, left.y, width, slope};
+            return {3 * (slope - endValue) / width, 0.5, left.y(), width, slope};
+        return {endValue, 0, left.y(), width, slope};
     }
 
     // Equal slopes on either side of this knot give the interior equation.
@@ -33,7 +33,7 @@ static SplineRow forward_step(DataPoint left, DataPoint right, const SplineRow* 
     const double rhs = 6 * (slope - previous->slope) - previous->width * previous->constant;
     if (!(diagonal > 0) || !std::isfinite(diagonal))
         throw std::runtime_error("Invalid pivot in spline solve");
-    return {rhs / diagonal, width / diagonal, left.y, width, slope};
+    return {rhs / diagonal, width / diagonal, left.y(), width, slope};
 }
 
 static double final_curvature(const SplineRow& last, bool prescribedSlope, double endValue) {
@@ -147,21 +147,21 @@ DataPoint CubicSplines::compute(double x) {
     const auto lastKnot = dataSet.size() - 1;
     const auto left = dataSet.interval_index(x);
     const auto knot = dataSet.get_point(left);
-    if (x == knot.x) return knot;
+    if (x == knot.x()) return knot;
     if (left + 1 == lastKnot) {
         auto last = dataSet.get_point(lastKnot);
-        if (x == last.x) return last;
+        if (x == last.x()) return last;
     }
     const auto p = file ? file->at(left) : polynomials.at(left);
-    const double t = x - knot.x;
+    const double t = x - knot.x();
     return {x, ((p[3]*t + p[2])*t + p[1])*t + p[0]};
 }
 
 void CubicSplines::write_coefficients(std::ostream& output) const {
     output << "x_left,x_right,a,b,c,d\n";
-    double left = dataSet.get_point(0).x;
+    double left = dataSet.get_point(0).x();
     auto row = [&](std::size_t i, const SplinePolynomial& p) {
-        const double right = dataSet.get_point(i + 1).x;
+        const double right = dataSet.get_point(i + 1).x();
         output << left << ',' << right;
         for (double coefficient : p) output << ',' << coefficient;
         output << '\n';

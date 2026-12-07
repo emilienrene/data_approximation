@@ -10,7 +10,7 @@ void Lagrange::compute_coefficients() {
     if (!dataSet.size()) throw std::invalid_argument("Lagrange interpolation requires a sample");
     coefficients.resize(dataSet.size());
     for (std::size_t i = 0; i < coefficients.size(); ++i)
-        coefficients[i] = dataSet.get_point(i).y;
+        coefficients[i] = dataSet.get_point(i).y();
 }
 
 DataPoint Lagrange::compute(double x) {
@@ -24,5 +24,5 @@ DataPoint Lagrange::compute(double x) {
 void Lagrange::write_coefficients(std::ostream& output) const {
     output << "x,coefficient\n";
     for (std::size_t i = 0; i < coefficients.size(); ++i)
-        output << dataSet.get_point(i).x << ',' << coefficients[i] << '\n';
+        output << dataSet.get_point(i).x() << ',' << coefficients[i] << '\n';
 }

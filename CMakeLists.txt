@@ -29,6 +29,7 @@ add_executable(main
     src/export/export.cc
     src/export/visualizer/visualizer.cc
     src/export/dump.cc
+    src/export/c_s_v_dump.cc
     src/export/visualizer/g_n_u_plot.cc
     src/basis/tests.cpp
 )

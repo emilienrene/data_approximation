@@ -182,6 +182,8 @@ cmake -S . -B build/cli
 cmake --build build/cli --target docs
 ```
 
+In VS Code, open `src/streamable/streamable.hh` to read the `///` comments beside
+the declarations. Doxygen generates a separate HTML reference from those comments.
 Open `build/cli/docs/html/index.html` for the report and
 `build/cli/docs/html/hierarchy.html` for the class hierarchy. Documentation
 warnings fail the docs target.
@@ -204,7 +206,11 @@ with a test that reproduces a cubic on nonuniform knots.
 ## AI assistance
 
 OpenAI Codex assisted with the dataset and streaming design, pipeline and
-export integration, and associated tests. The course-requirement review also
+export integration, and associated tests. In commit `12c481a`, Codex assisted
+with making `Streamable` stateless, moving cursor ownership into the two
+file-backed implementations, and moving function bodies into `.cc` files.
+The headers include the generic template definitions so callers can
+instantiate them with their own types. The course-requirement review also
 used Codex to correct the direct Lagrange formula, document the API and prepare
 this report. The course requires AI-assisted changes to be identified in the
 corresponding commit messages as well.

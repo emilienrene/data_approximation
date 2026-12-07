@@ -43,12 +43,21 @@ if(BUILD_TESTING)
 endif()
 
 # Build the oral-exam reference independently of the executable and tests.
-find_package(Doxygen QUIET)
-if(DOXYGEN_FOUND)
-    configure_file(docs/Doxyfile.in Doxyfile @ONLY)
-    add_custom_target(docs
-        COMMAND "${DOXYGEN_EXECUTABLE}" "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile"
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        COMMENT "Generating the interpolation API reference"
-        VERBATIM)
+find_package(Doxygen QUIET COMPONENTS doxygen)
+if(Doxygen_FOUND)
+    set(DOXYGEN_PROJECT_NAME "Data approximation")
+    set(DOXYGEN_PROJECT_BRIEF "MATH-458 interpolation pipeline")
+    set(DOXYGEN_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/docs")
+    set(DOXYGEN_USE_MDFILE_AS_MAINPAGE README.md)
+    set(DOXYGEN_FILE_PATTERNS *.hh *.cc *.md)
+    set(DOXYGEN_RECURSIVE YES)
+    set(DOXYGEN_EXCLUDE_PATTERNS */tests/* */tests.cpp)
+    set(DOXYGEN_JAVADOC_AUTOBRIEF YES)
+    set(DOXYGEN_SOURCE_BROWSER YES)
+    set(DOXYGEN_GENERATE_LATEX NO)
+    set(DOXYGEN_QUIET YES)
+    set(DOXYGEN_WARN_AS_ERROR YES)
+
+    doxygen_add_docs(docs README.md app src
+        COMMENT "Generating the interpolation API reference")
 endif()

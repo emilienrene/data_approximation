@@ -36,14 +36,20 @@ struct PipelineOptions {
 };
 
 /// Derive the output filename from the input stem and output format.
+/// @param input Source file whose directory and stem name the result.
+/// @param format Output format determining the suffix.
+/// @return Suggested path for the output file.
 std::filesystem::path default_output_file(const std::filesystem::path& input, OutputFormat format);
 
 /// Load the selected samples, fit an interpolator and export the result.
 class Pipeline {
 public:
     /// Store the input path and options for execution.
+    /// @param input Path to the sample file.
+    /// @param options Selection, fit and export settings copied into the pipeline.
     explicit Pipeline(std::filesystem::path input, PipelineOptions options = {});
     /// Run the pipeline and send its output to the supplied stream.
+    /// @param[out] output Stream receiving the selected export.
     void execute(std::ostream& output) const;
     /// Run the pipeline using the configured destination or standard output.
     void execute() const;

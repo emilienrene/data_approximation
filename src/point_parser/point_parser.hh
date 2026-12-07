@@ -23,8 +23,10 @@ public:
     /* ------------------------------------------------------------------------ */
 
     //! Borrow the stream starting at its current position.
+    /// @param input Stream to borrow starting at its current read position.
     virtual void begin(std::istream& input);
     //! Return one finite sample, or nullopt at a clean end of input.
+    /// @return The next finite sample, or std::nullopt at clean end of input.
     virtual std::optional<DataPoint> readNext() = 0;
 
 protected:

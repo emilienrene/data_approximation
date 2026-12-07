@@ -32,10 +32,16 @@ public:
     /* ------------------------------------------------------------------------ */
 
     //! Load the selected points into RAM, subject to the configured capacity.
+    /// @param range Inclusive x bounds of the knots to load.
+    /// @return An owning pointer to the selected knots in RAM.
     std::unique_ptr<RAMDataSet> get_data(Interval range) const;
     //! Open a RAM or disk dataset according to the size of the selected range.
+    /// @param range Inclusive x bounds of the knots to load.
+    /// @param chunkIntervals Positive lookup block size in intervals for a disk-backed view.
+    /// @return An owning pointer to a RAM or disk dataset according to the selected knot count.
     std::unique_ptr<DataSet> get_spline_data(Interval range, std::size_t chunkIntervals = 4096) const;
     //! Return the path of the sorted binary output.
+    /// @return Reference to the sorted file path held by this loader.
     const std::filesystem::path& binary_path() const;
 
 private:

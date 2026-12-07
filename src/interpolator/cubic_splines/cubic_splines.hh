@@ -12,15 +12,19 @@ class CubicSplines : public Interpolator {
 public:
     /* Constructors/Destructors */
     //! Default to zero slope at both endpoints (clamped).
+    /// @param data Borrowed knots in increasing x order. The dataset must outlive the fit.
+    /// @param chunkIntervals Positive maximum number of intervals per disk-solver block.
     explicit CubicSplines(DataSet& data,
                  std::size_t chunkIntervals = 4096);
+    /// Release the fitted coefficients and any temporary solver files.
     ~CubicSplines() override;
 
     /* Methods */
-    //! Evaluate the fitted polynomial on the interval containing x.
+    /// @copydoc Interpolator::compute
     DataPoint compute(double x) override;
     //! Refit using every knot in the dataset.
     void compute_coefficients() override;
+    /// @copydoc Interpolator::write_coefficients
     void write_coefficients(std::ostream& output) const override;
 
 protected:

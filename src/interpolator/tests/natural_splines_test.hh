@@ -35,6 +35,7 @@ public:
 
   //! Check first and second derivative continuity and zero endpoint second derivatives.
   static void smoothness_and_natural_ends();
+  /// Check that queries outside the selected knot range throw.
   static void query_bounds();
 
 

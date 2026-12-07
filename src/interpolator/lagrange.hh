@@ -21,14 +21,16 @@ class Lagrange : public Interpolator
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Evaluate the weighted sum of the cardinal basis functions at x.
+  /// @copydoc Interpolator::compute
   DataPoint compute(double x) override;
 
-  //! Fit the global Lagrange polynomial through all selected knots.
+  /// Fit the global interpolating polynomial through the supplied knots.
+  /// @param data Borrowed RAM dataset that must outlive the interpolator.
   explicit Lagrange(RAMDataSet& data);
 
   //! Store the ordinate of each knot as its cardinal basis coefficient.
   void compute_coefficients() override;
+  /// @copydoc Interpolator::write_coefficients
   void write_coefficients(std::ostream& output) const override;
 
   /* ------------------------------------------------------------------------ */

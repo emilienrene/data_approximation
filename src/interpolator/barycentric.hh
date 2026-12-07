@@ -21,14 +21,16 @@ class Barycentric : public Interpolator
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Method which computes the y-coordinate associated with the queried x-coordinate based on coefficients and basis/
+  /// @copydoc Interpolator::compute
   DataPoint compute(double x) override;
 
-  //! Fit all samples in the dataset.
+  /// Fit the global interpolating polynomial through the supplied knots.
+  /// @param data Borrowed RAM dataset that must outlive the interpolator.
   explicit Barycentric(RAMDataSet& data);
 
   //! Method which collects sample y-values in increasing x order
   void compute_coefficients() override;
+    /// @copydoc Interpolator::write_coefficients
     void write_coefficients(std::ostream& output) const override;
 
   /* ------------------------------------------------------------------------ */

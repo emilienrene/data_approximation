@@ -8,6 +8,10 @@ class Visualizer : public Export
 {
 public:
   /// Borrow the fit and its original knots for plotting.
+  /// @param fit Borrowed interpolator for the curve.
+  /// @param bounds Inclusive x range to display.
+  /// @param step Positive x spacing between curve samples.
+  /// @param knots Borrowed dataset supplying the original sample markers.
   Visualizer(Interpolator &fit, Interval bounds, double step, const DataSet &knots);
 
 protected:

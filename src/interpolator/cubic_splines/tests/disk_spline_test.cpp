@@ -1,9 +1,10 @@
 #include "data_loader.hh"
-#include "interpolator/cubic_splines/clamped_splines.hh"
+#include "interpolator/cubic_splines/cubic_splines.hh"
 #include "interpolator/tests/cubic_splines_test.hh"
-#include "interpolator/cubic_splines/natural_splines.hh"
 #include "streamable/temporary_directory.hh"
 #include <fstream>
+
+using Conditions = CubicSplines::BoundaryConditions;
 
 // Recover endpoint values and derivatives from four interior values of a cubic.
 // Signed steps let the same formulas inspect either side of a junction.
@@ -24,7 +25,7 @@ static void check_clamped_chunks(const std::filesystem::path& path) {
     auto data = loader.get_spline_data({{-0.5,0},{6.5,0}});
     assert(data->size() == 6);
     for (std::size_t chunk : {1, 2, 4, 64}) {
-        ClampedSplines spline(*data, chunk);
+        CubicSplines spline(*data, Conditions::clamped(), chunk);
         for (std::size_t i = 0; i < data->size(); ++i) {
             auto p = data->get_point(i);
             assert(spline.compute(p.x()).y() == p.y());
@@ -42,8 +43,43 @@ static void check_clamped_chunks(const std::filesystem::path& path) {
         }
         // Two clamped knots give the cubic smoothstep exactly.
         auto pair = loader.get_spline_data({{0,0}, {0.5,0}});
-        ClampedSplines twoKnots(*pair, chunk);
+        CubicSplines twoKnots(*pair, Conditions::clamped(), chunk);
         TestSupport::near(twoKnots.compute(0.125).y(), 0.3125);
+    }
+}
+
+static void check_boundary_rules(const std::filesystem::path& path) {
+    auto cubic = [](double x) { return x*x*x + 2*x + 1; };
+    std::ofstream input(path);
+    for (double x : {0.0, 0.5, 1.0, 3.0, 5.0}) input << x << ' ' << cubic(x) << '\n';
+    input.close();
+
+    for (std::size_t capacity : {1, 10}) {
+        DataLoader loader(path, capacity);
+        auto data = loader.get_spline_data({{0,0},{5,0}});
+        for (std::size_t chunk : {1, 2, 8}) {
+            CubicSplines notAKnot(*data, Conditions::not_a_knot(), chunk);
+            CubicSplines mixed(*data, {CubicSplines::prescribed_slope(2),
+                               [](const CubicSplines::BoundaryContext&) {
+                                   return CubicSplines::BoundaryEquation{1, 0, 0, 30};
+                               }}, chunk);
+            for (double x : {0.25, 0.75, 2.0, 4.0}) {
+                TestSupport::near(notAKnot.compute(x).y(), cubic(x));
+                TestSupport::near(mixed.compute(x).y(), cubic(x));
+            }
+        }
+        auto pair = loader.get_spline_data({{0,0},{0.5,0}});
+        CubicSplines line(*pair, Conditions::not_a_knot(), 1);
+        TestSupport::near(line.compute(0.25).y(), (cubic(0) + cubic(0.5)) / 2);
+        auto triple = loader.get_spline_data({{0,0},{1,0}});
+        CubicSplines parabola(*triple, Conditions::not_a_knot(), 1);
+        TestSupport::near(parabola.compute(0.25).y(), 1.46875);
+        CubicSplines leftNotAKnot(*triple, {CubicSplines::not_a_knot(),
+                                          CubicSplines::prescribed_slope(5)}, 1);
+        CubicSplines rightNotAKnot(*triple, {CubicSplines::prescribed_slope(2),
+                                           CubicSplines::not_a_knot()}, 1);
+        TestSupport::near(leftNotAKnot.compute(0.25).y(), cubic(0.25));
+        TestSupport::near(rightNotAKnot.compute(0.75).y(), cubic(0.75));
     }
 }
 
@@ -51,6 +87,7 @@ int main() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
     auto path = *tmp / "knots.txt";
     check_clamped_chunks(path);
+    check_boundary_rules(path);
     std::ofstream knots(path);
     for (int i = 4101; i >= 0; --i) {
         long long x = 2*i + i%2;
@@ -59,13 +96,14 @@ int main() {
     knots.close();
     DataLoader loader(path, 128);
     auto data = loader.get_spline_data({{0,0},{8203,0}});
-    SecondOrderDerivativeEnds spline(*data, 4096, 2.0);
+    CubicSplines spline(*data, {CubicSplines::prescribed_curvature(2),
+                               CubicSplines::prescribed_curvature(2)});
     for (double x : {0.25, 255.5, 256.5, 8192.5})
         TestSupport::near(spline.compute(x).y(), x*x);
 
     std::ofstream(path) << "2 4\n0 0\n3 9\n1 1\n";
     DataLoader small(path, 1);
     auto four = small.get_spline_data({{0,0},{3,0}});
-    NaturalSplines natural(*four);
+    CubicSplines natural(*four, Conditions::natural());
     TestSupport::near(natural.compute(1.5).y(), 2.2);
 }

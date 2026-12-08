@@ -69,15 +69,10 @@ file, using a cached chunk. The interpolator uses the same call in both cases.
 Both implementations can reuse the same binary search because both promise
 that their knots are sorted by x.
 
-**Why is `Streamable` a stateful abstract base class?** When a caller asks
-for the *next* three intervals, the object needs to remember where the
-previous chunk ended. That logical interval position belongs to each stream
-instance. The base class stores it once per object and shares the code for
-advancing and rewinding it. The concrete classes give those intervals their
-meaning: three spline intervals require four knots from `DiskDataSet` and
-three polynomial records from `SplineCoefficients`. Both streams advance
-their logical cursor by three. An indexed lookup between chunks leaves that
-cursor in place.
+**Why is `Streamable` a stateless interface?** A caller asks for intervals and
+each implementation owns its own cursor. Three intervals require four knots
+from `DiskDataSet` and three polynomials from `SplineCoefficients`. Both cursors
+advance by three. Indexed reads can retrieve blocks without changing that cursor.
 
 ## How the classes fit together
 
@@ -126,16 +121,66 @@ three intervals. The spline fitter uses indexed blocks so that fitting a
 subrange preserves a caller's stream position. See **PCSC week 6, Templates,
 Template Classes (PDF pp. 19–29)** for parameterizing a class by its element type.
 
-The UML's `CubicSplines` class uses zero endpoint slopes by default.
-Its `SecondOrderDerivativeEnds` subclass prescribes endpoint second derivatives,
-with zero giving natural splines. The existing C++ names `ClampedSplines` and
-`NaturalSplines` are type aliases.
-The shared `CubicSplines` implementation handles interior equations, storage
-and evaluation. The CLI selects the boundary condition at runtime. This keeps one
-solver to verify and gives each endpoint rule a name in the class hierarchy.
-It follows **PCSC week 5, Inheritance and Classes, Abstract class (PDF pp. 30–32)**
-and the spline specialization in [the project UML](docs/uml_hierarchy.pdf).
-The lecture references here are in the sibling `pcsc/lectures` checkout.
+The CLI selects natural, clamped, or not-a-knot boundary conditions at runtime.
+Each is a `CubicSplines::BoundaryConditions` value containing two endpoint rules
+for the same solver. Each rule returns one linear equation in the curvatures of
+up to three knots, ordered from its endpoint inward. Callers can combine
+`prescribed_slope(1)` on the left with `prescribed_curvature(0)` on the right, or
+supply their own callables. The streaming solver handles local equations with
+nonzero elimination pivots. Conditions that couple the two endpoints, such as
+periodicity, require a different system solve.
+## Course references
+
+Lecture paths below are relative to `pcsc/lectures/`. Page numbers refer to
+the PDF pages unless marked as printed pages.
+
+| Code | Course concept |
+| --- | --- |
+| [DataPoint and Interval](src/types) | Week 5, `struct-classes.pdf`. Constructors enforce finite coordinates and ordered endpoints. Private members protect those invariants. |
+| [DataSet](src/data_set/data_set.hh), [Interpolator](src/interpolator/interpolator.hh), [PointParser](src/point_parser/point_parser.hh), and [Export](src/export/export.hh) | Week 5, `inheritance-classes.pdf`, pp. 30–32. Pure virtual methods let callers work through a contract. Concrete storage, parsers, fits and exporters supply the operations. PointParser and Export also share state and behavior in their bases. |
+| [Streamable](src/streamable/streamable.hh) and [explicit instantiations](src/streamable/streamable.cc) | Week 6, `template.pdf`, pp. 19–29. One class template expresses block access for both knots and polynomial records. The course textbook's explicit-instantiation example uses the same strategy of compiling a known set of specializations. |
+| [CLI](app/main.cc), [Pipeline](src/pipeline.cc), [loader](src/data_loader.cc) and [export](src/export) | Week 2, `file-io.pdf`, pp. 2–6 and 25–28, and week 9, `design.pdf`, pp. 12–14. Input, fitting and output have separate responsibilities. |
+| [Pipeline owners](src/pipeline.cc) and [scratch owner](src/streamable/temporary_directory.hh) | Week 7, `advanced_features.pdf`, smart pointers, pp. 19–24, and `exceptions.pdf`. Automatic object destruction releases owned resources on scope exit and during exception unwinding. |
+| [Lagrange and barycentric basis](src/basis) | The project brief, p. 7, asks for two evaluations of the same global polynomial. Quarteroni and Saleri, [Scientific Computing with MATLAB and Octave](docs/3-540-32613-8.pdf), printed p. 76, Eq. (3.4), gives the cardinal-basis sum. Barycentric evaluation reuses weights computed from the same knots. |
+| [Spline solver](src/interpolator/cubic_splines/cubic_splines.cc) | Quarteroni and Saleri, §3.3, printed pp. 88–90, Eq. (3.20) and Program 3.1. Matching endpoint values and first and second derivatives gives the curvature system. Local rules supply the two end equations. The disk-backed passes apply elimination and substitution to that system in blocks. |
+| [Build, tests and docs](CMakeLists.txt) and [plotting](src/export/visualizer/g_n_u_plot.cc) | Week 2, `make-system-and-cmake.pdf`; week 10, `advanced_cmake.pdf`, p. 14, and `doxygen.pdf`, pp. 6–8 and 13. CTest registers the tests and Doxygen builds the API reference. Week 11, `gnuplot.pdf`, p. 7, shows scripted plotting through gnuplot-iostream. The project invokes the gnuplot executable with a generated script. |
+
+The course gives the numerical and C++ building blocks. External sorting, the
+one-block cache, streaming spline storage, and staged export are project
+design decisions.
+
+## Ownership and cleanup
+
+1. The CLI gives the pipeline its input path and options by value. During
+   preprocessing, the loader owns the source stream and the parser through
+   `std::unique_ptr<PointParser>`. The parser borrows the source stream. A
+   scoped scratch-directory owner removes intermediate sorting runs. Once the
+   sort succeeds, a hard link publishes the sorted sidecar beside the input.
+2. The loader returns a `std::unique_ptr` to the selected dataset. The
+   pipeline owns that dataset. For the polynomial fits it moves the pointer
+   from the RAM-specific local into the general dataset owner. The fit's
+   reference still refers to the same object. A disk dataset owns its binary
+   reader. A block read returns a vector owned by the caller and can transfer
+   the dataset's lookup buffer to that vector.
+3. The pipeline owns the fit and exporter through separate `unique_ptr`s.
+   The fit borrows the dataset and the exporter borrows the fit. An SVG
+   exporter also borrows the original knots. Reverse declaration order gives
+   destruction in this order: exporter, fit, dataset. A disk fit owns a
+   scratch directory and coefficient reader. Member declaration order closes
+   the reader before removing its directory.
+4. The SVG exporter waits for gnuplot and then releases its script and
+   intermediate SVG. For a named output, the pipeline writes into a scratch
+   directory beside the destination. It closes the stream before publishing
+   the file by rename. If fitting or export throws, the previous destination
+   is preserved and scoped scratch owners remove intermediate files. Output
+   bytes already sent to stdout cannot be recalled. On POSIX a closed stdout
+   pipe is reported as a write error, allowing scope cleanup.
+
+A sorted sidecar is a persistent preprocessing result, including when a
+later fit or export fails. Each run uses a new name. Named exports reserve
+the loader's sidecar naming pattern. Cleanup uses best-effort filesystem
+removal during destruction. Forced termination or an OS removal failure can
+leave a temporary directory.
 
 ## Running the class tests
 
@@ -151,11 +196,12 @@ ctest --test-dir build/tests --output-on-failure
 
 ### Cubic splines on disk
 
-Use `ClampedSplines spline(*data, chunkIntervals)` for zero endpoint
-slopes. Include `interpolator/cubic_splines/clamped_splines.hh` and obtain
-`data` with `DataLoader::get_spline_data(range)`. The endpoint conditions apply
-at the first and last selected sample. `NaturalSplines` uses zero endpoint
-curvature. Both accept a positive number of intervals per chunk (default 4096).
+Include `interpolator/cubic_splines/cubic_splines.hh` and obtain `data` with
+`DataLoader::get_spline_data(range)`. Use `CubicSplines spline(*data,
+CubicSplines::BoundaryConditions::clamped(), chunkIntervals)` for zero endpoint
+slopes, or pass `CubicSplines::BoundaryConditions::natural()` for zero endpoint
+curvatures. The rules apply at the first and last selected sample. A chunk
+contains a positive number of intervals (default 4096).
 
 Adjacent chunks share a knot. A forward pass carries the reduced tridiagonal
 equation at each knot into the next chunk. Once the right endpoint condition
@@ -196,16 +242,14 @@ warnings fail the docs target.
 
 Both global polynomial methods require the selected knots to fit in RAM.
 High-degree interpolation can oscillate between equally spaced knots, even
-when it reproduces every input value. The natural and clamped spline paths
-support larger datasets, but the disk solve requires temporary space for one
+when it reproduces every input value. The cubic spline paths support larger datasets, but the disk solve requires temporary space for one
 reduced equation and one polynomial per interval. Native binary point files
 assume compatible representations of a pair of doubles. SVG export requires
 gnuplot. The pipeline evaluates only inside the selected knot range.
 
 A useful next experiment is to benchmark chunk sizes on the same disk dataset,
 recording runtime and peak memory while checking the fitted values against the
-RAM solver. A possible numerical extension is a not-a-knot boundary condition
-with a test that reproduces a cubic on nonuniform knots.
+RAM solver.
 
 ## AI assistance
 
@@ -217,4 +261,6 @@ The later switch to explicit instantiation for the two supported stream record
 types was also AI-assisted. The course-requirement review also
 used Codex to correct the direct Lagrange formula, document the API and prepare
 this report. The course requires AI-assisted changes to be identified in the
-corresponding commit messages as well.
+corresponding commit messages as well. Codex also assisted with boundary-rule
+extensibility, the ownership review, cleanup fixes, regression checks, and the
+course references above.

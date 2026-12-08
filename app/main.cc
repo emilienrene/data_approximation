@@ -1,6 +1,7 @@
 #include "../src/pipeline.hh"
 #include <charconv>
 #include <cmath>
+#include <csignal>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -9,7 +10,7 @@
 namespace {
 constexpr auto usage =
     "Usage: main [--interactive [INPUT]]\n"
-    "       main INPUT [--method natural|clamped|lagrange|barycentric]\n"
+    "       main INPUT [--method natural|clamped|not-a-knot|lagrange|barycentric]\n"
     "            [--range LEFT RIGHT] [--at X | --step DX] [--capacity POINTS]\n"
     "            [--chunk INTERVALS] [--format auto|csv|whitespace|binary]\n"
     "            [--output values|coefficients|svg | --dump | --plot] [--output-file PATH]\n"
@@ -20,9 +21,10 @@ constexpr auto usage =
 Method method(std::string_view s) {
     if (s == "natural") return Method::natural;
     if (s == "clamped") return Method::clamped;
+    if (s == "not-a-knot") return Method::not_a_knot;
     if (s == "lagrange") return Method::lagrange;
     if (s == "barycentric") return Method::barycentric;
-    throw std::invalid_argument("Choose natural, clamped, lagrange or barycentric.");
+    throw std::invalid_argument("Choose natural, clamped, not-a-knot, lagrange or barycentric.");
 }
 
 PointFormat format(std::string_view s) {
@@ -131,7 +133,7 @@ Pipeline interactive(std::filesystem::path path) {
     options.format = ask("File format (auto/csv/whitespace/binary) [auto]", [&](auto& s) {
         return s.empty() ? options.format : format(s);
     });
-    options.method = ask("Method (natural/clamped/lagrange/barycentric) [natural]", [&](auto& s) {
+    options.method = ask("Method (natural/clamped/not-a-knot/lagrange/barycentric) [natural]", [&](auto& s) {
         return s.empty() ? options.method : method(s);
     });
     options.range = ask("Knot range as LEFT RIGHT [all]", [&](auto& s) {
@@ -145,7 +147,8 @@ Pipeline interactive(std::filesystem::path path) {
     options.capacity = ask("RAM capacity in points [65536]", [&](auto& s) {
         return s.empty() ? options.capacity : count(s);
     });
-    if (options.method == Method::natural || options.method == Method::clamped)
+    if (options.method == Method::natural || options.method == Method::clamped ||
+        options.method == Method::not_a_knot)
         options.chunkIntervals = ask("Spline chunk size in intervals [4096]", [&](auto& s) {
             return s.empty() ? options.chunkIntervals : count(s);
         });
@@ -169,6 +172,10 @@ Pipeline interactive(std::filesystem::path path) {
 }
 
 int main(int argc, char** argv) {
+#ifdef SIGPIPE
+    // Let stream writes report a closed pipe so scoped resources can be released.
+    std::signal(SIGPIPE, SIG_IGN);
+#endif
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
         std::cout << usage;
         return 0;

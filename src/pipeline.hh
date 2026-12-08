@@ -7,7 +7,7 @@
 #include <optional>
 
 /// Interpolation method used to fit the selected knots.
-enum class Method { natural, clamped, lagrange, barycentric };
+enum class Method { natural, clamped, not_a_knot, lagrange, barycentric };
 
 /// Product written by the pipeline.
 enum class OutputFormat { csv, svg, coefficients };
@@ -54,6 +54,7 @@ public:
     /// Run the pipeline using the configured destination or standard output.
     void execute() const;
 private:
+    void execute(std::ostream& output, const DataLoader& broker) const;
     std::filesystem::path input;
     PipelineOptions options;
 };

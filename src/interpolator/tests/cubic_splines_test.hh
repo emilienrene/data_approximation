@@ -4,7 +4,7 @@
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
 #include "../../tests/test_support.hh"
-#include "../cubic_splines/second_order_derivative_ends.hh"
+#include "../cubic_splines/cubic_splines.hh"
 #include <type_traits>
 
 /**

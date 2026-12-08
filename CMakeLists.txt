@@ -20,7 +20,6 @@ add_executable(main
     src/interpolator/lagrange.cc
     src/interpolator/barycentric.cc
     src/interpolator/cubic_splines/cubic_splines.cc
-    src/interpolator/cubic_splines/second_order_derivative_ends.cc
     src/basis/basis.cc
     src/basis/lagrange_basis.cc
     src/basis/barycentric_basis.cc

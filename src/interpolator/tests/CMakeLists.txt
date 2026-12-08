@@ -31,7 +31,6 @@ add_executable(interpolator_tests
     ${SRC}/interpolator/lagrange.cc
     ${SRC}/interpolator/barycentric.cc
     ${SRC}/interpolator/cubic_splines/cubic_splines.cc
-    ${SRC}/interpolator/cubic_splines/second_order_derivative_ends.cc
 )
 target_compile_features(interpolator_tests PRIVATE cxx_std_17)
 set_target_properties(interpolator_tests PROPERTIES CXX_EXTENSIONS OFF)

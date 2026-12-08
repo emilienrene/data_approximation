@@ -25,6 +25,8 @@ void BarycentricBasis::compute_weights() {
 }
 
 std::vector<double> BarycentricBasis::evaluate_basis(double x) {
+    if (!(nodes.front() <= x && x <= nodes.back()))
+        throw std::out_of_range("Query outside selected knots");
     std::vector<double> values(nodes.size());
     std::vector<long double> terms(nodes.size());
     for (std::size_t i = 0; i < nodes.size(); ++i) {

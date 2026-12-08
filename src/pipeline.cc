@@ -3,7 +3,7 @@
 #include "export/visualizer/g_n_u_plot.hh"
 #include "interpolator/barycentric.hh"
 #include "interpolator/lagrange.hh"
-#include "interpolator/cubic_splines/second_order_derivative_ends.hh"
+#include "interpolator/cubic_splines/cubic_splines.hh"
 #include "streamable/temporary_directory.hh"
 #include <fstream>
 #include <iostream>
@@ -20,6 +20,21 @@ std::filesystem::path default_output_file(const std::filesystem::path& input, Ou
     return base += ".values.csv";
 }
 
+static bool is_sorted_sidecar(const std::filesystem::path& input, const std::filesystem::path& output) {
+    const auto prefix = input.filename().string() + ".sorted";
+    const auto filename = output.filename().string();
+    if (filename.compare(0, prefix.size(), prefix) != 0)
+        return false;
+    const auto suffix = filename.substr(prefix.size());
+    const auto extension = suffix.rfind(".bin");
+    const bool sidecarSuffix = suffix == ".bin" ||
+        (extension > 1 && extension != std::string::npos && extension + 4 == suffix.size() &&
+         suffix.front() == '.' && suffix.find_first_not_of("0123456789", 1) == extension);
+    return sidecarSuffix &&
+        std::filesystem::weakly_canonical(std::filesystem::absolute(input).parent_path()) ==
+        std::filesystem::weakly_canonical(std::filesystem::absolute(output).parent_path());
+}
+
 void Pipeline::execute() const {
     if (options.outputFile.empty() && options.outputFormat == OutputFormat::csv) {
         execute(std::cout);
@@ -28,12 +43,17 @@ void Pipeline::execute() const {
     auto path = options.outputFile.empty() ? default_output_file(input, options.outputFormat) : options.outputFile;
     if (std::filesystem::exists(path) && std::filesystem::equivalent(input, path))
         throw std::invalid_argument("Output file must differ from the input file");
+    if (is_sorted_sidecar(input, path))
+        throw std::invalid_argument("Output file conflicts with a sorted binary sidecar");
     auto work = scratch_files::create_directory(std::filesystem::absolute(path).parent_path());
     auto temporary = *work / "output";
     std::ofstream output;
     output.exceptions(std::ios::failbit | std::ios::badbit);
     output.open(temporary, std::ios::binary);
-    execute(output);
+    DataLoader broker(input, options.capacity, options.format);
+    if (std::filesystem::exists(path) && std::filesystem::equivalent(broker.binary_path(), path))
+        throw std::invalid_argument("Output file conflicts with a sorted binary sidecar");
+    execute(output, broker);
     output.close();
     std::filesystem::rename(temporary, path);
     std::cerr << "Saved " << path << '\n';
@@ -41,15 +61,21 @@ void Pipeline::execute() const {
 
 void Pipeline::execute(std::ostream& output) const {
     DataLoader broker(input, options.capacity, options.format);
-    const bool spline = options.method == Method::natural || options.method == Method::clamped;
+    execute(output, broker);
+}
+
+void Pipeline::execute(std::ostream& output, const DataLoader& broker) const {
+    const bool spline = options.method == Method::natural || options.method == Method::clamped ||
+                        options.method == Method::not_a_knot;
     std::unique_ptr<DataSet> data;
     std::unique_ptr<Interpolator> fit;
     if (spline) {
         data = broker.get_spline_data(options.range, options.chunkIntervals);
-        if (options.method == Method::natural)
-            fit = std::make_unique<SecondOrderDerivativeEnds>(*data, options.chunkIntervals);
-        else
-            fit = std::make_unique<CubicSplines>(*data, options.chunkIntervals);
+        using Conditions = CubicSplines::BoundaryConditions;
+        auto boundaries = options.method == Method::natural ? Conditions::natural()
+                        : options.method == Method::not_a_knot ? Conditions::not_a_knot()
+                        : Conditions::clamped();
+        fit = std::make_unique<CubicSplines>(*data, std::move(boundaries), options.chunkIntervals);
     } else {
         auto ram = broker.get_data(options.range);
         if (options.method == Method::lagrange)

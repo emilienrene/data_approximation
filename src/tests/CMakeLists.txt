@@ -74,7 +74,6 @@ target_sources(disk_spline_test PRIVATE
     ${src}/basis/cubic_splines_basis.cc
     ${src}/interpolator/interpolator.cc
     ${src}/interpolator/cubic_splines/cubic_splines.cc
-    ${src}/interpolator/cubic_splines/second_order_derivative_ends.cc
 )
 
 target_sources(dump_test PRIVATE

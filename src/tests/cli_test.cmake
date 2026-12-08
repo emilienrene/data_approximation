@@ -15,6 +15,7 @@ endfunction()
 
 check("1,1\n2,4\n" --range 1 2 --step 2)
 check("0.25,0.15625\n" --method clamped --range 0 1 --at 0.25 --capacity 1 --chunk 1)
+check("1.5,2.25\n" --method not-a-knot --at 1.5 --capacity 1 --chunk 1)
 # Both polynomial methods reproduce x^2 halfway between two knots.
 foreach(method lagrange barycentric)
     check("1.5,2.25\n" --method ${method} --at 1.5)
@@ -65,6 +66,28 @@ endforeach()
 check_file("x,coefficient\n0,0\n1,1\n" "${coeff}" --output coefficients --method lagrange --range 0 1)
 check_file("x,coefficient,weight_sign,log_abs_weight\n0,0,1,0\n1,1,-1,0\n" "${coeff}"
     --output coefficients --method barycentric --range 0 1)
+# An export may not publish over the loader's sorted sidecar.
+set(conflict "${input}.sorted.98765.bin")
+execute_process(COMMAND "${program}" "${input}" --output-file "${conflict}"
+    RESULT_VARIABLE status ERROR_VARIABLE error)
+if(status EQUAL 0 OR EXISTS "${conflict}" OR NOT error MATCHES "sorted binary sidecar")
+    message(FATAL_ERROR "Expected sidecar conflict: ${status} ${error}")
+endif()
+
+# Failure after disk fitting must preserve the destination and remove all scratch.
+set(failed_output "${directory}/existing.csv")
+file(WRITE "${failed_output}" "previous output\n")
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env
+    "TMPDIR=${directory}" "TMP=${directory}" "TEMP=${directory}"
+    "${program}" "${input}" --capacity 1 --chunk 1 --at 8 --output-file "${failed_output}"
+    RESULT_VARIABLE status ERROR_VARIABLE error)
+file(READ "${failed_output}" previous)
+file(GLOB scratch "${directory}/.approx-*")
+if(status EQUAL 0 OR NOT error MATCHES "Query outside" OR
+   NOT previous STREQUAL "previous output\n" OR scratch)
+    message(FATAL_ERROR "Failed fit/export left unexpected output: ${status} ${error} ${scratch}")
+endif()
+
 find_program(gnuplot gnuplot)
 if(gnuplot)
     foreach(plot_options IN ITEMS "--capacity;2;--chunk;1;--step;0.125" "--at;1.5" "--at;2")

@@ -4,10 +4,10 @@
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
 #include "../../tests/test_support.hh"
-#include "../cubic_splines/natural_splines.hh"
+#include "../cubic_splines/cubic_splines.hh"
 
 /**
- * Tests specific to NaturalSplines, using valid dataset fixtures.
+ * Tests for cubic splines with natural boundary conditions, using valid dataset fixtures.
  */
 
 class NaturalSplinesTest

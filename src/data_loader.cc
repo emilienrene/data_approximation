@@ -1,3 +1,5 @@
+/// @file src/data_loader.cc
+/* -------------------------------------------------------------------------- */
 #include "data_loader.hh"
 #include "data_set/disk_data_set.hh"
 #include "point_parser/binary_parser.hh"
@@ -11,6 +13,8 @@
 
 namespace fs = std::filesystem;
 
+/* -------------------------------------------------------------------------- */
+
 static std::ofstream output_file(const fs::path& path) {
     std::ofstream output;
     output.exceptions(std::ios::badbit | std::ios::failbit);
@@ -18,12 +22,14 @@ static std::ofstream output_file(const fs::path& path) {
     return output;
 }
 
+/* -------------------------------------------------------------------------- */
+
 static void save_run(std::vector<DataPoint>& points, const fs::path& path) {
     std::sort(points.begin(), points.end(), [](const DataPoint& a, const DataPoint& b) {
-        return a.x < b.x;
+        return a.x() < b.x();
     });
     for (std::size_t i = 1; i < points.size(); ++i)
-        if (points[i - 1].x == points[i].x)
+        if (points[i - 1].x() == points[i].x())
             throw std::invalid_argument("Duplicate sample x");
     auto output = output_file(path);
     if (!points.empty())
@@ -32,6 +38,8 @@ static void save_run(std::vector<DataPoint>& points, const fs::path& path) {
     points.clear();
 }
 
+/* -------------------------------------------------------------------------- */
+
 static void merge_runs(const fs::path& left, const fs::path& right, const fs::path& destination) {
     std::ifstream a(left, std::ios::binary), b(right, std::ios::binary);
     if (!a || !b) throw std::runtime_error("Cannot open sorting run");
@@ -39,8 +47,8 @@ static void merge_runs(const fs::path& left, const fs::path& right, const fs::pa
     BinaryParser leftParser(a), rightParser(b);
     auto p = leftParser.readNext(), q = rightParser.readNext();
     while (p || q) {
-        if (p && q && p->x == q->x) throw std::invalid_argument("Duplicate sample x");
-        if (!q || (p && p->x < q->x)) {
+        if (p && q && p->x() == q->x()) throw std::invalid_argument("Duplicate sample x");
+        if (!q || (p && p->x() < q->x())) {
             output.write(reinterpret_cast<const char*>(&*p), sizeof(DataPoint));
             p = leftParser.readNext();
         } else {
@@ -55,6 +63,8 @@ static void merge_runs(const fs::path& left, const fs::path& right, const fs::pa
     fs::remove(right);
 }
 
+/* -------------------------------------------------------------------------- */
+
 DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFormat format)
     : capacity(capacity) {
     if (!capacity) throw std::invalid_argument("Capacity must be positive");
@@ -66,9 +76,9 @@ DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFor
         else format = PointFormat::whitespace;
     }
     const auto base = fs::absolute(inputPath);
-    TemporaryDirectory scratch(base.parent_path());
+    auto scratch = scratch_files::create_directory(base.parent_path());
     std::size_t sequence = 0;
-    auto next_path = [&] { return scratch.path / std::to_string(sequence++); };
+    auto next_path = [&] { return *scratch / std::to_string(sequence++); };
     std::vector<fs::path> levels;
     std::vector<DataPoint> points;
     points.reserve(capacity);
@@ -111,19 +121,33 @@ DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFor
     }
 }
 
+/* -------------------------------------------------------------------------- */
+
+static std::unique_ptr<RAMDataSet> load_ram(const DiskDataSet& selection) {
+    auto points = selection.read_intervals(0, selection.interval_count());
+    if (selection.size() == 1) points.push_back(selection.get_point(0));
+    return std::make_unique<RAMDataSet>(std::move(points));
+}
+
+/* -------------------------------------------------------------------------- */
+
 std::unique_ptr<RAMDataSet> DataLoader::get_data(Interval range) const {
     DiskDataSet selection(sortedPath.string(), range);
     if (selection.size() > capacity)
         throw std::length_error("Selected samples exceed RAM capacity");
-    std::vector<DataPoint> points;
-    points.reserve(selection.size());
-    for (std::size_t i = 0; i < selection.size(); ++i)
-        points.push_back(selection.get_point(i));
-    return std::make_unique<RAMDataSet>(std::move(points), range);
+    return load_ram(selection);
 }
 
-std::unique_ptr<DataSet> DataLoader::get_spline_data(Interval range) const {
-    auto selection = std::make_unique<DiskDataSet>(sortedPath.string(), range);
+/* -------------------------------------------------------------------------- */
+
+std::unique_ptr<DataSet> DataLoader::get_spline_data(Interval range, std::size_t chunkIntervals) const {
+    auto selection = std::make_unique<DiskDataSet>(sortedPath.string(), range, chunkIntervals);
     if (selection->size() > capacity) return selection;
-    return get_data(range);
+    return load_ram(*selection);
 }
+
+/* -------------------------------------------------------------------------- */
+
+const std::filesystem::path& DataLoader::binary_path() const { return sortedPath; }
+
+/* -------------------------------------------------------------------------- */

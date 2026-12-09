@@ -1,36 +1,40 @@
+/// @file src/interpolator/lagrange.cc
+/* -------------------------------------------------------------------------- */
+#include <ostream>
 #include "lagrange.hh"
-#include "../types/data_point.hh"
-#include "../basis/lagrange_basis.hh"
+#include <stdexcept>
 
 /* -------------------------------------------------------------------------- */
 
-Lagrange::Lagrange(DataSet& data, double x)
-    : Interpolator(data), basis(dataSet)
-{
-    Interval point_interval = dataSet.get_sample_interval(x);
-    compute_coefficients(point_interval.leftBound, point_interval.rightBound);
+Lagrange::Lagrange(RAMDataSet& data) : dataSet(data), basis(data) {
+    compute_coefficients();
 }
 
 /* -------------------------------------------------------------------------- */
 
-void Lagrange::compute_coefficients(DataPoint leftBound, DataPoint rightBound)
-{
-    coefficients = {leftBound.y, rightBound.y};
+void Lagrange::compute_coefficients() {
+    if (!dataSet.size()) throw std::invalid_argument("Lagrange interpolation requires a sample");
+    coefficients.resize(dataSet.size());
+    for (std::size_t i = 0; i < coefficients.size(); ++i)
+        coefficients[i] = dataSet.get_point(i).y();
 }
 
 /* -------------------------------------------------------------------------- */
 
-DataPoint Lagrange::compute(double x)
-{
+DataPoint Lagrange::compute(double x) {
+    const auto values = basis.evaluate_basis(x);
+    long double result = 0.0L;
+    for (std::size_t i = 0; i < values.size(); ++i)
+        result += static_cast<long double>(values[i]) * coefficients[i];
+    return {x, static_cast<double>(result)};
+}
 
-    Interval point_interval = dataSet.get_sample_interval(x);
-    compute_coefficients(point_interval.leftBound, point_interval.rightBound);
+/* -------------------------------------------------------------------------- */
 
-    std::vector<double> values = basis.evaluate_basis(x);
-
-    double y = coefficients[0] * values[0] + coefficients[1] * values[1];
-
-    return DataPoint{x, y};
+void Lagrange::write_coefficients(std::ostream& output) const {
+    output << "x,coefficient\n";
+    for (std::size_t i = 0; i < coefficients.size(); ++i)
+        output << dataSet.get_point(i).x() << ',' << coefficients[i] << '\n';
 }
 
 /* -------------------------------------------------------------------------- */

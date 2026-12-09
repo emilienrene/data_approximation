@@ -1,9 +1,10 @@
-#ifndef __LAGRANGE__HH__
-#define __LAGRANGE__HH__
-
+/// @file src/interpolator/lagrange.hh
+#ifndef LAGRANGEHEADERDEF
+#define LAGRANGEHEADERDEF
 /* -------------------------------------------------------------------------- */
 #include "../types/data_point.hh"
 #include "interpolator.hh"
+#include "../data_set/r_a_m_data_set.hh"
 #include "../basis/lagrange_basis.hh"
 
 #include <vector>
@@ -15,31 +16,35 @@
 class Lagrange : public Interpolator
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                   */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! Method which computes the y-coordinate associated with the queried x-coordinate based on coefficients and basis/
-  DataPoint compute(double x);
+  /// @copydoc Interpolator::compute
+  DataPoint compute(double x) override;
 
-  //! Constructor which initializes the coefficients member for a given queried x-coordinate
-  explicit Lagrange(DataSet& data, double x);
+  /// Fit the global interpolating polynomial through the supplied knots.
+  /// @param data Borrowed RAM dataset that must outlive the interpolator.
+  explicit Lagrange(RAMDataSet& data);
 
-  //! Store the y-values of the two samples surrounding the query
-  void compute_coefficients(DataPoint leftBound, DataPoint rightBound);
+  //! Store the ordinate of each knot as its cardinal basis coefficient.
+  void compute_coefficients() override;
+  /// @copydoc Interpolator::write_coefficients
+  void write_coefficients(std::ostream& output) const override;
 
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                   */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Members                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 private:
+  //! Dataset supplying the samples used for interpolation.
+  DataSet& dataSet;
   //! Vector containing the basis function values which are weighted by their respective coefficients
   LagrangeBasis basis;
 
   //! Vector containing the coefficients which are used to weight each basis function
   std::vector<double> coefficients;
 };
-
 /* -------------------------------------------------------------------------- */
-#endif //__LAGRANGE__HH__
+#endif //LAGRANGEHEADERDEF

@@ -1,4 +1,16 @@
+/// @file src/point_parser/c_s_v_parser.cc
+/* -------------------------------------------------------------------------- */
 #include "c_s_v_parser.hh"
 
+/* -------------------------------------------------------------------------- */
+
 CSVParser::CSVParser(std::istream& input)
-    : TextPointParser(input, Separator::comma) {}
+    : PointParser(input) {}
+
+/* -------------------------------------------------------------------------- */
+
+std::optional<DataPoint> CSVParser::readNext() {
+    return read_text_point(Separator::comma);
+}
+
+/* -------------------------------------------------------------------------- */

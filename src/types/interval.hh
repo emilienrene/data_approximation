@@ -1,28 +1,38 @@
-#include "data_point.hh"
-
-#ifndef __INTERVAL__HH__
-#define __INTERVAL__HH__
+/// @file src/types/interval.hh
+#ifndef INTERVALHEADERDEF
+#define INTERVALHEADERDEF
 
 /* -------------------------------------------------------------------------- */
+#include "data_point.hh"
 
-/**
-  * Documentation TODO
-  */
+/// A closed interval ordered by its endpoint abscissae.
+class Interval
+{
 
-class Interval{
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
+    /// Construct a closed interval, allowing equal endpoint abscissae.
+    /// @param left Left endpoint.
+    /// @param right Right endpoint.
+    /// @throws std::invalid_argument If left lies to the right of right.
+    Interval(DataPoint left, DataPoint right);
 
-  //!Documentation TODO
-  DataPoint leftBound;
-  //!Documentation TODO
-  DataPoint rightBound;
+    /// @return The left endpoint.
+    DataPoint leftBound() const noexcept;
+    /// @return The right endpoint.
+    DataPoint rightBound() const noexcept;
 
+    /* ------------------------------------------------------------------------ */
+    /* Members                                                                  */
+    /* ------------------------------------------------------------------------ */
+
+private:
+    DataPoint leftEndpoint;
+    DataPoint rightEndpoint;
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__INTERVAL__HH__
+#endif // INTERVALHEADERDEF

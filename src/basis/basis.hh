@@ -1,38 +1,41 @@
-#ifndef __BASIS__HH__
-#define __BASIS__HH__
-
+/// @file src/basis/basis.hh
+#ifndef BASISHEADERDEF
+#define BASISHEADERDEF
 /* -------------------------------------------------------------------------- */
 #include "../data_set/data_set.hh"
 
 #include <vector>
 
 /**
- * Documentation TODO
+ * Evaluate interpolation basis functions on a borrowed dataset.
  */
 
 class Basis
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! Constructor & destructor
+  /// Bind the basis to its knots.
+  /// @param data Borrowed dataset that must outlive the basis.
   explicit Basis(DataSet& data);
-  virtual ~Basis() = default;
+  /// Destroy a basis through its polymorphic interface.
+  virtual ~Basis();
 
-  //! Evaluates basis functions for each method, see documentation under each method's header file
-  virtual std::vector<double> evaluate_basis(double x);
+  /// Evaluate the basis at a selected coordinate.
+  /// @param x Coordinate within the sampled domain.
+  /// @return Basis values in the order expected by the corresponding interpolator.
+  virtual std::vector<double> evaluate_basis(double x) = 0;
 
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Members                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 protected:
-  //! Documentation TODO
+  //! Knots defining the basis. The dataset must outlive this object.
   DataSet& dataSet;
 };
-
 /* -------------------------------------------------------------------------- */
-#endif //__BASIS__HH__
+#endif //BASISHEADERDEF

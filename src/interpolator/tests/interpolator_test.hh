@@ -1,6 +1,6 @@
-#ifndef __INTERPOLATORTEST__HH__
-#define __INTERPOLATORTEST__HH__
-
+/// @file src/interpolator/tests/interpolator_test.hh
+#ifndef INTERPOLATORTESTHEADERDEF
+#define INTERPOLATORTESTHEADERDEF
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
 #include "../../tests/test_support.hh"
@@ -15,59 +15,71 @@
  * Test-only specialization exposing the parent behavior under test.
  */
 
+class EvaluationOnlyProbe : public Interpolator
+{
+
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
+
+public:
+    /// Provide an empty coefficient export for the test probe.
+    /// @param output Destination stream supplied by the caller.
+    void write_coefficients(std::ostream& output) const override;
+    /// Evaluate the test probe.
+    /// @param x Query coordinate.
+    /// @return The query coordinate paired with zero.
+    DataPoint compute(double x) override;
+};
+
+static_assert(std::is_abstract_v<EvaluationOnlyProbe>,
+              "An interpolator must implement compute_coefficients");
+
 class InterpolatorProbe : public Interpolator
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-    InterpolatorProbe(DataSet& data, bool& destroyed) : Interpolator(data), destroyed(destroyed) {}
-    ~InterpolatorProbe() override { destroyed = true; }
-    DataPoint compute(double x) override { return DataPoint{x, dataSet.get_point(0).y}; }
-    const DataSet* dataset_address() const { return &dataSet; }
+    /// Construct a probe for dispatch and lifetime tests.
+    /// @param[out] destroyed Flag set on destruction.
+    explicit InterpolatorProbe(bool& destroyed);
+    /// Set the destruction flag.
+    ~InterpolatorProbe() override;
+    /// Set the probe ordinate to eight for the dispatch test.
+    void compute_coefficients() override;
+    /// Provide an empty coefficient export for the test probe.
+    /// @param output Destination stream supplied by the caller.
+    void write_coefficients(std::ostream& output) const override;
+    /// Evaluate the test probe.
+    /// @param x Query coordinate.
+    /// @return The query coordinate paired with the stored test value.
+    DataPoint compute(double x) override;
 
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Members                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 private:
     bool& destroyed;
+    double value{};
 };
 
 class InterpolatorTest
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! Use the original dataset through the abstract parent interface.
-  static void reference_and_dispatch()
-  {
-      static_assert(std::is_abstract<Interpolator>::value, "Interpolator must be abstract");
-      TestDataSet data{{0, 8}, {1, 9}};
-      bool destroyed = false;
-      InterpolatorProbe probe(data, destroyed);
-      assert(probe.dataset_address() == &data);
-      Interpolator& base = probe;
-      DataPoint value = base.compute(0.25);
-      TestSupport::near(value.x, 0.25);
-      TestSupport::near(value.y, 8);
-  }
+  //! Fit and evaluate through the abstract parent interface.
+  static void reference_and_dispatch();
 
   //! Invoke the child destructor when destroying through the parent.
-  static void virtual_destruction()
-  {
-      TestDataSet data{{0, 8}, {1, 9}};
-      bool destroyed = false;
-      Interpolator* base = new InterpolatorProbe(data, destroyed);
-      delete base;
-      assert(destroyed);
-  }
+  static void virtual_destruction();
 };
-
 /* -------------------------------------------------------------------------- */
-#endif //__INTERPOLATORTEST__HH__
+#endif //INTERPOLATORTESTHEADERDEF

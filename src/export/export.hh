@@ -1,39 +1,52 @@
-#ifndef __EXPORT__HH__
-#define __EXPORT__HH__
-
+/// @file src/export/export.hh
+#ifndef EXPORTHEADERDEF
+#define EXPORTHEADERDEF
 /* -------------------------------------------------------------------------- */
-#include "../data_set/r_a_m_data_set.hh"
 #include "../interpolator/interpolator.hh"
 #include "../types/interval.hh"
+#include <functional>
+#include <iosfwd>
 
-/**
- * Shared parent which prepares interpolated data for visualization and dumping
- */
-
+/// Drives sampling while each output implementation consumes one point at a time.
 class Export
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! Construct the sampled dataset over the requested range, including both endpoints
-  Export(Interpolator& interpolator, Interval bounds, double step);
-  virtual ~Export() = default;
+    /// Borrow the fitted interpolator and define the output grid.
+    /// @param interpolator Borrowed fit supplying sampled values.
+    /// @param bounds Inclusive x range to sample.
+    /// @param step Positive spacing between successive sample coordinates.
+    Export(Interpolator& interpolator, Interval bounds, double step);
+    /// Destroy the exporter through its base interface.
+    virtual ~Export();
+    /// Write the sampled result to the destination stream.
+    /// @param[out] output Destination stream for the selected export format.
+    virtual void write(std::ostream& output) const = 0;
 
-private:
-  //! Query the interpolator at each sampling position and propagate interpolation errors
-  RAMDataSet generate_dataset(Interpolator& interpolator, Interval bounds, double step);
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 protected:
-  //! Sampled points shared by the output implementations
-  RAMDataSet interpolatedData;
+    /// Evaluate the fit on the grid, including the right endpoint.
+    void for_each_sample(const std::function<void(DataPoint)>& consume) const;
+
+    /* ------------------------------------------------------------------------ */
+    /* Members                                                                  */
+    /* ------------------------------------------------------------------------ */
+
+private:
+    /// Borrowed interpolator used when samples are requested.
+    Interpolator& interpolator;
+    /// Inclusive output sampling range.
+    Interval bounds;
+    /// Positive spacing between sampled output coordinates.
+    double step;
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__EXPORT__HH__
+#endif // EXPORTHEADERDEF

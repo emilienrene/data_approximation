@@ -1,6 +1,6 @@
-#ifndef __CUBIC_SPLINES_BASIS__HH__
-#define __CUBIC_SPLINES_BASIS__HH__
-
+/// @file src/basis/cubic_splines_basis.hh
+#ifndef CUBICSPLINESBASISHEADERDEF
+#define CUBICSPLINESBASISHEADERDEF
 /* -------------------------------------------------------------------------- */
 #include "basis.hh"
 
@@ -11,17 +11,18 @@
 class CubicSplinesBasis : public Basis
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! This method takes an x-coordinate as input, then returns the correct basis functions computed at that specific x-point, sorted in a vector such as [basis_1(x), basis_2(x)].
-  std::vector<double> evaluate_basis(double x);
+  /// Evaluate the basis at a selected coordinate.
+  /// @param x Coordinate within the sampled domain.
+  /// @return The values 1, t, t squared and t cubed, where t is x minus the left knot.
+  std::vector<double> evaluate_basis(double x) override;
 
-  //! This allows to use the default constructor defined for Basis object
+  /// @copydoc Basis::Basis(DataSet&)
   using Basis::Basis;
 };
-
 /* -------------------------------------------------------------------------- */
-#endif //__CUBIC_SPLINES_BASIS__HH__
+#endif //CUBICSPLINESBASISHEADERDEF

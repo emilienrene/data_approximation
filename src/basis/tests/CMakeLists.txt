@@ -6,6 +6,14 @@ get_filename_component(SRC "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 
 add_executable(basis_tests
     main.cpp
+    basis_test.cc
+    lagrange_basis_test.cc
+    cubic_splines_basis_test.cc
+    barycentric_basis_test.cc
+    ${SRC}/tests/test_support.cc
+    ${SRC}/tests/test_dataset.cc
+    ${SRC}/types/data_point.cc
+    ${SRC}/types/interval.cc
     ${SRC}/data_set/data_set.cc
     ${SRC}/basis/basis.cc
     ${SRC}/basis/lagrange_basis.cc
@@ -28,7 +36,7 @@ add_test(NAME LagrangeBasisTest.interior_weights COMMAND basis_tests LagrangeBas
 add_test(NAME LagrangeBasisTest.changing_intervals COMMAND basis_tests LagrangeBasisTest.changing_intervals)
 add_test(NAME BarycentricBasisTest.cardinal_nodes COMMAND basis_tests BarycentricBasisTest.cardinal_nodes)
 add_test(NAME BarycentricBasisTest.nonuniform_weights COMMAND basis_tests BarycentricBasisTest.nonuniform_weights)
-add_test(NAME BarycentricBasisTest.selected_bounds COMMAND basis_tests BarycentricBasisTest.selected_bounds)
+add_test(NAME BarycentricBasisTest.full_dataset COMMAND basis_tests BarycentricBasisTest.full_dataset)
 add_test(NAME BarycentricBasisTest.two_nodes COMMAND basis_tests BarycentricBasisTest.two_nodes)
 add_test(NAME CubicSplinesBasisTest.shifted_powers COMMAND basis_tests CubicSplinesBasisTest.shifted_powers)
 add_test(NAME CubicSplinesBasisTest.changing_intervals COMMAND basis_tests CubicSplinesBasisTest.changing_intervals)

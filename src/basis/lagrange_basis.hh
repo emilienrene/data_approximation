@@ -1,27 +1,25 @@
-#ifndef __LAGRANGE_BASIS__HH__
-#define __LAGRANGE_BASIS__HH__
-
+/// @file src/basis/lagrange_basis.hh
+#ifndef LAGRANGEBASISHEADERDEF
+#define LAGRANGEBASISHEADERDEF
 /* -------------------------------------------------------------------------- */
 #include "basis.hh"
 
-/**
- * This file contains the basis function for a Lagrange interpolator. The Interpolator will call Lagrange, which will use coefficients to weight at sum of basis functions, herein defined and computed for specific instances.
- */
-
+/// Global Lagrange cardinal polynomials for the selected knots.
 class LagrangeBasis : public Basis
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! This method takes an x-coordinate as input, then returns the correct basis functions computed at that specific x-point, sorted in a vector such as [basis_1(x), basis_2(x)].
-  std::vector<double> evaluate_basis(double x);
+  /// Evaluate the basis at a selected coordinate.
+  /// @param x Coordinate within the sampled domain.
+  /// @return One Lagrange cardinal weight per knot, in dataset order.
+  std::vector<double> evaluate_basis(double x) override;
  
-  //! This allows to build the LagrangeBasis object using the Basis constructor
+  /// @copydoc Basis::Basis(DataSet&)
   using Basis::Basis;
 };
-
 /* -------------------------------------------------------------------------- */
-#endif //__LAGRANGE_BASIS__HH__
+#endif //LAGRANGEBASISHEADERDEF

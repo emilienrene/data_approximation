@@ -13,7 +13,7 @@ Run one case directly:
 
 Structure:
     main.cpp: one master main for the module.
-    *_test.hh: one test class file per production class; definitions are inline.
+    *_test.hh: one test class file per production class; test methods are defined in .cc files.
     ../../tests/test_dataset.hh: known valid samples, independent of parser and storage implementations.
     ../../tests/test_support.hh: assertion comparisons and test selection.
 
@@ -26,9 +26,5 @@ At an interior knot, interval lookup chooses the interval to its right; at the
 last knot it returns the final interval. This is the dependency contract, not a
 test of DataSet's implementation. No malformed-input or parser tests are included.
 
-Base-class behavior is tested using small derived test probes. The unfinished
-base DataSet and Basis fallback methods are linked but never invoked. Their
-existing missing-return warnings may appear during compilation.
-
-Build this test directory directly. The root application CMake still refers to
-second_order_derivative_ends.cc and is not needed to run these isolated tests.
+Small derived probes test base-class behavior. Both the standalone module build
+and the root CMake build link the out-of-line test implementations.

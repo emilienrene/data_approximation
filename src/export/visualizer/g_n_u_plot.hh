@@ -1,27 +1,23 @@
-#ifndef __G_N_U_PLOT__HH__
-#define __G_N_U_PLOT__HH__
-
+/// @file src/export/visualizer/g_n_u_plot.hh
+#ifndef GNUPLOTHEADERDEF
+#define GNUPLOTHEADERDEF
 /* -------------------------------------------------------------------------- */
 #include "visualizer.hh"
 
-/**
- * Display the shared interpolated dataset using Gnuplot.
- */
-
-class GNUPlot : public Visualizer
+/// Render the fitted curve and selected samples as an SVG using gnuplot.
+class GNUPlot final : public Visualizer
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! Inherit the constructor which prepares the interpolated dataset.
   using Visualizer::Visualizer;
-
-  //! Display a connected curve and throw if Gnuplot cannot complete the plot.
-  void plot() override;
+  /// Render the sampled fit and selected knots as an SVG plot.
+  /// @param[out] output Destination for the generated SVG.
+  void write(std::ostream &output) const override;
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__G_N_U_PLOT__HH__
+#endif // GNUPLOTHEADERDEF

@@ -1,71 +1,64 @@
+/// @file src/basis/barycentric_basis.cc
+/* -------------------------------------------------------------------------- */
 #include "barycentric_basis.hh"
-#include <iostream>
+#include <algorithm>
+#include <cmath>
 #include <stdexcept>
-#include <vector>
 
 /* -------------------------------------------------------------------------- */
 
-std::vector<double> BarycentricBasis::evaluate_basis(double x)
-{
-    std::vector<double> nodes;
-    nodes.push_back(leftBound.x);
+BarycentricBasis::BarycentricBasis(DataSet& data)
+    : Basis(data) {
+    compute_weights();
+}
 
-    double current = leftBound.x;
+/* -------------------------------------------------------------------------- */
 
-    while (current < rightBound.x) {
-        Interval interval = dataSet.get_sample_interval(current);
-        double next = interval.rightBound.x;
+void BarycentricBasis::compute_weights() {
+    if (!dataSet.size()) throw std::invalid_argument("Barycentric interpolation requires a sample");
+    std::vector<double> coordinates(dataSet.size());
+    for (std::size_t i = 0; i < coordinates.size(); ++i)
+        coordinates[i] = dataSet.get_point(i).x();
+    // Store log(abs(w_i)). Forming the product of hundreds of spacings
+    // directly can overflow even when all normalized basis values are small.
+    std::vector<long double> logs(coordinates.size());
+    for (std::size_t i = 0; i < coordinates.size(); ++i)
+        for (std::size_t j = 0; j < coordinates.size(); ++j)
+            if (i != j)
+                logs[i] -= std::log(std::abs(static_cast<long double>(coordinates[i]) - coordinates[j]));
+    nodes.swap(coordinates);
+    logWeights.swap(logs);
+}
 
-        if (next <= current) {
-            throw std::runtime_error("Dataset traversal did not advance.");
-        }
+/* -------------------------------------------------------------------------- */
 
-        if (next > rightBound.x) {
-            std::cerr << "Right bound is not a sample; stopping at previous point.\n";
-            break;
-        }
-
-        nodes.push_back(next);
-        current = next;
-
-    }
-
-    const std::size_t n = nodes.size();
-    std::vector<double> basis(n, 0.0);
-
-    for (std::size_t i = 0; i < n; ++i) {
+std::vector<double> BarycentricBasis::evaluate_basis(double x) {
+    if (!(nodes.front() <= x && x <= nodes.back()))
+        throw std::out_of_range("Query outside selected knots");
+    std::vector<double> values(nodes.size());
+    std::vector<long double> terms(nodes.size());
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
         if (x == nodes[i]) {
-            basis[i] = 1.0;
-            return basis;
+            values[i] = 1;
+            return values;
         }
+        terms[i] = logWeights[i] - std::log(std::abs(static_cast<long double>(x) - nodes[i]));
     }
-
-    double denominator = 0.0;
-
-    for (std::size_t i = 0; i < n; ++i) {
-        double weight = 1.0;
-
-        for (std::size_t j = 0; j < n; ++j) {
-            if (j != i) {
-                weight /= nodes[i] - nodes[j];
-            }
-        }
-
-        basis[i] = weight / (x - nodes[i]);
-        denominator += basis[i];
+    const auto largest = *std::max_element(terms.begin(), terms.end());
+    long double sum = 0;
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+        // Sorted nodes give alternating weight signs. A common sign cancels.
+        bool negative = (i % 2 != 0) != (x < nodes[i]);
+        terms[i] = (negative ? -1 : 1) * std::exp(terms[i] - largest);
+        sum += terms[i];
     }
-
-    for (double& value : basis) {
-        value /= denominator;
-    }
-
-    return basis;
+    if (!std::isfinite(sum) || sum == 0) throw std::runtime_error("Singular barycentric evaluation");
+    for (std::size_t i = 0; i < nodes.size(); ++i) values[i] = terms[i] / sum;
+    return values;
 }
 
-BarycentricBasis::BarycentricBasis(
-    DataSet& data, DataPoint left, DataPoint right)
-    : Basis(data), leftBound(left), rightBound(right)
-{
-}
+/* -------------------------------------------------------------------------- */
 
-/* --------------------------------------------------------------------------- */
+long double BarycentricBasis::log_weight(std::size_t i) const { return logWeights.at(i); }
+
+/* -------------------------------------------------------------------------- */

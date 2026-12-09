@@ -1,6 +1,6 @@
-#ifndef __LAGRANGEBASISTEST__HH__
-#define __LAGRANGEBASISTEST__HH__
-
+/// @file src/basis/tests/lagrange_basis_test.hh
+#ifndef LAGRANGEBASISTESTHEADERDEF
+#define LAGRANGEBASISTESTHEADERDEF
 /* -------------------------------------------------------------------------- */
 #include "../../tests/test_dataset.hh"
 #include "../../tests/test_support.hh"
@@ -13,39 +13,19 @@
 class LagrangeBasisTest
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
   //! Return cardinal values at both sample endpoints.
-  static void endpoints()
-  {
-      TestDataSet data{{2, 5}, {6, 9}};
-      LagrangeBasis basis(data);
-      TestSupport::vector_near(basis.evaluate_basis(2), {1, 0});
-      TestSupport::vector_near(basis.evaluate_basis(6), {0, 1});
-  }
+  static void endpoints();
 
   //! Use actual interval spacing and preserve partition of unity.
-  static void interior_weights()
-  {
-      TestDataSet data{{2, 5}, {6, 9}};
-      LagrangeBasis basis(data);
-      TestSupport::vector_near(basis.evaluate_basis(3), {0.75, 0.25});
-      TestSupport::vector_near(basis.evaluate_basis(4), {0.5, 0.5});
-  }
+  static void interior_weights();
 
   //! Reuse the same basis across nonuniform intervals.
-  static void changing_intervals()
-  {
-      TestDataSet data{{0, 0}, {1, 1}, {4, 16}};
-      LagrangeBasis basis(data);
-      TestSupport::vector_near(basis.evaluate_basis(2), {2.0 / 3, 1.0 / 3});
-      TestSupport::vector_near(basis.evaluate_basis(0.25), {0.75, 0.25});
-      TestSupport::vector_near(basis.evaluate_basis(1), {1, 0});
-  }
+  static void changing_intervals();
 };
-
 /* -------------------------------------------------------------------------- */
-#endif //__LAGRANGEBASISTEST__HH__
+#endif //LAGRANGEBASISTESTHEADERDEF

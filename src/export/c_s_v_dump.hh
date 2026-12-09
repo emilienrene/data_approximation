@@ -1,27 +1,27 @@
-#ifndef __C_S_V_DUMP__HH__
-#define __C_S_V_DUMP__HH__
-
+/// @file src/export/c_s_v_dump.hh
+#ifndef CSVDUMPHEADERDEF
+#define CSVDUMPHEADERDEF
 /* -------------------------------------------------------------------------- */
 #include "dump.hh"
+#include <string>
 
-/**
- * Write the interpolated dataset as comma-separated x and y values
- */
-
+/// Export sampled points as CSV through either a stream or a destination file.
 class CSVDump : public Dump
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                  */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! Inherit the constructor which prepares the interpolated dataset
-  using Dump::Dump;
-
-  //! Write the x,y header and sampled points, overwriting the destination
-  void write(const std::string& filePath) override;
+    /// @copydoc Export::Export
+    using Dump::Dump;
+    /// @copydoc Dump::write
+    void write(std::ostream& output) const override;
+    /// Write an x,y header and samples, overwriting the destination file.
+    /// @param filePath Destination path; parent directories must already exist.
+    /// @throws std::runtime_error If the file cannot be opened or completely written.
+    void write(const std::string& filePath) const;
 };
-
 /* -------------------------------------------------------------------------- */
-#endif //__C_S_V_DUMP__HH__
+#endif // CSVDUMPHEADERDEF

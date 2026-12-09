@@ -1,36 +1,34 @@
-#ifndef __INTERPOLATOR__HH__
-#define __INTERPOLATOR__HH__
+/// @file src/interpolator/interpolator.hh
+#ifndef INTERPOLATORHEADERDEF
+#define INTERPOLATORHEADERDEF
 
 /* -------------------------------------------------------------------------- */
-#include "../data_set/data_set.hh"
+#include <iosfwd>
+#include "../types/data_point.hh"
 
 /**
- * Generic parent object Interpolator
+ * Interface for computing interpolation coefficients and evaluating an interpolant.
  */
-
 class Interpolator
 {
 
-  /* ------------------------------------------------------------------------ */
-  /* Methods                                                                   */
-  /* ------------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------------ */
+    /* Methods                                                                  */
+    /* ------------------------------------------------------------------------ */
 
 public:
-  //! Constructor and destructor
-  explicit Interpolator(DataSet& data);
-  virtual ~Interpolator() = default;
-
-  //! Virtual method to compute an y-coordinate for a queried x-coordinate
-  virtual DataPoint compute(double x) = 0;
-
-  /* ------------------------------------------------------------------------ */
-  /* Members                                                                   */
-  /* ------------------------------------------------------------------------ */
-
-protected:
-  //! Reference to the pre-existing DataSet object
-  DataSet& dataSet;
+    /// Destroy the fitted interpolator through its base interface.
+    virtual ~Interpolator() = 0;
+    //! Compute the coefficients for the full dataset.
+    virtual void compute_coefficients() = 0;
+    //! Write CSV rows describing the fitted coefficients in this method's basis.
+    /// @param[out] output Destination for the CSV header and coefficient records.
+    virtual void write_coefficients(std::ostream &output) const = 0;
+    //! Evaluate the interpolant at x.
+    /// @param x Query coordinate within the fitted knot range.
+    /// @return The query coordinate paired with its interpolated ordinate.
+    virtual DataPoint compute(double x) = 0;
 };
 
 /* -------------------------------------------------------------------------- */
-#endif //__INTERPOLATOR__HH__
+#endif // INTERPOLATORHEADERDEF

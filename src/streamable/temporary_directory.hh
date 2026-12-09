@@ -1,28 +1,25 @@
-#pragma once
-
+/// @file src/streamable/temporary_directory.hh
+#ifndef TEMPORARYDIRECTORYHEADERDEF
+#define TEMPORARYDIRECTORYHEADERDEF
+/* -------------------------------------------------------------------------- */
 #include <filesystem>
-#include <random>
-#include <stdexcept>
-#include <string>
+#include <memory>
+#include <system_error>
 
-// Owns scratch files throughout preprocessing or a disk-backed spline's lifetime.
-class TemporaryDirectory {
-public:
-    explicit TemporaryDirectory(const std::filesystem::path& parent) {
-        std::random_device random;
-        for (;;) {
-            path = parent / (".approx-" + std::to_string(random()) + "-" + std::to_string(random()));
-            std::error_code error;
-            if (std::filesystem::create_directory(path, error)) break;
-            if (error && error != std::errc::file_exists)
-                throw std::filesystem::filesystem_error("Create scratch directory", path, error);
-        }
-    }
-    ~TemporaryDirectory() {
-        std::error_code ignored;
-        std::filesystem::remove_all(path, ignored);
-    }
-    TemporaryDirectory(const TemporaryDirectory&) = delete;
-    TemporaryDirectory& operator=(const TemporaryDirectory&) = delete;
-    std::filesystem::path path;
-};
+/// Scoped storage for intermediate files.
+namespace scratch_files {
+/// Delete the directory tree and release its owned path.
+/// @param path Owned directory path to remove and release.
+void remove_directory(const std::filesystem::path* path) noexcept;
+
+/// Directory owner whose deleter cleans up intermediate files.
+using Directory = std::unique_ptr<const std::filesystem::path, decltype(&remove_directory)>;
+
+/// Create a uniquely named scratch directory under the supplied parent.
+/// @param parent Existing directory in which to create temporary storage.
+/// @return Owner that removes the temporary tree when destroyed.
+Directory create_directory(const std::filesystem::path& parent);
+}
+
+/* -------------------------------------------------------------------------- */
+#endif // TEMPORARYDIRECTORYHEADERDEF

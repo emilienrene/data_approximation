@@ -28,3 +28,7 @@ std::pair<std::size_t, std::size_t> RAMDataSet::sample_indices(Interval range) c
 Interval RAMDataSet::get_bounds() const {
     return DataSet::get_bounds();
 }
+
+std::vector<DataPoint> RAMDataSet::read_intervals(std::size_t first, std::size_t count) const {
+    return DataSet::read_intervals(first, count);
+}

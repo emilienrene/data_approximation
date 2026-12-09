@@ -1,8 +1,10 @@
 #include "data_loader.hh"
+#include "data_set/r_a_m_data_set.hh"
 #include "interpolator/cubic_splines/cubic_splines.hh"
 #include "interpolator/tests/cubic_splines_test.hh"
 #include "streamable/temporary_directory.hh"
 #include <fstream>
+#include <utility>
 
 using Conditions = CubicSplines::BoundaryConditions;
 
@@ -83,7 +85,81 @@ static void check_boundary_rules(const std::filesystem::path& path) {
     }
 }
 
+// A one-shot producer. Its caller can neither query its size nor replay it.
+class SensorCapture : public Streamable<DataPoint> {
+public:
+    explicit SensorCapture(std::vector<DataPoint> points) : points(std::move(points)) {}
+
+    bool ended = false;
+    std::size_t reads = 0;
+
+    std::vector<DataPoint> chunk_streamer(std::size_t count) override {
+        assert(count > 0 && !ended);
+        ++reads;
+        if (next + 1 >= points.size()) {
+            ended = true;
+            return {};
+        }
+        const auto first = next++;
+        return {points[first], points[next]};
+    }
+
+private:
+    std::vector<DataPoint> points;
+    std::size_t next = 0;
+};
+
+static void check_unknown_length() {
+    const std::vector<DataPoint> points{{0,0},{1,1},{2,0},{3,1},{4,0}};
+    SensorCapture sensor(points);
+    auto rules = Conditions::natural();
+    rules.right = [&](const CubicSplines::BoundaryContext& endpoint) {
+        assert(sensor.ended && endpoint.intervals == 4);
+        assert(endpoint.width == 1 && endpoint.nextWidth == 1 && endpoint.slope == -1);
+        return CubicSplines::BoundaryEquation{1, 0, 0, 0};
+    };
+    auto streamed = CubicSplines::fit_stream(sensor, rules, 8);
+    assert(sensor.reads == 5 && streamed->size() == 4);
+    SensorCapture second(points);
+    rules = Conditions::natural();
+    rules.left = [&](const CubicSplines::BoundaryContext& endpoint) {
+        assert(second.ended && endpoint.intervals == 4);
+        return CubicSplines::BoundaryEquation{1, 0, 0, 0};
+    };
+    auto custom = CubicSplines::fit_stream(second, rules, 1);
+    RAMDataSet reference(points);
+    CubicSplines expected(reference, Conditions::natural());
+    for (const auto* fit : {streamed.get(), custom.get()}) {
+        for (std::size_t i = 0; i < fit->size(); ++i) {
+            const auto p = fit->at(i);
+            for (double t : {0.0, 0.25, 0.75, 1.0}) {
+                const double y = ((p[3] * t + p[2]) * t + p[1]) * t + p[0];
+                TestSupport::near(y, expected.compute(points[i].x() + t).y());
+            }
+        }
+    }
+}
+
+static void check_immediate_reduction() {
+    // A repeated x is detected as soon as its interval arrives. Fetching extra
+    // knots first could block forever while the producer is waiting for data.
+    for (auto rules : {Conditions::natural(), Conditions::clamped()}) {
+        SensorCapture badFirst({{0,0},{0,1},{2,0},{3,1}});
+        TestSupport::throws<std::invalid_argument>([&] {
+            CubicSplines::fit_stream(badFirst, rules, 1);
+        });
+        assert(badFirst.reads == 1);
+        SensorCapture badSecond({{0,0},{1,1},{1,0},{3,1}});
+        TestSupport::throws<std::invalid_argument>([&] {
+            CubicSplines::fit_stream(badSecond, rules, 1);
+        });
+        assert(badSecond.reads == 2);
+    }
+}
+
 int main() {
+    check_unknown_length();
+    check_immediate_reduction();
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
     auto path = *tmp / "knots.txt";
     check_clamped_chunks(path);
@@ -104,6 +180,13 @@ int main() {
     std::ofstream(path) << "2 4\n0 0\n3 9\n1 1\n";
     DataLoader small(path, 1);
     auto four = small.get_spline_data({{0,0},{3,0}});
-    CubicSplines natural(*four, Conditions::natural());
+    auto& stream = dynamic_cast<Streamable<DataPoint>&>(*four);
+    auto prefix = stream.chunk_streamer(1);
+    assert(prefix.size() == 2 && prefix.front().x() == 0);
+    CubicSplines natural(*four, Conditions::natural(), 2);
+    assert(stream.chunk_streamer(1).empty());
+    TestSupport::near(natural.compute(1.5).y(), 2.2);
+    natural.compute_coefficients();
+    assert(stream.chunk_streamer(1).empty());
     TestSupport::near(natural.compute(1.5).y(), 2.2);
 }

@@ -26,6 +26,10 @@ int main() {
     RAMDataSet ram({{1,1},{2,4},{3,9}});
     const DataSet& data = ram;
     assert(data.size() == 3 && data.get_bounds().leftBound().x() == 1);
+    auto tail = data.read_intervals(1, 8);
+    assert(tail.size() == 2 && tail.front().x() == 2 && tail.back().x() == 3);
+    assert(data.read_intervals(0, 0).empty() && data.read_intervals(2, 1).empty());
+    TestSupport::throws<std::out_of_range>([&] { data.read_intervals(3, 1); });
     assert(data.get_sample_interval(2).rightBound().x() == 3);
     assert(data.get_sample_interval(3).leftBound().x() == 2);
     TestSupport::throws<std::out_of_range>([&] { data.get_point(3); });

@@ -33,10 +33,10 @@ public:
     /// @copydoc DataSet::interval_index
     /// Checks the cached knot block before searching the rest of the view.
     std::size_t interval_index(double x) const override;
-    /// @copydoc Streamable::read_intervals
+    /// @copydoc DataSet::read_intervals
     std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override;
-    /// @copydoc Streamable::interval_count
-    std::size_t interval_count() const override;
+    /// @return Number of intervals in the selected knot range.
+    std::size_t interval_count() const;
 
     /// @copydoc DataSet::get_sample_interval
     Interval get_sample_interval(double x) const override;
@@ -46,8 +46,8 @@ public:
     Interval get_bounds() const override;
     /// @copydoc Streamable::chunk_streamer
     std::vector<DataPoint> chunk_streamer(std::size_t count = 4096) override;
-    /// @copydoc Streamable::rewind
-    void rewind() override;
+    /// Restart sequential reads at the first interval of the selected view.
+    void rewind();
 
 private:
     std::size_t nextInterval{};

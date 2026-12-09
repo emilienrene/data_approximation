@@ -3,6 +3,7 @@
 
 #include "../types/interval.hh"
 #include <utility>
+#include <vector>
 #include <cstddef>
 
 /**
@@ -29,6 +30,12 @@ public:
     /// @param index Zero-based knot index within this view.
     /// @return A copy of the indexed sample.
     virtual DataPoint get_point(std::size_t index) const = 0;
+    /// Read indexed intervals without changing the sequential position of a streamable dataset.
+    /// @param first Zero-based interval index, or the interval count for an empty block.
+    /// @param count Maximum number of intervals to read.
+    /// @return Both endpoints and all intervening knots, or an empty vector for zero intervals.
+    /// @throws std::out_of_range If first exceeds the number of intervals.
+    virtual std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const = 0;
     //! Find the neighboring samples that bracket x.
     /// @param x Coordinate within the sample bounds.
     /// @return Endpoints of the interval containing x. A singleton supplies both endpoints.

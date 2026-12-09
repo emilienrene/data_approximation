@@ -28,3 +28,7 @@ std::size_t TestDataSet::interval_index(double x) const {
 std::pair<std::size_t, std::size_t> TestDataSet::sample_indices(Interval range) const {
     return DataSet::sample_indices(range);
 }
+
+std::vector<DataPoint> TestDataSet::read_intervals(std::size_t first, std::size_t count) const {
+    return DataSet::read_intervals(first, count);
+}

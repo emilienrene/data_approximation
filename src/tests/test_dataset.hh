@@ -35,6 +35,8 @@ public:
   std::size_t size() const override;
   /// @copydoc DataSet::get_point
   DataPoint get_point(std::size_t index) const override;
+    /// @copydoc DataSet::read_intervals
+    std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override;
   /// Read the extent of a nonempty fixture.
   /// @return First and last sample.
   Interval get_bounds() const override;

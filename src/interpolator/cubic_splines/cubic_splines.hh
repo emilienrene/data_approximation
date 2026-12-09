@@ -4,7 +4,6 @@
 #include "../interpolator.hh"
 #include "../../data_set/data_set.hh"
 #include "../../streamable/spline_coefficients.hh"
-#include "../../streamable/temporary_directory.hh"
 #include <functional>
 #include <memory>
 
@@ -53,16 +52,26 @@ public:
     };
 
     /// Fit with the supplied boundary conditions.
-    /// @param data Borrowed knots. The dataset must outlive the fit.
+    /// @param data Borrowed knots. The dataset must outlive the fit. Disk fits rewind the selected view. Other streams start at their current position.
     /// @param boundaries Rules for the two endpoints.
     /// @param chunkIntervals Positive maximum number of intervals per disk-solver block.
     CubicSplines(DataSet& data, BoundaryConditions boundaries, std::size_t chunkIntervals = 4096);
     /// Release the fitted coefficients and any temporary solver files.
     ~CubicSplines() override;
 
+    /// Consume a finite knot stream from its current position and fit one cubic per interval.
+    /// @param source Consecutive knot blocks sharing their endpoint. An empty block signals EOF.
+    /// @param boundaries Rules for the two endpoints.
+    /// @param chunkIntervals Positive maximum interval count per requested block.
+    /// @return Owned, file-backed polynomials indexed by interval, in ascending powers of
+    /// (x - x_i). Callers evaluating by x must retain the knot coordinates for interval lookup.
+    static std::unique_ptr<SplineCoefficients> fit_stream(Streamable<DataPoint>& source,
+                                                          const BoundaryConditions& boundaries,
+                                                          std::size_t chunkIntervals = 4096);
+
     /// @copydoc Interpolator::compute
     DataPoint compute(double x) override;
-    //! Refit using every knot in the dataset.
+    //! Refit using every knot. Each successful disk fit leaves the sequential cursor at the end.
     void compute_coefficients() override;
     /// @copydoc Interpolator::write_coefficients
     void write_coefficients(std::ostream& output) const override;
@@ -86,7 +95,6 @@ private:
     BoundaryConditions boundaries;
     std::size_t chunkIntervals;
     std::vector<SplinePolynomial> polynomials;
-    scratch_files::Directory scratch{nullptr, &scratch_files::remove_directory};
     std::unique_ptr<SplineCoefficients> file;
 };
 

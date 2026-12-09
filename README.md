@@ -72,7 +72,7 @@ that their knots are sorted by x.
 **Why is `Streamable` a stateless interface?** A caller asks for intervals and
 each implementation owns its own cursor. Three intervals require four knots
 from `DiskDataSet` and three polynomials from `SplineCoefficients`. Both cursors
-advance by three. Indexed reads can retrieve blocks without changing that cursor.
+advance by three. The cursor identifies the first interval of the next sequential read.
 
 ## How the classes fit together
 
@@ -89,8 +89,8 @@ Both concrete datasets override the entire contract. Their lookup overrides
 can call the shared definitions in `data_set.cc`, which use the backend's own
 `size()` and `get_point()`. The binary search stays
 local to the implementation. `DiskDataSet` additionally implements
-`Streamable<DataPoint>` for file-backed reads. The spline fitter and plotter
-query that capability when they need chunk access. In PCSC week 5,
+`Streamable<DataPoint>` for file-backed reads. The spline fitter queries that capability for its forward pass. The plotter uses
+`DataSet::read_intervals(first, count)` to fetch knots inside its selected range. In PCSC week 5,
 `code_snippets/abstract_class.hh` illustrates how a pure virtual operation
 defines a contract for callers and derived classes.
 
@@ -108,17 +108,38 @@ which takes quadratic time per off-knot query. Barycentric fits one polynomial t
 with quadratic weight setup and linear evaluation per query. It stores weights
 in logarithmic form to avoid overflow in the product of node spacings.
 
-`Streamable<Record>` is a stateless interface for indexed and sequential interval reads.
+`Streamable<Record>` is a stateless interface for sequential interval reads.
 Each file-backed implementation owns its next interval index. Following the
 course text's explicit-instantiation example, `streamable.cc` defines the pure
 virtual destructor and explicitly instantiates the class for `DataPoint` and
 `SplinePolynomial`. A stream using a new record type needs its own explicit
 instantiation in that source file.
-`chunk_streamer(k)` advances it, `rewind()` resets it, and
-`read_intervals(first, k)` leaves it in place. A block of three intervals
-needs four knots but exactly three coefficient records. Both types advance by
-three intervals. The spline fitter uses indexed blocks so that fitting a
-subrange preserves a caller's stream position. See **PCSC week 6, Templates,
+The only stream operation is `chunk_streamer(k)`. The two file-backed classes
+also expose `rewind()` for callers that need to replay their records.
+A dataset-backed disk fit rewinds the selected view before calling the solver.
+A one-pass source can call the same solver directly:
+
+```cpp
+auto coefficients = CubicSplines::fit_stream(sensor, CubicSplines::BoundaryConditions::natural());
+auto firstCubic = coefficients->at(0);
+```
+
+Here `sensor` implements `Streamable<DataPoint>`. The result owns its temporary
+coefficient file. Its four coefficients per interval use powers of the offset
+from the left knot. Callers evaluating by coordinate retain the knot coordinates.
+The solver reads from the current position with `chunk_streamer(k)`. Consecutive knot blocks share their boundary
+knot. The forward pass carries the reduced equation across each block boundary
+and stops on an empty chunk. For a natural or clamped spline the first pair of
+knots supplies the first reduced row. Each new knot then gives one more row.
+Not-a-knot conditions need more initial geometry. In particular, the two-ended
+not-a-knot rule distinguishes a line (two knots), a parabola (three knots), and
+the general case (at least four knots). Built-in left rules need no total count. A custom left
+rule can depend on the exact total, so the solver spools the incoming knots
+to a temporary file and reduces those rows once EOF supplies the count.
+At end of stream the solver applies the right rule using the observed interval
+count and the last two interval widths. Backward substitution reads the saved
+equation blocks by index in reverse order. Indexed knot lookups for evaluation
+and plotting work at any cursor position. See **PCSC week 6, Templates,
 Template Classes (PDF pp. 19–29)** for parameterizing a class by its element type.
 
 The CLI selects natural, clamped, or not-a-knot boundary conditions at runtime.

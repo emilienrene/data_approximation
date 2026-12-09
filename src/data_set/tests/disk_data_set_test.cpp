@@ -30,7 +30,7 @@ int main() {
     auto last = stream.chunk_streamer(2);
     assert(first.size() == 3 && last.size() == 2 && first.back().x() == last.front().x());
     assert(stream.chunk_streamer().empty());
-    stream.rewind();
+    disk.rewind();
     assert(stream.chunk_streamer(1).front().x() == 1);
     CountingDiskDataSet cached(path.string(), {{1,0},{4,0}}, 2);
     // Only knots 1..4 belong to this view. The first two intervals share knot 3.

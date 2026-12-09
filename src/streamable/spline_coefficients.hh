@@ -3,6 +3,7 @@
 #define SPLINECOEFFICIENTSHEADERDEF
 #include "../point_parser/binary_parser.hh"
 #include "streamable.hh"
+#include "temporary_directory.hh"
 #include <array>
 #include <filesystem>
 
@@ -21,7 +22,9 @@ public:
 
     //! Open the file containing polynomial coefficients.
     /// @param filePath Binary file containing one cubic coefficient record per interval.
-    explicit SplineCoefficients(const std::filesystem::path& filePath);
+    /// @param owner Optional ownership of the temporary directory containing the file.
+    explicit SplineCoefficients(const std::filesystem::path& filePath,
+                                scratch_files::Directory owner = {nullptr, &scratch_files::remove_directory});
 
     /* ------------------------------------------------------------------------ */
     /* Methods                                                                  */
@@ -30,10 +33,14 @@ public:
     //! Return the number of records in this view.
     /// @return Number of stored cubic polynomials.
     std::size_t size() const;
-    /// @copydoc Streamable::interval_count
-    std::size_t interval_count() const override;
-    /// @copydoc Streamable::read_intervals
-    std::vector<SplinePolynomial> read_intervals(std::size_t first, std::size_t count) const override;
+    /// @return Number of intervals represented by the stored polynomials.
+    std::size_t interval_count() const;
+    /// Read an indexed block without advancing the coefficient stream.
+    /// @param first Zero-based first interval, or size() for an empty block.
+    /// @param count Maximum number of polynomials requested.
+    /// @return Available polynomials in interval order.
+    /// @throws std::out_of_range If first exceeds size().
+    std::vector<SplinePolynomial> read_intervals(std::size_t first, std::size_t count) const;
     //! Read the coefficients for a single interval without advancing the stream cursor.
     /// @param index Zero-based interval index.
     /// @return Coefficients in ascending powers of the offset from the left knot.
@@ -41,8 +48,8 @@ public:
 
     /// @copydoc Streamable::chunk_streamer
     std::vector<SplinePolynomial> chunk_streamer(std::size_t count = 4096) override;
-    /// @copydoc Streamable::rewind
-    void rewind() override;
+    /// Restart sequential reads at the first stored polynomial.
+    void rewind();
 
 private:
     std::size_t nextInterval{};
@@ -51,6 +58,8 @@ private:
     /* Members                                                                  */
     /* ------------------------------------------------------------------------ */
 
+    //! Declared before the reader so the file closes before directory cleanup.
+    scratch_files::Directory owner;
     //! Owns an input stream and a record count. Coefficients stay in the file.
     BinaryParser reader;
 };

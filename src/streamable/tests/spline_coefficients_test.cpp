@@ -13,7 +13,7 @@ int main() {
     assert(coefficients.at(0) == values[0]);
     assert(stream.chunk_streamer(3).front() == values[1]);
     assert(stream.chunk_streamer().empty());
-    stream.rewind();
+    coefficients.rewind();
     assert(stream.chunk_streamer().front() == values[0]);
     TestSupport::throws<std::out_of_range>([&] { coefficients.at(2); });
     TestSupport::throws<std::invalid_argument>([&] { stream.chunk_streamer(0); });

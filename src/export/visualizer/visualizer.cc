@@ -1,5 +1,4 @@
 #include "visualizer.hh"
-#include "../../streamable/streamable.hh"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -51,18 +50,12 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Da
     if (drawKnots)
     {
         const auto [first, end] = knots.sample_indices(domain);
-        auto stream = dynamic_cast<const Streamable<DataPoint> *>(&knots);
-        if (!stream)
-        {
-            for (auto i = first; i < end; ++i)
-                consume(knots.get_point(i));
-        }
-        else if (first < end)
+        if (first < end)
         {
             consume(knots.get_point(first));
             for (auto i = first; i < end - 1;)
             {
-                auto block = stream->read_intervals(i, std::min<std::size_t>(4096, end - 1 - i));
+                auto block = knots.read_intervals(i, std::min<std::size_t>(4096, end - 1 - i));
                 for (std::size_t j = 1; j < block.size(); ++j)
                     consume(block[j]);
                 i += block.size() - 1;

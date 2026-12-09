@@ -1,9 +1,10 @@
 #include "spline_coefficients.hh"
+#include <utility>
 #include <algorithm>
 #include <stdexcept>
 
-SplineCoefficients::SplineCoefficients(const std::filesystem::path& filePath)
-    : reader(filePath, sizeof(SplinePolynomial)) {}
+SplineCoefficients::SplineCoefficients(const std::filesystem::path& filePath, scratch_files::Directory owner)
+    : owner(std::move(owner)), reader(filePath, sizeof(SplinePolynomial)) {}
 
 SplinePolynomial SplineCoefficients::at(std::size_t index) const {
     SplinePolynomial polynomial;

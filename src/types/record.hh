@@ -5,20 +5,41 @@
 #include <cstddef>
 
 /**
- * Compile-time interface for a fixed-width record of native doubles.
+ * Fixed-width storage with a virtual validation contract for native doubles.
  * Parsers fill a Fields array and list-initialize the concrete record from it.
  * Concrete records may restrict access to their backing array to preserve invariants.
- * The record stores contiguous doubles in file order.
+ * The underlying array is private. Records expose their contiguous fields through
+ * explicit access operations.
  * @tparam N Number of double fields in file order.
  */
-template<std::size_t N>
-struct Record : std::array<double, N> {
+template <std::size_t N>
+class Record : private std::array<double, N>
+{
     static_assert(N > 0);
+public:
     /// Writable staging storage for one unvalidated record in file order.
     using Fields = std::array<double, N>;
 
     /// Number of doubles exposed by data().
     static constexpr std::size_t num_elements = N;
+
+    virtual ~Record() = default;
+
+    /// @return Read-only pointer to num_elements consecutive doubles in file order.
+    virtual const double* data() const noexcept { return Fields::data(); }
+
+    /// Check the record invariant. Overrides may extend this check with Record::validate().
+    /// @throws std::invalid_argument If a field is non-finite.
+    virtual void validate() const;
+
+protected:
+    /// Concrete constructors call validate() once their record is initialized.
+    explicit Record(const Fields& fields) : Fields(fields) {}
+    Record(const Record&) = default;
+    Record& operator=(const Record&) = default;
+
 };
+
+#include "record.cc"
 
 #endif // RECORDHEADERDEF

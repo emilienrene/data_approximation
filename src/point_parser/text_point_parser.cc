@@ -3,7 +3,6 @@
 
 #include "text_point_parser.hh"
 #include <cctype>
-#include <cmath>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -30,10 +29,14 @@ std::optional<Record> TextPointParser<Record>::readNext() {
                     throw invalid();
                 }
             }
-            if (!(fields >> values[i]) || !std::isfinite(values[i])) throw invalid();
+            if (!(fields >> values[i])) throw invalid();
         }
         if (!(fields >> std::ws).eof()) throw invalid();
-        return Record{values};
+        try {
+            return Record{values};
+        } catch (const std::invalid_argument& error) {
+            throw std::runtime_error("Invalid record on line " + std::to_string(line) + ": " + error.what());
+        }
     }
     if (source->bad() || !source->eof()) throw std::runtime_error("Error reading input stream");
     return std::nullopt;

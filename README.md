@@ -150,13 +150,16 @@ up to three knots, ordered from its endpoint inward. Callers can combine
 supply their own callables. The streaming solver handles local equations with
 nonzero elimination pivots. Conditions that couple the two endpoints, such as
 periodicity, require a different system solve.
-The three parser record types share a compile-time interface, `Record<N>`.
-A point exposes two doubles, a cubic polynomial four, and a reduced Thomas
-equation six. The parsers fill a fixed-size `Fields` array,
-then construct the selected record from those values. `DataPoint` checks both
-coordinates before construction succeeds and exposes only a read-only `data()`
-pointer. Binary files contain only the
-native doubles in field order.
+
+Each record has a compile-time field count, `Record<N>::num_elements`. A scalar
+point has two doubles, a cubic polynomial four, and a reduced Thomas equation
+six. The parser decodes a temporary field array and passes it to the concrete
+record constructor. The constructor calls `validate()` before returning.
+The default implementation requires finite fields. A new record with stricter
+rules can override `validate()`, call `Record<N>::validate()`, and check its
+own constraints. Call validation in the concrete constructor body so the
+override for that type runs. All three types expose a read-only `data()`
+pointer. Binary files store only the native doubles in field order.
 
 The caller chooses the record type in the parser template argument. For example,
 a CSV parser instantiated for `ScalarDataPoint` reads two fields and constructs a point.

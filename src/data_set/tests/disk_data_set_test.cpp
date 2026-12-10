@@ -21,7 +21,7 @@ public:
 int main() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
     auto path = *tmp / "points.bin";
-    ScalarDataPoint points[] = {{0,0},{1,1},{2,4},{3,9},{4,16}};
+    double points[][2] = {{0,0},{1,1},{2,4},{3,9},{4,16}};
     std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(points), sizeof(points));
     DiskDataSet disk(path.string(), {{1,0},{4,0}});
     Streamable<ScalarDataPoint>& stream = disk;

@@ -84,7 +84,7 @@ void BinaryParser<Record>::read_records(std::size_t first, std::size_t count, Re
     static_assert(sizeof(typename Record::Fields) == width, "Block reads require densely packed fields");
     seek_records(first, count, width);
 
-    // Read contiguous batches and validate each record before publishing it.
+    // Read contiguous batches and construct each record before assigning it.
     constexpr auto capacity = std::max<std::size_t>(1, 4096 / width);
     std::array<typename Record::Fields, capacity> buffer;
     while (count) {
@@ -94,6 +94,23 @@ void BinaryParser<Record>::read_records(std::size_t first, std::size_t count, Re
         for (std::size_t i = 0; i < batch; ++i) {
             *dest++ = Record{buffer[i]};
         }
+        count -= batch;
+    }
+}
+
+template <class Record>
+void BinaryParser<Record>::write_records(std::ostream& output, const Record* records, std::size_t count)
+{
+    constexpr auto fields = Record::num_elements;
+    constexpr auto capacity = std::max<std::size_t>(1, 4096 / (fields * sizeof(double)));
+    std::array<double, capacity * fields> buffer;
+    while (count) {
+        const auto batch = std::min(count, capacity);
+        for (std::size_t i = 0; i < batch; ++i)
+            std::copy_n(records[i].data(), fields, buffer.data() + i * fields);
+        if (!output.write(reinterpret_cast<const char*>(buffer.data()), batch * fields * sizeof(double)))
+            throw std::runtime_error("Error writing binary records");
+        records += batch;
         count -= batch;
     }
 }

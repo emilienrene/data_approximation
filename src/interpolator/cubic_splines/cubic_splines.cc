@@ -72,8 +72,8 @@ static double checked_pivot(double pivot) {
 
 static SplineRow first_row(ScalarDataPoint first, ScalarDataPoint second, const BoundaryEquation& boundary) {
     const double width = checked_width(first, second);
-    return {boundary.rhs / boundary.endpoint, boundary.neighbor / boundary.endpoint,
-            boundary.next / boundary.endpoint, first.y(), width, checked_slope(first, second, width)};
+    return SplineRow{{boundary.rhs / boundary.endpoint, boundary.neighbor / boundary.endpoint,
+            boundary.next / boundary.endpoint, first.y(), width, checked_slope(first, second, width)}};
 }
 
 // Adjacent knots describe this interval, even when more knots are still arriving.
@@ -82,38 +82,36 @@ static SplineRow forward_step(ScalarDataPoint knot, ScalarDataPoint nextKnot, co
     const double slope = checked_slope(knot, nextKnot, width);
     // Equal slopes across the interior knot give a tridiagonal equation.
     // Substituting the first boundary row may also change the upper diagonal.
-    const double diagonal = checked_pivot(2 * (previous[intervalWidth] + width) - previous[intervalWidth] * previous[factor]);
-    const double upper = width - previous[intervalWidth] * previous[secondFactor];
-    const double rhs = 6 * (slope - previous[secantSlope]) - previous[intervalWidth] * previous[constant];
-    return {rhs / diagonal, upper / diagonal, 0, knot.y(), width, slope};
+    const double diagonal = checked_pivot(2 * (previous.data()[intervalWidth] + width) - previous.data()[intervalWidth] * previous.data()[factor]);
+    const double upper = width - previous.data()[intervalWidth] * previous.data()[secondFactor];
+    const double rhs = 6 * (slope - previous.data()[secantSlope]) - previous.data()[intervalWidth] * previous.data()[constant];
+    return SplineRow{{rhs / diagonal, upper / diagonal, 0, knot.y(), width, slope}};
 }
 
 static double final_curvature(const SplineRow& last, const SplineRow& beforeLast,
                               const BoundaryEquation& boundary) {
     // Substitute the last two reduced rows into the right boundary equation.
-    const double nextConstant = beforeLast[constant] - beforeLast[factor] * last[constant];
-    const double nextFactor = beforeLast[secondFactor] - beforeLast[factor] * last[factor];
-    const double pivot = checked_pivot(boundary.endpoint - boundary.neighbor * last[factor]
+    const double nextConstant = beforeLast.data()[constant] - beforeLast.data()[factor] * last.data()[constant];
+    const double nextFactor = beforeLast.data()[secondFactor] - beforeLast.data()[factor] * last.data()[factor];
+    const double pivot = checked_pivot(boundary.endpoint - boundary.neighbor * last.data()[factor]
                                        - boundary.next * nextFactor);
-    return (boundary.rhs - boundary.neighbor * last[constant] - boundary.next * nextConstant) / pivot;
+    return (boundary.rhs - boundary.neighbor * last.data()[constant] - boundary.next * nextConstant) / pivot;
 }
 
 // With the right curvature known, the saved equation determines the left one.
 // Carry that curvature to the next interval as we move backwards.
 static SplinePolynomial backward_step(const SplineRow& row, double& rightCurvature, double& nextCurvature) {
-    const double leftCurvature = row[constant] - row[factor] * rightCurvature
-                                - row[secondFactor] * nextCurvature;
-    SplinePolynomial polynomial{
-        row[ordinate],
-        row[secantSlope] - row[intervalWidth] * (2 * leftCurvature + rightCurvature) / 6,
+    const double leftCurvature = row.data()[constant] - row.data()[factor] * rightCurvature
+                                - row.data()[secondFactor] * nextCurvature;
+    SplinePolynomial::Fields fields{
+        row.data()[ordinate],
+        row.data()[secantSlope] - row.data()[intervalWidth] * (2 * leftCurvature + rightCurvature) / 6,
         leftCurvature / 2,
-        (rightCurvature - leftCurvature) / (6 * row[intervalWidth])
+        (rightCurvature - leftCurvature) / (6 * row.data()[intervalWidth])
     };
-    for (double value : polynomial)
-        if (!std::isfinite(value)) throw std::runtime_error("Non-finite cubic spline coefficient");
     nextCurvature = rightCurvature;
     rightCurvature = leftCurvature;
-    return polynomial;
+    return SplinePolynomial{fields};
 }
 
 static std::ofstream open_output(const std::filesystem::path& path) {
@@ -146,8 +144,7 @@ static std::size_t spool_knots(Streamable<ScalarDataPoint>& data, std::size_t ch
         auto block = next_knots(data, chunkSize, intervals ? &last : nullptr);
         if (block.empty()) break;
         const std::size_t skip = intervals ? 1 : 0;
-        output.write(reinterpret_cast<const char*>(block.data() + skip),
-                     (block.size() - skip) * sizeof(ScalarDataPoint));
+        BinaryParser<ScalarDataPoint>::write_records(output, block.data() + skip, block.size() - skip);
         intervals += block.size() - 1;
         last = block.back();
     }
@@ -158,7 +155,7 @@ static std::size_t spool_knots(Streamable<ScalarDataPoint>& data, std::size_t ch
 static void solve_backwards(std::size_t intervals, std::size_t chunkSize, const SplineRow& previous,
                             const SplineRow& beforeLast, const CubicSplines::BoundaryRule& rule,
                             const std::filesystem::path& directory) {
-    const auto right = checked_boundary({End::right, intervals, previous[intervalWidth], previous[secantSlope], beforeLast[intervalWidth]}, rule);
+    const auto right = checked_boundary({End::right, intervals, previous.data()[intervalWidth], previous.data()[secantSlope], beforeLast.data()[intervalWidth]}, rule);
     double curvature = final_curvature(previous, beforeLast, right);
     double nextCurvature = 0;
     BinaryParser<SplineRow> saved(directory / "rows");
@@ -171,8 +168,8 @@ static void solve_backwards(std::size_t intervals, std::size_t chunkSize, const 
         std::vector<SplinePolynomial> block(count);
         for (std::size_t j = count; j-- > 0; )
             block[j] = backward_step(rows[j], curvature, nextCurvature);
-        output.seekp(start * sizeof(SplinePolynomial));
-        output.write(reinterpret_cast<const char*>(block.data()), count * sizeof(SplinePolynomial));
+        output.seekp(start * SplinePolynomial::num_elements * sizeof(double));
+        BinaryParser<SplinePolynomial>::write_records(output, block.data(), count);
         end = start;
     }
     output.close();
@@ -187,7 +184,7 @@ static void fit_on_disk(Streamable<ScalarDataPoint>& data, std::size_t chunkSize
     const auto pending = directory / "pending-knots";
     if (!local) {
         total = spool_knots(data, chunkSize, pending);
-        replay = std::make_unique<BinaryParser<ScalarDataPoint>>(pending, sizeof(ScalarDataPoint));
+        replay = std::make_unique<BinaryParser<ScalarDataPoint>>(pending);
     }
 
     std::size_t consumed = 0;
@@ -241,7 +238,7 @@ static void fit_on_disk(Streamable<ScalarDataPoint>& data, std::size_t chunkSize
                 previous = forward_step(knots[i], knots[i + 1], beforeLast);
                 rows.push_back(previous);
             }
-            forward.write(reinterpret_cast<const char*>(rows.data()), rows.size() * sizeof(SplineRow));
+            BinaryParser<SplineRow>::write_records(forward, rows.data(), rows.size());
             knots = std::vector<ScalarDataPoint>{};
             if (ended) break;
             rows.clear();
@@ -358,7 +355,7 @@ ScalarDataPoint CubicSplines::compute(double x) {
     }
     const auto p = file ? file->at(left) : polynomials.at(left);
     const double t = x - knot.x();
-    return {x, ((p[3]*t + p[2])*t + p[1])*t + p[0]};
+    return {x, ((p.data()[3]*t + p.data()[2])*t + p.data()[1])*t + p.data()[0]};
 }
 
 void CubicSplines::write_coefficients(std::ostream& output) const {
@@ -367,7 +364,7 @@ void CubicSplines::write_coefficients(std::ostream& output) const {
     auto row = [&](std::size_t i, const SplinePolynomial& p) {
         const double right = dataSet.get_point(i + 1).x();
         output << left << ',' << right;
-        for (double coefficient : p) output << ',' << coefficient;
+        for (std::size_t j = 0; j < p.num_elements; ++j) output << ',' << p.data()[j];
         output << '\n';
         left = right;
     };

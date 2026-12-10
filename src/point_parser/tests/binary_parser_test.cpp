@@ -5,8 +5,34 @@
 #include "point_parser/c_s_v_parser.hh"
 #include "point_parser/white_space_parser.hh"
 #include <sstream>
+#include <limits>
+#include <type_traits>
+
+namespace {
+class PositiveRecord : public Record<1> {
+public:
+    explicit PositiveRecord(const Fields& fields) : Record<1>(fields) { validate(); }
+
+    void validate() const override {
+        Record<1>::validate();
+        if (data()[0] <= 0) throw std::invalid_argument("Expected a positive field");
+    }
+};
+}
 
 int main() {
+    static_assert(std::is_same_v<decltype(std::declval<SplineRow&>().data()), const double*>);
+    std::istringstream signedFields("1\n-1\n");
+    CSVParser<PositiveRecord> positive(signedFields);
+    assert(positive.readNext()->data()[0] == 1);
+    TestSupport::throws<std::runtime_error>([&] { positive.readNext(); });
+    const double infinity = std::numeric_limits<double>::infinity();
+    std::istringstream nonfinite(std::string(reinterpret_cast<const char*>(&infinity), sizeof(double)));
+    BinaryParser<PositiveRecord> finite(nonfinite);
+    TestSupport::throws<std::invalid_argument>([&] { finite.readNext(); });
+    TestSupport::throws<std::invalid_argument>([&] { SplinePolynomial invalid({0, 1, infinity, 0}); });
+    TestSupport::throws<std::invalid_argument>([&] { SplineRow invalid({0, 1, 2, infinity, 0, 0}); });
+
     double record[] = {-1.5, 2.75};
     std::istringstream input(std::string(reinterpret_cast<const char*>(record), sizeof(record)));
     BinaryParser<ScalarDataPoint> parser(input);
@@ -16,11 +42,13 @@ int main() {
     parser.begin(truncated);
     TestSupport::throws<std::runtime_error>([&] { parser.readNext(); });
 
-    const SplinePolynomial expected{1, -2, 3, 4};
-    std::istringstream bytes(std::string(reinterpret_cast<const char*>(expected.data()), sizeof(expected)));
+    const SplinePolynomial expected{{1, -2, 3, 4}};
+    std::istringstream bytes(std::string(reinterpret_cast<const char*>(expected.data()), SplinePolynomial::num_elements * sizeof(double)));
     BinaryParser<SplinePolynomial> polynomials(bytes);
-    assert(polynomials.readNext() == expected && !polynomials.readNext());
+    const auto decoded = polynomials.readNext();
+    assert(decoded && TestSupport::same_fields(*decoded, expected) && !polynomials.readNext());
 
+    static_assert(!std::is_convertible_v<Record<2>*, Record<2>::Fields*>);
     static_assert(ScalarDataPoint::num_elements == 2 && SplinePolynomial::num_elements == 4 &&
                   SplineRow::num_elements == 6);
     const std::array<double, 6> equation{1, 2, 3, 4, 5, 6};
@@ -30,7 +58,7 @@ int main() {
     CSVParser<SplineRow> csvRows(csv);
     WhiteSpaceParser<SplineRow> whitespaceRows(whitespace);
     for (const auto& row : {binaryRows.readNext(), csvRows.readNext(), whitespaceRows.readNext()}) {
-        assert(row && *row == equation);
+        assert(row && std::equal(equation.begin(), equation.end(), row->data()));
     }
 
     using MultiPoint = DataPoint<2, 3>;

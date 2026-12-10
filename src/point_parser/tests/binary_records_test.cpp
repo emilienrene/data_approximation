@@ -20,7 +20,7 @@ int main() {
     TestSupport::throws<std::runtime_error>([&] { BinaryParser<ScalarDataPoint> reader(path, sizeof(double)); });
     std::ofstream(path, std::ios::binary).put('x');
     TestSupport::throws<std::runtime_error>([&] { BinaryParser<ScalarDataPoint> reader(path, sizeof(double)); });
-    ScalarDataPoint points[] = {{0, 3}, {1, 4}};
+    double points[][2] = {{0, 3}, {1, 4}};
     std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(points), sizeof(points));
     BinaryParser<ScalarDataPoint> reader(path);
     assert(reader.record_count() == 2);

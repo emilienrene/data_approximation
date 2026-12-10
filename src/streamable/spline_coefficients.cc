@@ -4,7 +4,7 @@
 #include <stdexcept>
 
 SplineCoefficients::SplineCoefficients(const std::filesystem::path& filePath, scratch_files::Directory owner)
-    : owner(std::move(owner)), reader(filePath, sizeof(SplinePolynomial)) {}
+    : owner(std::move(owner)), reader(filePath) {}
 
 SplinePolynomial SplineCoefficients::at(std::size_t index) const {
     SplinePolynomial polynomial;

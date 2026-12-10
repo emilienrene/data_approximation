@@ -24,6 +24,12 @@ class TestSupport
   /* ------------------------------------------------------------------------ */
 
 public:
+  /// Compare every numeric field of two records of the same type.
+  template<class Record>
+  static bool same_fields(const Record& left, const Record& right) {
+    return std::equal(left.data(), left.data() + Record::num_elements, right.data());
+  }
+
   /**
    * Require the operation to throw the expected exception type.
    *

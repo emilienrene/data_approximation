@@ -133,7 +133,7 @@ static void check_unknown_length() {
         for (std::size_t i = 0; i < fit->size(); ++i) {
             const auto p = fit->at(i);
             for (double t : {0.0, 0.25, 0.75, 1.0}) {
-                const double y = ((p[3] * t + p[2]) * t + p[1]) * t + p[0];
+                const double y = ((p.data()[3] * t + p.data()[2]) * t + p.data()[1]) * t + p.data()[0];
                 TestSupport::near(y, expected.compute(points[i].x() + t).y());
             }
         }

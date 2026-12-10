@@ -17,6 +17,8 @@ class DataPoint : private Record<N + M> {
 public:
     using typename Storage::Fields;
     using Storage::num_elements;
+    using Storage::validate;
+    using Storage::data;
 
     /// Construct a point with all fields set to zero.
     DataPoint();
@@ -36,9 +38,6 @@ public:
      * @throws std::invalid_argument If any field is non-finite.
      */
     explicit DataPoint(const Fields& fields);
-
-    /// @return Read-only contiguous fields in file order.
-    const double* data() const noexcept;
 
     /**
      * Get one input coordinate.

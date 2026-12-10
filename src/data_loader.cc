@@ -26,8 +26,7 @@ static void save_run(std::vector<ScalarDataPoint>& points, const fs::path& path)
         if (points[i - 1].x() == points[i].x())
             throw std::invalid_argument("Duplicate sample x");
     auto output = output_file(path);
-    if (!points.empty())
-        output.write(reinterpret_cast<const char*>(points.data()), points.size() * sizeof(ScalarDataPoint));
+    BinaryParser<ScalarDataPoint>::write_records(output, points.data(), points.size());
     output.close();
     points.clear();
 }
@@ -41,10 +40,10 @@ static void merge_runs(const fs::path& left, const fs::path& right, const fs::pa
     while (p || q) {
         if (p && q && p->x() == q->x()) throw std::invalid_argument("Duplicate sample x");
         if (!q || (p && p->x() < q->x())) {
-            output.write(reinterpret_cast<const char*>(&*p), sizeof(ScalarDataPoint));
+            output.write(reinterpret_cast<const char*>(p->data()), ScalarDataPoint::num_elements * sizeof(double));
             p = leftParser.readNext();
         } else {
-            output.write(reinterpret_cast<const char*>(&*q), sizeof(ScalarDataPoint));
+            output.write(reinterpret_cast<const char*>(q->data()), ScalarDataPoint::num_elements * sizeof(double));
             q = rightParser.readNext();
         }
     }

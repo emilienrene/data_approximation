@@ -45,7 +45,7 @@ public:
      * borrowed stream is consumed at its current byte position.
      * @return The decoded record, or std::nullopt at a clean end of input.
      * @throws std::runtime_error If the input is truncated or unreadable.
-     * @throws std::invalid_argument If a point has non-finite coordinates.
+     * @throws std::invalid_argument If the decoded fields violate the record invariant.
      * @throws std::logic_error If the owned file uses a different record width.
      */
     std::optional<Record> readNext() override;
@@ -67,16 +67,24 @@ public:
     /**
      * Read from the owned file without advancing sequential sample traversal.
      *
-     * ScalarDataPoint records are decoded from two native doubles and validated.
-     * Other supported records are copied in their native binary layout.
+     * Each record validates its decoded native doubles during construction.
      * @param first Zero-based index of the first record.
      * @param count Number of consecutive records to copy.
      * @param[out] dest Caller-provided storage for at least count records.
      *     If a read or validation fails, earlier records may already have been written.
      * @throws std::out_of_range If the requested block extends past the file.
-     * @throws std::invalid_argument If the record width differs or a point is invalid.
+     * @throws std::invalid_argument If the record width differs or a record is invalid.
      */
     void read_records(std::size_t first, std::size_t count, Record *dest) const;
+
+    /**
+     * Write consecutive records in bounded batches of native doubles.
+     * @param output Destination binary stream.
+     * @param records First record, or null for an empty range.
+     * @param count Number of records to encode.
+     * @throws std::runtime_error If the write fails.
+     */
+    static void write_records(std::ostream& output, const Record* records, std::size_t count);
 
 private:
     /**

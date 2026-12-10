@@ -2,11 +2,10 @@
 #define DATAPOINTIMPLEMENTATIONDEF
 
 #include "data_point.hh"
-#include <cmath>
 #include <stdexcept>
 
 template<std::size_t N, std::size_t M>
-DataPoint<N, M>::DataPoint() : Storage{} {}
+DataPoint<N, M>::DataPoint() : DataPoint(Fields{}) {}
 
 template<std::size_t N, std::size_t M>
 template<std::size_t FieldCount, std::enable_if_t<FieldCount == 2 && N == 1 && M == 1, int>>
@@ -14,14 +13,8 @@ DataPoint<N, M>::DataPoint(double x, double y) : DataPoint(Fields{x, y}) {}
 
 template<std::size_t N, std::size_t M>
 DataPoint<N, M>::DataPoint(const Fields& fields) : Storage{fields} {
-    for (double field : fields) {
-        if (!std::isfinite(field))
-            throw std::invalid_argument("Point coordinates must be finite");
-    }
+    this->validate();
 }
-
-template<std::size_t N, std::size_t M>
-const double* DataPoint<N, M>::data() const noexcept { return Storage::data(); }
 
 template<std::size_t N, std::size_t M>
 double DataPoint<N, M>::input(std::size_t index) const {

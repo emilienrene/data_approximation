@@ -22,6 +22,7 @@ int main() {
     std::istringstream coefficients("1 -2 3 4");
     WhiteSpaceParser<SplinePolynomial> polynomials(coefficients);
     PointParser<SplinePolynomial>& records = polynomials;
-    const SplinePolynomial expected{1, -2, 3, 4};
-    assert(records.readNext() == expected && !records.readNext());
+    const SplinePolynomial expected{{1, -2, 3, 4}};
+    const auto decoded = records.readNext();
+    assert(decoded && TestSupport::same_fields(*decoded, expected) && !records.readNext());
 }

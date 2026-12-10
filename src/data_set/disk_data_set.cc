@@ -1,8 +1,6 @@
 #include "disk_data_set.hh"
 #include <algorithm>
 
-static_assert(sizeof(ScalarDataPoint) == 2 * sizeof(double));
-
 DiskDataSet::DiskDataSet(const std::string &filePath, Interval range, std::size_t chunkIntervals)
     : reader(filePath), length(reader.record_count()), chunkIntervals(chunkIntervals)
 {

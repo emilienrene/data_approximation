@@ -13,16 +13,16 @@ public:
      * @param right Right endpoint.
      * @throws std::invalid_argument If left lies to the right of right.
      */
-    Interval(DataPoint left, DataPoint right);
+    Interval(ScalarDataPoint left, ScalarDataPoint right);
 
     /// @return The left endpoint.
-    DataPoint leftBound() const noexcept;
+    ScalarDataPoint leftBound() const noexcept;
     /// @return The right endpoint.
-    DataPoint rightBound() const noexcept;
+    ScalarDataPoint rightBound() const noexcept;
 
 private:
-    DataPoint leftEndpoint;
-    DataPoint rightEndpoint;
+    ScalarDataPoint leftEndpoint;
+    ScalarDataPoint rightEndpoint;
 };
 
 #endif // INTERVALHEADERDEF

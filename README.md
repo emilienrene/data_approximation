@@ -150,6 +150,24 @@ up to three knots, ordered from its endpoint inward. Callers can combine
 supply their own callables. The streaming solver handles local equations with
 nonzero elimination pivots. Conditions that couple the two endpoints, such as
 periodicity, require a different system solve.
+The three parser record types share a compile-time interface, `Record<N>`.
+A point exposes two doubles, a cubic polynomial four, and a reduced Thomas
+equation six. The parsers fill a fixed-size `Fields` array,
+then construct the selected record from those values. `DataPoint` checks both
+coordinates before construction succeeds and exposes only a read-only `data()`
+pointer. Binary files contain only the
+native doubles in field order.
+
+The caller chooses the record type in the parser template argument. For example,
+a CSV parser instantiated for `ScalarDataPoint` reads two fields and constructs a point.
+`ScalarDataPoint` is an alias for `DataPoint<1, 1>` and is used by the scalar
+interpolation pipeline. `DataPoint<N, M>` stores N inputs followed by M outputs
+in `Record<N + M>`. For example, `CSVParser<DataPoint<2, 3>>` reads five
+fields using the same parser as the scalar case.
+One instantiated for SplinePolynomial reads four fields and constructs a
+coefficient record. The binary files carry the numeric fields in order, so the
+caller supplies their schema.
+
 ## Course references
 
 Lecture paths below are relative to `pcsc/lectures/`. Page numbers refer to
@@ -157,8 +175,8 @@ the PDF pages unless marked as printed pages.
 
 | Code | Course concept |
 | --- | --- |
-| [DataPoint and Interval](src/types) | Week 5, `struct-classes.pdf`. Constructors enforce finite coordinates and ordered endpoints. Private members protect those invariants. |
-| [DataSet](src/data_set/data_set.hh), [Interpolator](src/interpolator/interpolator.hh), [PointParser](src/point_parser/point_parser.hh), and [Export](src/export/export.hh) | Week 5, `inheritance-classes.pdf`, pp. 30–32. Pure virtual methods let callers work through a contract. Concrete storage, parsers, fits and exporters supply the operations. PointParser and Export also share state and behavior in their bases. |
+| [DataPoint and Interval](src/types) | Week 5, `struct-classes.pdf`. Constructors enforce finite coordinates and ordered endpoints. Parsed points are validated after their contiguous buffer is filled. |
+| [DataSet](src/data_set/data_set.hh), [Interpolator](src/interpolator/interpolator.hh), [PointParser](src/point_parser/point_parser.hh), and [Export](src/export/export.hh) | Week 5, `inheritance-classes.pdf`, pp. 30–32. Pure virtual methods let callers work through a contract. Concrete storage, parsers, fits and exporters supply the operations. TextPointParser and Export share state and behavior across their derived classes. |
 | [Streamable](src/streamable/streamable.hh) and [explicit instantiations](src/streamable/streamable.cc) | Week 6, `template.pdf`, pp. 19–29. One class template expresses block access for both knots and polynomial records. The course textbook's explicit-instantiation example uses the same strategy of compiling a known set of specializations. |
 | [CLI](app/main.cc), [Pipeline](src/pipeline.cc), [loader](src/data_loader.cc) and [export](src/export) | Week 2, `file-io.pdf`, pp. 2–6 and 25–28, and week 9, `design.pdf`, pp. 12–14. Input, fitting and output have separate responsibilities. |
 | [Pipeline owners](src/pipeline.cc) and [scratch owner](src/streamable/temporary_directory.hh) | Week 7, `advanced_features.pdf`, smart pointers, pp. 19–24, and `exceptions.pdf`. Automatic object destruction releases owned resources on scope exit and during exception unwinding. |
@@ -262,6 +280,13 @@ warnings fail the docs target.
 
 ## Limitations and future work
 
+A future stream manager that selects a parser at run time would need a schema
+identifier whenever the caller has not already supplied the record type. The
+source could provide a header or metadata naming the schema, such as
+`point-v1` or `cubic-coefficients-v1`. The manager would use that identifier to
+select the concrete parser specialization. Two schemas can have the same
+field count, so record width alone cannot identify their meaning.
+
 Both global polynomial methods require the selected knots to fit in RAM.
 High-degree interpolation can oscillate between equally spaced knots, even
 when it reproduces every input value. The cubic spline paths support larger datasets, but the disk solve requires temporary space for one
@@ -285,4 +310,5 @@ used Codex to correct the direct Lagrange formula, document the API and prepare
 this report. The course requires AI-assisted changes to be identified in the
 corresponding commit messages as well. Codex also assisted with boundary-rule
 extensibility, the ownership review, cleanup fixes, regression checks, and the
-course references above.
+course references above. Codex also assisted with the generic parsers,
+dimensioned DataPoint, record validation, tests, and stream schema notes.

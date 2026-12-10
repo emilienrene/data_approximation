@@ -13,7 +13,7 @@ void Lagrange::compute_coefficients() {
         coefficients[i] = dataSet.get_point(i).y();
 }
 
-DataPoint Lagrange::compute(double x) {
+ScalarDataPoint Lagrange::compute(double x) {
     const auto values = basis.evaluate_basis(x);
     long double result = 0.0L;
     for (std::size_t i = 0; i < values.size(); ++i)

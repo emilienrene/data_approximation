@@ -30,7 +30,7 @@ public:
      * @param x Query coordinate.
      * @return The query coordinate paired with zero.
      */
-    DataPoint compute(double x) override;
+    ScalarDataPoint compute(double x) override;
 };
 
 static_assert(std::is_abstract_v<EvaluationOnlyProbe>,
@@ -66,7 +66,7 @@ public:
      * @param x Query coordinate.
      * @return The query coordinate paired with the stored test value.
      */
-    DataPoint compute(double x) override;
+    ScalarDataPoint compute(double x) override;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */

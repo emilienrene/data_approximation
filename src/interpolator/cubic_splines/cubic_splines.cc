@@ -1,5 +1,6 @@
 #include <ostream>
 #include "cubic_splines.hh"
+#include "../../types/spline_row.hh"
 #include "../../data_set/disk_data_set.hh"
 #include "../../point_parser/binary_parser.hh"
 #include <algorithm>
@@ -11,24 +12,18 @@
 using BoundaryEquation = CubicSplines::BoundaryEquation;
 using End = CubicSplines::End;
 
-/// Reduced equation saved for backward substitution on one interval.
-struct SplineRow {
-    double constant; ///< Constant in the reduced equation for the left curvature.
-    double factor; ///< Multiplier subtracted for the next curvature.
-    double secondFactor; ///< Multiplier subtracted for the curvature two knots ahead.
-    double y; ///< Ordinate of the left knot.
-    double width; ///< Distance between the two knots.
-    double slope; ///< Secant slope between the two knots.
-};
+namespace {
+enum RowField { constant, factor, secondFactor, ordinate, intervalWidth, secantSlope };
+}
 
-static double checked_width(DataPoint left, DataPoint right) {
+static double checked_width(ScalarDataPoint left, ScalarDataPoint right) {
     const double width = right.x() - left.x();
     if (!(width > 0) || !std::isfinite(width))
         throw std::invalid_argument("Invalid spline interval width");
     return width;
 }
 
-static double checked_slope(DataPoint left, DataPoint right, double width) {
+static double checked_slope(ScalarDataPoint left, ScalarDataPoint right, double width) {
     const double slope = (right.y() - left.y()) / width;
     if (!std::isfinite(slope)) throw std::invalid_argument("Invalid spline interval slope");
     return slope;
@@ -75,44 +70,44 @@ static double checked_pivot(double pivot) {
     return pivot;
 }
 
-static SplineRow first_row(DataPoint first, DataPoint second, const BoundaryEquation& boundary) {
+static SplineRow first_row(ScalarDataPoint first, ScalarDataPoint second, const BoundaryEquation& boundary) {
     const double width = checked_width(first, second);
     return {boundary.rhs / boundary.endpoint, boundary.neighbor / boundary.endpoint,
             boundary.next / boundary.endpoint, first.y(), width, checked_slope(first, second, width)};
 }
 
 // Adjacent knots describe this interval, even when more knots are still arriving.
-static SplineRow forward_step(DataPoint knot, DataPoint nextKnot, const SplineRow& previous) {
+static SplineRow forward_step(ScalarDataPoint knot, ScalarDataPoint nextKnot, const SplineRow& previous) {
     const double width = checked_width(knot, nextKnot);
     const double slope = checked_slope(knot, nextKnot, width);
     // Equal slopes across the interior knot give a tridiagonal equation.
     // Substituting the first boundary row may also change the upper diagonal.
-    const double diagonal = checked_pivot(2 * (previous.width + width) - previous.width * previous.factor);
-    const double upper = width - previous.width * previous.secondFactor;
-    const double rhs = 6 * (slope - previous.slope) - previous.width * previous.constant;
+    const double diagonal = checked_pivot(2 * (previous[intervalWidth] + width) - previous[intervalWidth] * previous[factor]);
+    const double upper = width - previous[intervalWidth] * previous[secondFactor];
+    const double rhs = 6 * (slope - previous[secantSlope]) - previous[intervalWidth] * previous[constant];
     return {rhs / diagonal, upper / diagonal, 0, knot.y(), width, slope};
 }
 
 static double final_curvature(const SplineRow& last, const SplineRow& beforeLast,
                               const BoundaryEquation& boundary) {
     // Substitute the last two reduced rows into the right boundary equation.
-    const double nextConstant = beforeLast.constant - beforeLast.factor * last.constant;
-    const double nextFactor = beforeLast.secondFactor - beforeLast.factor * last.factor;
-    const double pivot = checked_pivot(boundary.endpoint - boundary.neighbor * last.factor
+    const double nextConstant = beforeLast[constant] - beforeLast[factor] * last[constant];
+    const double nextFactor = beforeLast[secondFactor] - beforeLast[factor] * last[factor];
+    const double pivot = checked_pivot(boundary.endpoint - boundary.neighbor * last[factor]
                                        - boundary.next * nextFactor);
-    return (boundary.rhs - boundary.neighbor * last.constant - boundary.next * nextConstant) / pivot;
+    return (boundary.rhs - boundary.neighbor * last[constant] - boundary.next * nextConstant) / pivot;
 }
 
 // With the right curvature known, the saved equation determines the left one.
 // Carry that curvature to the next interval as we move backwards.
 static SplinePolynomial backward_step(const SplineRow& row, double& rightCurvature, double& nextCurvature) {
-    const double leftCurvature = row.constant - row.factor * rightCurvature
-                                - row.secondFactor * nextCurvature;
+    const double leftCurvature = row[constant] - row[factor] * rightCurvature
+                                - row[secondFactor] * nextCurvature;
     SplinePolynomial polynomial{
-        row.y,
-        row.slope - row.width * (2 * leftCurvature + rightCurvature) / 6,
+        row[ordinate],
+        row[secantSlope] - row[intervalWidth] * (2 * leftCurvature + rightCurvature) / 6,
         leftCurvature / 2,
-        (rightCurvature - leftCurvature) / (6 * row.width)
+        (rightCurvature - leftCurvature) / (6 * row[intervalWidth])
     };
     for (double value : polynomial)
         if (!std::isfinite(value)) throw std::runtime_error("Non-finite cubic spline coefficient");
@@ -129,8 +124,8 @@ static std::ofstream open_output(const std::filesystem::path& path) {
 }
 
 // Read from the current stream position. An empty block is the EOF signal.
-static std::vector<DataPoint> next_knots(Streamable<DataPoint>& stream, std::size_t limit,
-                                         const DataPoint* previousEnd) {
+static std::vector<ScalarDataPoint> next_knots(Streamable<ScalarDataPoint>& stream, std::size_t limit,
+                                         const ScalarDataPoint* previousEnd) {
     auto block = stream.chunk_streamer(limit);
     if (block.empty()) return block;
     if (block.size() < 2 || block.size() - 1 > limit)
@@ -142,17 +137,17 @@ static std::vector<DataPoint> next_knots(Streamable<DataPoint>& stream, std::siz
 
 // An arbitrary left boundary rule can depend on the final interval count.
 // For that case, replay the input from a temporary file after EOF.
-static std::size_t spool_knots(Streamable<DataPoint>& data, std::size_t chunkSize,
+static std::size_t spool_knots(Streamable<ScalarDataPoint>& data, std::size_t chunkSize,
                                const std::filesystem::path& path) {
     auto output = open_output(path);
     std::size_t intervals = 0;
-    DataPoint last;
+    ScalarDataPoint last;
     for (;;) {
         auto block = next_knots(data, chunkSize, intervals ? &last : nullptr);
         if (block.empty()) break;
         const std::size_t skip = intervals ? 1 : 0;
         output.write(reinterpret_cast<const char*>(block.data() + skip),
-                     (block.size() - skip) * sizeof(DataPoint));
+                     (block.size() - skip) * sizeof(ScalarDataPoint));
         intervals += block.size() - 1;
         last = block.back();
     }
@@ -163,10 +158,10 @@ static std::size_t spool_knots(Streamable<DataPoint>& data, std::size_t chunkSiz
 static void solve_backwards(std::size_t intervals, std::size_t chunkSize, const SplineRow& previous,
                             const SplineRow& beforeLast, const CubicSplines::BoundaryRule& rule,
                             const std::filesystem::path& directory) {
-    const auto right = checked_boundary({End::right, intervals, previous.width, previous.slope, beforeLast.width}, rule);
+    const auto right = checked_boundary({End::right, intervals, previous[intervalWidth], previous[secantSlope], beforeLast[intervalWidth]}, rule);
     double curvature = final_curvature(previous, beforeLast, right);
     double nextCurvature = 0;
-    BinaryParser saved(directory / "rows", sizeof(SplineRow));
+    BinaryParser<SplineRow> saved(directory / "rows");
     auto output = open_output(directory / "coefficients");
     for (std::size_t end = intervals; end > 0; ) {
         const auto count = std::min(chunkSize, end);
@@ -183,22 +178,22 @@ static void solve_backwards(std::size_t intervals, std::size_t chunkSize, const 
     output.close();
 }
 
-static void fit_on_disk(Streamable<DataPoint>& data, std::size_t chunkSize,
+static void fit_on_disk(Streamable<ScalarDataPoint>& data, std::size_t chunkSize,
                         const CubicSplines::BoundaryConditions& rules,
                         const std::filesystem::path& directory) {
     const auto local = rules.left.target<LocalBoundaryRule>();
     std::size_t total = 0;
-    std::unique_ptr<BinaryParser> replay;
+    std::unique_ptr<BinaryParser<ScalarDataPoint>> replay;
     const auto pending = directory / "pending-knots";
     if (!local) {
         total = spool_knots(data, chunkSize, pending);
-        replay = std::make_unique<BinaryParser>(pending, sizeof(DataPoint));
+        replay = std::make_unique<BinaryParser<ScalarDataPoint>>(pending, sizeof(ScalarDataPoint));
     }
 
     std::size_t consumed = 0;
-    DataPoint last;
+    ScalarDataPoint last;
     auto read = [&](std::size_t limit) {
-        std::vector<DataPoint> block;
+        std::vector<ScalarDataPoint> block;
         if (replay) {
             const auto count = std::min(limit, total - consumed);
             if (count) {
@@ -247,7 +242,7 @@ static void fit_on_disk(Streamable<DataPoint>& data, std::size_t chunkSize,
                 rows.push_back(previous);
             }
             forward.write(reinterpret_cast<const char*>(rows.data()), rows.size() * sizeof(SplineRow));
-            knots = std::vector<DataPoint>{};
+            knots = std::vector<ScalarDataPoint>{};
             if (ended) break;
             rows.clear();
             firstInterval = 0;
@@ -268,7 +263,7 @@ static void validate_fit(const CubicSplines::BoundaryConditions& boundaries, std
     if (!chunkIntervals) throw std::invalid_argument("Spline chunk size must be positive");
 }
 
-std::unique_ptr<SplineCoefficients> CubicSplines::fit_stream(Streamable<DataPoint>& source,
+std::unique_ptr<SplineCoefficients> CubicSplines::fit_stream(Streamable<ScalarDataPoint>& source,
                                                              const BoundaryConditions& boundaries,
                                                              std::size_t chunkIntervals) {
     validate_fit(boundaries, chunkIntervals);
@@ -324,7 +319,7 @@ CubicSplines::BoundaryConditions CubicSplines::BoundaryConditions::not_a_knot() 
 }
 
 void CubicSplines::compute_coefficients() {
-    if (auto stream = dynamic_cast<Streamable<DataPoint>*>(&dataSet)) {
+    if (auto stream = dynamic_cast<Streamable<ScalarDataPoint>*>(&dataSet)) {
         if (auto disk = dynamic_cast<DiskDataSet*>(&dataSet)) disk->rewind();
         file = fit_stream(*stream, boundaries, chunkIntervals);
     } else {
@@ -352,7 +347,7 @@ void CubicSplines::compute_coefficients() {
     }
 }
 
-DataPoint CubicSplines::compute(double x) {
+ScalarDataPoint CubicSplines::compute(double x) {
     const auto lastKnot = dataSet.size() - 1;
     const auto left = dataSet.interval_index(x);
     const auto knot = dataSet.get_point(left);

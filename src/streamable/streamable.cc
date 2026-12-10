@@ -5,5 +5,5 @@
 template<class Record>
 Streamable<Record>::~Streamable() = default;
 
-template class Streamable<DataPoint>;
+template class Streamable<ScalarDataPoint>;
 template class Streamable<SplinePolynomial>;

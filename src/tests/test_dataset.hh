@@ -26,7 +26,7 @@ public:
    *
    * @param points Finite samples in strictly increasing x order.
    */
-  TestDataSet(std::initializer_list<DataPoint> points);
+  TestDataSet(std::initializer_list<ScalarDataPoint> points);
 
   /**
    * At an interior node choose its right interval; at the final node choose the last interval.
@@ -40,9 +40,9 @@ public:
   /// @copydoc DataSet::size
   std::size_t size() const override;
   /// @copydoc DataSet::get_point
-  DataPoint get_point(std::size_t index) const override;
+  ScalarDataPoint get_point(std::size_t index) const override;
     /// @copydoc DataSet::read_intervals
-    std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override;
+    std::vector<ScalarDataPoint> read_intervals(std::size_t first, std::size_t count) const override;
   /**
    * Read the extent of a nonempty fixture.
    *
@@ -61,7 +61,7 @@ public:
 
 private:
   //! Samples owned by this fixture; test objects must not outlive it.
-  std::vector<DataPoint> samples;
+  std::vector<ScalarDataPoint> samples;
 };
 
 /* -------------------------------------------------------------------------- */

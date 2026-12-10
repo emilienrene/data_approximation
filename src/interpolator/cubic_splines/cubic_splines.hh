@@ -99,12 +99,12 @@ public:
      * @throws std::runtime_error If blocks fail to share their endpoint, an
      *     elimination pivot is invalid, or temporary file I/O fails.
      */
-    static std::unique_ptr<SplineCoefficients> fit_stream(Streamable<DataPoint>& source,
+    static std::unique_ptr<SplineCoefficients> fit_stream(Streamable<ScalarDataPoint>& source,
                                                           const BoundaryConditions& boundaries,
                                                           std::size_t chunkIntervals = 4096);
 
     /// @copydoc Interpolator::compute
-    DataPoint compute(double x) override;
+    ScalarDataPoint compute(double x) override;
     //! Refit using every knot. Each successful disk fit leaves the sequential cursor at the end.
     void compute_coefficients() override;
     /// @copydoc Interpolator::write_coefficients

@@ -27,7 +27,7 @@ public:
      * @param x Query coordinate within the fitted knot range.
      * @return The query coordinate paired with its interpolated ordinate.
      */
-    virtual DataPoint compute(double x) = 0;
+    virtual ScalarDataPoint compute(double x) = 0;
 };
 
 #endif // INTERPOLATORHEADERDEF

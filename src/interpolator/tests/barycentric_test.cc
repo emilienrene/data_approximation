@@ -4,7 +4,7 @@ void BarycentricTest::polynomial_reproduction() {
     RAMDataSet data({{-1, 2}, {0, 1}, {2, 5}, {4, 57}});
     Barycentric interpolation(data);
     for (double x : {-1.0, -0.5, 0.0, 0.5, 2.0, 3.0, 4.0}) {
-        DataPoint value = interpolation.compute(x);
+        ScalarDataPoint value = interpolation.compute(x);
         TestSupport::near(value.x(), x);
         TestSupport::near(value.y(), x*x*x - 2*x + 1);
     }

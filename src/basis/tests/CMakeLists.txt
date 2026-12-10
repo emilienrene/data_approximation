@@ -12,7 +12,6 @@ add_executable(basis_tests
     barycentric_basis_test.cc
     ${SRC}/tests/test_support.cc
     ${SRC}/tests/test_dataset.cc
-    ${SRC}/types/data_point.cc
     ${SRC}/types/interval.cc
     ${SRC}/data_set/data_set.cc
     ${SRC}/basis/basis.cc

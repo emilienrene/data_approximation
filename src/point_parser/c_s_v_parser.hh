@@ -1,25 +1,27 @@
 #ifndef CSVPARSERHEADERDEF
 #define CSVPARSERHEADERDEF
-#include "point_parser.hh"
+#include "text_point_parser.hh"
 
 /**
- * Read one comma-separated pair of numeric coordinates per nonblank line.
+ * Read one comma-separated numeric record per nonblank line.
+ * @tparam Record Concrete contiguous record type to fill on each successful read.
  */
-class CSVParser : public PointParser {
+template <class Record>
+class CSVParser : public TextPointParser<Record>
+{
 public:
-
     /* ------------------------------------------------------------------------ */
     /* Constructors/Destructors                                                 */
     /* ------------------------------------------------------------------------ */
 
     /**
-     * Start reading points from the supplied stream.
+     * Borrow the input stream and select comma separation.
      *
      * @param input Stream supplying the sample records. It must outlive reads from it.
      */
-    explicit CSVParser(std::istream& input);
-    /// @copydoc PointParser::readNext
-    std::optional<DataPoint> readNext() override;
+    explicit CSVParser(std::istream &input);
 };
+
+#include "c_s_v_parser.cc"
 
 #endif // CSVPARSERHEADERDEF

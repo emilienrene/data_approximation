@@ -4,13 +4,13 @@
 
 DataSet::~DataSet() = default;
 
-std::vector<DataPoint> DataSet::read_intervals(std::size_t first, std::size_t count) const {
+std::vector<ScalarDataPoint> DataSet::read_intervals(std::size_t first, std::size_t count) const {
     const auto knots = size();
     const auto intervals = knots ? knots - 1 : 0;
     if (first > intervals) throw std::out_of_range("Sample interval index");
     count = std::min(count, intervals - first);
     if (!count) return {};
-    std::vector<DataPoint> block;
+    std::vector<ScalarDataPoint> block;
     block.reserve(count + 1);
     for (std::size_t i = 0; i <= count; ++i)
         block.push_back(get_point(first + i));

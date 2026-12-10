@@ -6,11 +6,13 @@
 #include <optional>
 
 /**
- * Read finite sample points from a borrowed input stream.
+ * Read typed records from an input source.
+ * @tparam Record Value returned by a successful sequential read.
  */
-class PointParser {
+template <class Record>
+class PointParser
+{
 public:
-
     /* ------------------------------------------------------------------------ */
     /* Constructors/Destructors                                                 */
     /* ------------------------------------------------------------------------ */
@@ -27,27 +29,15 @@ public:
      *
      * @param input Stream to borrow starting at its current read position.
      */
-    virtual void begin(std::istream& input);
+    virtual void begin(std::istream &input) = 0;
     /**
-     * Return one finite sample, or nullopt at a clean end of input.
+     * Consume the next complete record from the current input.
      *
-     * @return The next finite sample, or std::nullopt at clean end of input.
+     * @return The parsed record, or std::nullopt at clean end of input.
      */
-    virtual std::optional<DataPoint> readNext() = 0;
-
-protected:
-    PointParser();
-    /// Borrow an input stream at its current position.
-    explicit PointParser(std::istream& input);
-    /// Delimiter between the two coordinates in a text record.
-    enum class Separator { comma, whitespace };
-    /// Parse the next text point using the chosen delimiter.
-    std::optional<DataPoint> read_text_point(Separator separator);
-    /// Borrowed stream supplying the next record.
-    std::istream* source{};
-
-private:
-    std::size_t line{};
+    virtual std::optional<Record> readNext() = 0;
 };
+
+#include "point_parser.cc"
 
 #endif // POINTPARSERHEADERDEF

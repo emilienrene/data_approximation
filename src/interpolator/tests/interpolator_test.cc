@@ -6,7 +6,7 @@ void InterpolatorTest::reference_and_dispatch() {
     InterpolatorProbe probe(destroyed);
     Interpolator& base = probe;
     base.compute_coefficients();
-    DataPoint value = base.compute(0.25);
+    ScalarDataPoint value = base.compute(0.25);
     TestSupport::near(value.x(), 0.25);
     TestSupport::near(value.y(), 8);
 }
@@ -25,9 +25,9 @@ InterpolatorProbe::~InterpolatorProbe() { destroyed = true; }
 
 void InterpolatorProbe::compute_coefficients() { value = 8; }
 
-DataPoint EvaluationOnlyProbe::compute(double x) { return {x, 0}; }
+ScalarDataPoint EvaluationOnlyProbe::compute(double x) { return {x, 0}; }
 
-DataPoint InterpolatorProbe::compute(double x) { return {x, value}; }
+ScalarDataPoint InterpolatorProbe::compute(double x) { return {x, value}; }
 
 void EvaluationOnlyProbe::write_coefficients(std::ostream&) const {}
 

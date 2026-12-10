@@ -1,8 +1,10 @@
+#ifndef WHITESPACEPARSERIMPLEMENTATIONDEF
+#define WHITESPACEPARSERIMPLEMENTATIONDEF
+
 #include "white_space_parser.hh"
 
-WhiteSpaceParser::WhiteSpaceParser(std::istream& input)
-    : PointParser(input) {}
+template <class Record>
+WhiteSpaceParser<Record>::WhiteSpaceParser(std::istream& input)
+    : TextPointParser<Record>(input, TextPointParser<Record>::Separator::whitespace) {}
 
-std::optional<DataPoint> WhiteSpaceParser::readNext() {
-    return read_text_point(Separator::whitespace);
-}
+#endif // WHITESPACEPARSERIMPLEMENTATIONDEF

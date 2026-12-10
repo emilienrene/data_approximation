@@ -8,7 +8,7 @@ Export::Export(Interpolator& interpolator, Interval bounds, double step)
         throw std::invalid_argument("Sampling step must be finite and positive");
 }
 
-void Export::for_each_sample(const std::function<void(DataPoint)>& consume) const {
+void Export::for_each_sample(const std::function<void(ScalarDataPoint)>& consume) const {
     for (double x = bounds.leftBound().x(); x < bounds.rightBound().x(); ) {
         consume(interpolator.compute(x));
         double next = x + step;

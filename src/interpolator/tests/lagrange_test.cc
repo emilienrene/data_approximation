@@ -4,7 +4,7 @@ void LagrangeTest::linear_reproduction() {
     RAMDataSet data({{0, 1}, {2, 5}, {5, 11}});
     Lagrange interpolation(data);
     for (double x : {0.0, 0.5, 2.0, 3.5, 5.0}) {
-        DataPoint value = interpolation.compute(x);
+        ScalarDataPoint value = interpolation.compute(x);
         TestSupport::near(value.x(), x);
         TestSupport::near(value.y(), 2 * x + 1);
     }

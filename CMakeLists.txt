@@ -3,7 +3,6 @@ project(data_approximation LANGUAGES CXX)
 
 add_executable(main
     app/main.cc
-    src/types/data_point.cc
     src/types/interval.cc
     src/streamable/streamable.cc
     src/streamable/spline_coefficients.cc
@@ -11,10 +10,6 @@ add_executable(main
     src/data_set/data_set.cc
     src/data_set/disk_data_set.cc
     src/data_set/r_a_m_data_set.cc
-    src/point_parser/point_parser.cc
-    src/point_parser/c_s_v_parser.cc
-    src/point_parser/white_space_parser.cc
-    src/point_parser/binary_parser.cc
     src/data_loader.cc
     src/interpolator/interpolator.cc
     src/interpolator/lagrange.cc

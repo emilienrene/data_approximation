@@ -7,8 +7,8 @@ class CountingDiskDataSet : public DiskDataSet {
 public:
     using DiskDataSet::DiskDataSet;
     mutable std::size_t reads{}, lastFirst{}, lastKnots{};
-    mutable const DataPoint* lastBuffer{};
-    std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override {
+    mutable const ScalarDataPoint* lastBuffer{};
+    std::vector<ScalarDataPoint> read_intervals(std::size_t first, std::size_t count) const override {
         auto block = DiskDataSet::read_intervals(first, count);
         ++reads;
         lastFirst = first;
@@ -21,10 +21,10 @@ public:
 int main() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
     auto path = *tmp / "points.bin";
-    DataPoint points[] = {{0,0},{1,1},{2,4},{3,9},{4,16}};
+    ScalarDataPoint points[] = {{0,0},{1,1},{2,4},{3,9},{4,16}};
     std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(points), sizeof(points));
     DiskDataSet disk(path.string(), {{1,0},{4,0}});
-    Streamable<DataPoint>& stream = disk;
+    Streamable<ScalarDataPoint>& stream = disk;
     auto first = stream.chunk_streamer(2);
     assert(disk.get_sample_interval(3).rightBound().x() == 4);
     auto last = stream.chunk_streamer(2);
@@ -52,7 +52,7 @@ int main() {
     const auto lookupBuffer = transfer.lastBuffer;
     auto owned = transfer.read_intervals(0, 2);
     assert(owned.data() == lookupBuffer && owned.size() == 3);
-    owned[1] = DataPoint{owned[1].x(), -1};
+    owned[1] = ScalarDataPoint{owned[1].x(), -1};
     assert(transfer.get_point(1).y() == 1);
     auto overlapping = transfer.read_intervals(1, 1);
     assert(overlapping.front().x() == 1 && overlapping.back().x() == 2);

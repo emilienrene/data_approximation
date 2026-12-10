@@ -1,11 +1,13 @@
 #ifndef WHITESPACEPARSERHEADERDEF
 #define WHITESPACEPARSERHEADERDEF
-#include "point_parser.hh"
+#include "text_point_parser.hh"
 
 /**
- * Read one whitespace-separated pair of numeric coordinates per nonblank line.
+ * Read one whitespace-separated numeric record per nonblank line.
+ * @tparam Record Concrete contiguous record type to fill on each successful read.
  */
-class WhiteSpaceParser : public PointParser {
+template <class Record>
+class WhiteSpaceParser : public TextPointParser<Record> {
 public:
 
     /* ------------------------------------------------------------------------ */
@@ -13,13 +15,13 @@ public:
     /* ------------------------------------------------------------------------ */
 
     /**
-     * Start reading points from the supplied stream.
+     * Borrow the input stream and select whitespace separation.
      *
      * @param input Stream supplying the sample records. It must outlive reads from it.
      */
     explicit WhiteSpaceParser(std::istream& input);
-    /// @copydoc PointParser::readNext
-    std::optional<DataPoint> readNext() override;
 };
+
+#include "white_space_parser.cc"
 
 #endif // WHITESPACEPARSERHEADERDEF

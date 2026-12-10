@@ -4,11 +4,8 @@
 #include "../point_parser/binary_parser.hh"
 #include "streamable.hh"
 #include "temporary_directory.hh"
-#include <array>
+#include "../types/spline_polynomial.hh"
 #include <filesystem>
-
-//! Coefficients of 1, (x - x_i), (x - x_i)^2, (x - x_i)^3.
-using SplinePolynomial = std::array<double, 4>;
 
 /**
  * Access the four polynomial coefficients for each spline interval on disk.
@@ -74,7 +71,7 @@ private:
     //! Declared before the reader so the file closes before directory cleanup.
     scratch_files::Directory owner;
     //! Owns an input stream and a record count. Coefficients stay in the file.
-    BinaryParser reader;
+    BinaryParser<SplinePolynomial> reader;
 };
 
 #endif // SPLINECOEFFICIENTSHEADERDEF

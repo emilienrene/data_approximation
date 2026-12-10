@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 project(data_approximation_tests LANGUAGES CXX)
+
 enable_testing()
 get_filename_component(src "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 
@@ -10,15 +11,10 @@ add_library(data_test_dependencies STATIC
     ${src}/tests/test_support.cc
     ${src}/tests/test_dataset.cc
     ${src}/data_loader.cc
-    ${src}/types/data_point.cc
     ${src}/types/interval.cc
     ${src}/data_set/data_set.cc
     ${src}/data_set/disk_data_set.cc
     ${src}/data_set/r_a_m_data_set.cc
-    ${src}/point_parser/binary_parser.cc
-    ${src}/point_parser/c_s_v_parser.cc
-    ${src}/point_parser/point_parser.cc
-    ${src}/point_parser/white_space_parser.cc
     ${src}/streamable/streamable.cc
     ${src}/streamable/spline_coefficients.cc
     ${src}/streamable/temporary_directory.cc

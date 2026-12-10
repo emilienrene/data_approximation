@@ -1,8 +1,10 @@
+#ifndef CSVPARSERIMPLEMENTATIONDEF
+#define CSVPARSERIMPLEMENTATIONDEF
+
 #include "c_s_v_parser.hh"
 
-CSVParser::CSVParser(std::istream& input)
-    : PointParser(input) {}
+template <class Record>
+CSVParser<Record>::CSVParser(std::istream &input)
+    : TextPointParser<Record>(input, TextPointParser<Record>::Separator::comma) {}
 
-std::optional<DataPoint> CSVParser::readNext() {
-    return read_text_point(Separator::comma);
-}
+#endif // CSVPARSERIMPLEMENTATIONDEF

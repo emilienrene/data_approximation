@@ -5,12 +5,12 @@
 
 // Retain each occupied horizontal pixel's first, lowest, highest and last point.
 // Emit them in x order so a narrow peak or trough survives downsampling.
-void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(DataPoint)> &emit) const
+void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit) const
 {
     const long double left = domain.leftBound().x();
     const long double width = static_cast<long double>(domain.rightBound().x()) - left;
     int column = -1;
-    std::array<DataPoint, 4> group{};
+    std::array<ScalarDataPoint, 4> group{};
     auto flush = [&]
     {
         if (column < 0)
@@ -22,7 +22,7 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Da
             if (i == 0 || ordered[i].x() != ordered[i - 1].x())
                 emit(ordered[i]);
     };
-    auto consume = [&](DataPoint p)
+    auto consume = [&](ScalarDataPoint p)
     {
         // Scale before subtraction on platforms where long double is just double.
         long double position = 0;

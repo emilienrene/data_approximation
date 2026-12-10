@@ -86,14 +86,14 @@ static void check_boundary_rules(const std::filesystem::path& path) {
 }
 
 // A one-shot producer. Its caller can neither query its size nor replay it.
-class SensorCapture : public Streamable<DataPoint> {
+class SensorCapture : public Streamable<ScalarDataPoint> {
 public:
-    explicit SensorCapture(std::vector<DataPoint> points) : points(std::move(points)) {}
+    explicit SensorCapture(std::vector<ScalarDataPoint> points) : points(std::move(points)) {}
 
     bool ended = false;
     std::size_t reads = 0;
 
-    std::vector<DataPoint> chunk_streamer(std::size_t count) override {
+    std::vector<ScalarDataPoint> chunk_streamer(std::size_t count) override {
         assert(count > 0 && !ended);
         ++reads;
         if (next + 1 >= points.size()) {
@@ -105,12 +105,12 @@ public:
     }
 
 private:
-    std::vector<DataPoint> points;
+    std::vector<ScalarDataPoint> points;
     std::size_t next = 0;
 };
 
 static void check_unknown_length() {
-    const std::vector<DataPoint> points{{0,0},{1,1},{2,0},{3,1},{4,0}};
+    const std::vector<ScalarDataPoint> points{{0,0},{1,1},{2,0},{3,1},{4,0}};
     SensorCapture sensor(points);
     auto rules = Conditions::natural();
     rules.right = [&](const CubicSplines::BoundaryContext& endpoint) {
@@ -180,7 +180,7 @@ int main() {
     std::ofstream(path) << "2 4\n0 0\n3 9\n1 1\n";
     DataLoader small(path, 1);
     auto four = small.get_spline_data({{0,0},{3,0}});
-    auto& stream = dynamic_cast<Streamable<DataPoint>&>(*four);
+    auto& stream = dynamic_cast<Streamable<ScalarDataPoint>&>(*four);
     auto prefix = stream.chunk_streamer(1);
     assert(prefix.size() == 2 && prefix.front().x() == 0);
     CubicSplines natural(*four, Conditions::natural(), 2);

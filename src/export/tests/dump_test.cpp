@@ -9,7 +9,7 @@ class Linear : public Interpolator {
 public:
     void compute_coefficients() override {}
     void write_coefficients(std::ostream&) const override {}
-    DataPoint compute(double x) override { return {x, x / 3.0}; }
+    ScalarDataPoint compute(double x) override { return {x, x / 3.0}; }
 };
 
 class RecordingBuffer : public std::stringbuf {

@@ -23,7 +23,7 @@ void Dump::write(std::ostream& output) const {
         rows = 0;
     };
 
-    for_each_sample([&](DataPoint point) {
+    for_each_sample([&](ScalarDataPoint point) {
         if (!(batch << point.x() << ',' << point.y() << '\n'))
             throw std::runtime_error("Could not format interpolated point");
         if (++rows == batchSize) write_batch();

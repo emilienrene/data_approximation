@@ -12,12 +12,12 @@ Interval TestDataSet::get_sample_interval(double x) const {
     throw std::out_of_range("Test query has no sample interval.");
 }
 
-TestDataSet::TestDataSet(std::initializer_list<DataPoint> points)
+TestDataSet::TestDataSet(std::initializer_list<ScalarDataPoint> points)
     : samples(points) {}
 
 std::size_t TestDataSet::size() const { return samples.size(); }
 
-DataPoint TestDataSet::get_point(std::size_t index) const { return samples.at(index); }
+ScalarDataPoint TestDataSet::get_point(std::size_t index) const { return samples.at(index); }
 
 Interval TestDataSet::get_bounds() const { return Interval{samples.front(), samples.back()}; }
 
@@ -29,6 +29,6 @@ std::pair<std::size_t, std::size_t> TestDataSet::sample_indices(Interval range) 
     return DataSet::sample_indices(range);
 }
 
-std::vector<DataPoint> TestDataSet::read_intervals(std::size_t first, std::size_t count) const {
+std::vector<ScalarDataPoint> TestDataSet::read_intervals(std::size_t first, std::size_t count) const {
     return DataSet::read_intervals(first, count);
 }

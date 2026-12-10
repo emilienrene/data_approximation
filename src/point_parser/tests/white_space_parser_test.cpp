@@ -1,11 +1,12 @@
 #include "point_parser/white_space_parser.hh"
 #include "tests/test_support.hh"
+#include "types/spline_polynomial.hh"
 #include <sstream>
 
 int main() {
     std::istringstream input("\n2\t-3\r\n");
-    WhiteSpaceParser concrete(input);
-    PointParser& parser = concrete;
+    WhiteSpaceParser<ScalarDataPoint> concrete(input);
+    PointParser<ScalarDataPoint>& parser = concrete;
     auto point = parser.readNext();
     assert(point && point->x() == 2 && point->y() == -3);
     assert(!parser.readNext());
@@ -15,6 +16,12 @@ int main() {
         parser.readNext();
         assert(false);
     } catch (const std::runtime_error& e) {
-        assert(std::string(e.what()) == "Invalid point on line 1");
+        assert(std::string(e.what()) == "Invalid record on line 1");
     }
+
+    std::istringstream coefficients("1 -2 3 4");
+    WhiteSpaceParser<SplinePolynomial> polynomials(coefficients);
+    PointParser<SplinePolynomial>& records = polynomials;
+    const SplinePolynomial expected{1, -2, 3, 4};
+    assert(records.readNext() == expected && !records.readNext());
 }

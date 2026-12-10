@@ -26,7 +26,7 @@ public:
     virtual void write(std::ostream& output) const = 0;
 protected:
     /// Evaluate the fit on the grid, including the right endpoint.
-    void for_each_sample(const std::function<void(DataPoint)>& consume) const;
+    void for_each_sample(const std::function<void(ScalarDataPoint)>& consume) const;
 private:
     Interpolator& interpolator;
     Interval bounds;

@@ -36,7 +36,7 @@ public:
      * @return A copy of the indexed sample.
      * @throws std::out_of_range If index is outside the view.
      */
-    virtual DataPoint get_point(std::size_t index) const = 0;
+    virtual ScalarDataPoint get_point(std::size_t index) const = 0;
     /**
      * Read indexed intervals without changing the sequential position of a streamable dataset.
      *
@@ -46,7 +46,7 @@ public:
      *     intervals, or an empty vector when no intervals are read.
      * @throws std::out_of_range If first exceeds the number of intervals.
      */
-    virtual std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const = 0;
+    virtual std::vector<ScalarDataPoint> read_intervals(std::size_t first, std::size_t count) const = 0;
     /**
      * Find the neighboring samples that bracket x.
      *

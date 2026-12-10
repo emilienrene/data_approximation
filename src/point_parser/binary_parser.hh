@@ -8,55 +8,67 @@
 #include <type_traits>
 
 /**
- * Parse sequential (x, y) samples and read fixed-size binary records by index.
+ * Read fixed-width binary records sequentially or by index in an owned file.
+ * @tparam Record ScalarDataPoint, SplinePolynomial, or an internal Thomas equation row.
  */
-class BinaryParser : public PointParser {
+template <class Record>
+class BinaryParser : public PointParser<Record>
+{
 public:
-
     /* ------------------------------------------------------------------------ */
     /* Constructors/Destructors                                                 */
     /* ------------------------------------------------------------------------ */
 
     /**
-     * Start reading points from the supplied stream.
+     * Start reading records at the current position of a borrowed stream.
      *
      * @param input Stream supplying the sample records. It must outlive reads from it.
      */
-    explicit BinaryParser(std::istream& input);
+    explicit BinaryParser(std::istream &input);
 
     /**
-     * Own a seekable file of fixed-size records (sample pairs by default).
+     * Open an owned file and calculate its record count from its byte length.
      *
+     * @throws std::runtime_error If the file cannot be opened or ends with a partial record.
+     * @throws std::invalid_argument If recordBytes is zero.
      * @param path File to open for indexed record reads.
-     * @param recordBytes Positive byte width of one record. Defaults to a sample pair.
+     * @param recordBytes Positive byte width of one record. Defaults to its number of doubles times sizeof(double).
      */
-    explicit BinaryParser(const std::filesystem::path& path, std::size_t recordBytes = 2 * sizeof(double));
+    explicit BinaryParser(const std::filesystem::path &path, std::size_t recordBytes = Record::num_elements * sizeof(double));
 
     /* ------------------------------------------------------------------------ */
     /* Methods                                                                  */
     /* ------------------------------------------------------------------------ */
 
-    /// @copydoc PointParser::readNext
-    std::optional<DataPoint> readNext() override;
+    /**
+     * Read one record. An owned file uses the logical sequential index, while a
+     * borrowed stream is consumed at its current byte position.
+     * @return The decoded record, or std::nullopt at a clean end of input.
+     * @throws std::runtime_error If the input is truncated or unreadable.
+     * @throws std::invalid_argument If a point has non-finite coordinates.
+     * @throws std::logic_error If the owned file uses a different record width.
+     */
+    std::optional<Record> readNext() override;
 
     /**
      * Release the owned file, if any, and restart on a borrowed sample stream.
      *
      * @param input Stream to borrow for subsequent sequential reads.
      */
-    void begin(std::istream& input) override;
+    void begin(std::istream &input) override;
     /**
      * Return the number of fixed-width records in the backing file.
      *
      * @return Number of complete fixed-width records in the owned file.
+     * @throws std::logic_error If the parser is borrowing a stream.
      */
     std::size_t record_count() const;
 
     /**
      * Read from the owned file without advancing sequential sample traversal.
      *
-     * @tparam Record Trivially copyable type matching the file record width.
-     *     DataPoint is decoded from two native doubles and validated.
+     * ScalarDataPoint records are decoded from two native doubles and validated.
+     * Other supported records are copied in their native binary layout.
      * @param first Zero-based index of the first record.
      * @param count Number of consecutive records to copy.
      * @param[out] dest Caller-provided storage for at least count records.
@@ -64,18 +76,29 @@ public:
      * @throws std::out_of_range If the requested block extends past the file.
      * @throws std::invalid_argument If the record width differs or a point is invalid.
      */
-    template<class Record>
-    void read_records(std::size_t first, std::size_t count, Record* dest) const;
+    void read_records(std::size_t first, std::size_t count, Record *dest) const;
+
 private:
+    /**
+     * Check the requested range and seek the owned input file to first * elementBytes.
+     * An empty range is validated without moving the file position.
+     * @param first Zero-based first record index.
+     * @param count Number of records the caller intends to read.
+     * @param elementBytes Expected width of one record in bytes.
+     * @throws std::logic_error If there is no owned file.
+     * @throws std::invalid_argument If the record widths differ.
+     * @throws std::out_of_range If the range extends beyond the file.
+     * @throws std::length_error If the offset or read size exceeds stream limits.
+     * @throws std::runtime_error If the seek fails.
+     */
     void seek_records(std::size_t first, std::size_t count, std::size_t elementBytes) const;
-    void read_points(std::size_t first, std::size_t count, DataPoint* dest) const;
-    void read_record_bytes(std::size_t first, std::size_t count, std::size_t elementBytes, char* dest) const;
     mutable std::ifstream input;
+    std::istream *source{};
     std::size_t recordBytes{};
     std::size_t records{};
     std::size_t nextSample{};
 };
 
-#include "binary_parser_templates.cc"
+#include "binary_parser.cc"
 
 #endif // BINARYPARSERHEADERDEF

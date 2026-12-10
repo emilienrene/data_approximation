@@ -5,7 +5,7 @@ void CubicSplinesTest::boundary_dispatch_and_quadratic() {
     CubicSplines spline(data, {CubicSplines::prescribed_curvature(2),
                                CubicSplines::prescribed_curvature(2)});
     for (double x : {0.0, 0.5, 1.0, 2.0, 3.0, 3.5, 4.0}) {
-        DataPoint value = spline.compute(x);
+        ScalarDataPoint value = spline.compute(x);
         TestSupport::near(value.x(), x);
         TestSupport::near(value.y(), x*x);
     }

@@ -22,7 +22,7 @@ class Barycentric : public Interpolator
 
 public:
   /// @copydoc Interpolator::compute
-  DataPoint compute(double x) override;
+  ScalarDataPoint compute(double x) override;
 
   /**
    * Fit the global interpolating polynomial through the supplied knots.

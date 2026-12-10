@@ -8,7 +8,7 @@
 /**
  * Read selected knots from a sorted file of native double pairs in x, y order.
  */
-class DiskDataSet : public DataSet, public Streamable<DataPoint> {
+class DiskDataSet : public DataSet, public Streamable<ScalarDataPoint> {
 public:
 
     /* ------------------------------------------------------------------------ */
@@ -32,14 +32,14 @@ public:
     /// @copydoc DataSet::size
     std::size_t size() const override;
     /// @copydoc DataSet::get_point
-    DataPoint get_point(std::size_t index) const override;
+    ScalarDataPoint get_point(std::size_t index) const override;
     /**
      * @copydoc DataSet::interval_index
      * Checks the cached knot block before searching the rest of the view.
      */
     std::size_t interval_index(double x) const override;
     /// @copydoc DataSet::read_intervals
-    std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override;
+    std::vector<ScalarDataPoint> read_intervals(std::size_t first, std::size_t count) const override;
     /// @return Number of intervals in the selected knot range.
     std::size_t interval_count() const;
 
@@ -50,7 +50,7 @@ public:
     /// @copydoc DataSet::get_bounds
     Interval get_bounds() const override;
     /// @copydoc Streamable::chunk_streamer
-    std::vector<DataPoint> chunk_streamer(std::size_t count = 4096) override;
+    std::vector<ScalarDataPoint> chunk_streamer(std::size_t count = 4096) override;
     /// Restart sequential reads at the first interval of the selected view.
     void rewind();
 
@@ -62,13 +62,13 @@ private:
     /* ------------------------------------------------------------------------ */
 
     //! File reader for sorted sample records.
-    BinaryParser reader;
+    BinaryParser<ScalarDataPoint> reader;
     //! First file record, and selected record count.
     std::size_t offset{}, length;
     std::size_t chunkIntervals;
     //! Cache coordinates are relative to the selected range; streaming has its own cursor.
     mutable std::size_t cachedFirst{};
-    mutable std::vector<DataPoint> cachedKnots;
+    mutable std::vector<ScalarDataPoint> cachedKnots;
 };
 
 #endif // DISKDATASETHEADERDEF

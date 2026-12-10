@@ -18,7 +18,7 @@ public:
      *
      * @param points Finite samples in strictly increasing x order.
      */
-    explicit RAMDataSet(std::vector<DataPoint> points);
+    explicit RAMDataSet(std::vector<ScalarDataPoint> points);
 
     /* ------------------------------------------------------------------------ */
     /* Methods                                                                  */
@@ -27,9 +27,9 @@ public:
     /// @copydoc DataSet::size
     std::size_t size() const override;
     /// @copydoc DataSet::get_point
-    DataPoint get_point(std::size_t index) const override;
+    ScalarDataPoint get_point(std::size_t index) const override;
     /// @copydoc DataSet::read_intervals
-    std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override;
+    std::vector<ScalarDataPoint> read_intervals(std::size_t first, std::size_t count) const override;
 
     /// @copydoc DataSet::get_sample_interval
     Interval get_sample_interval(double x) const override;
@@ -47,7 +47,7 @@ private:
     /* ------------------------------------------------------------------------ */
 
     //! Selected samples in increasing x order.
-    std::vector<DataPoint> data;
+    std::vector<ScalarDataPoint> data;
 };
 
 #endif // RAMDATASETHEADERDEF

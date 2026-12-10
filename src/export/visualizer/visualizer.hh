@@ -19,7 +19,7 @@ public:
 
 protected:
   /// Emit original knots when drawKnots is true, otherwise emit fitted samples.
-  void for_each_plot_point(bool drawKnots, const std::function<void(DataPoint)> &emit) const;
+  void for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit) const;
 
 private:
   const DataSet &knots;

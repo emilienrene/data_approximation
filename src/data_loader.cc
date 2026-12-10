@@ -18,8 +18,8 @@ static std::ofstream output_file(const fs::path& path) {
     return output;
 }
 
-static void save_run(std::vector<DataPoint>& points, const fs::path& path) {
-    std::sort(points.begin(), points.end(), [](const DataPoint& a, const DataPoint& b) {
+static void save_run(std::vector<ScalarDataPoint>& points, const fs::path& path) {
+    std::sort(points.begin(), points.end(), [](const ScalarDataPoint& a, const ScalarDataPoint& b) {
         return a.x() < b.x();
     });
     for (std::size_t i = 1; i < points.size(); ++i)
@@ -27,7 +27,7 @@ static void save_run(std::vector<DataPoint>& points, const fs::path& path) {
             throw std::invalid_argument("Duplicate sample x");
     auto output = output_file(path);
     if (!points.empty())
-        output.write(reinterpret_cast<const char*>(points.data()), points.size() * sizeof(DataPoint));
+        output.write(reinterpret_cast<const char*>(points.data()), points.size() * sizeof(ScalarDataPoint));
     output.close();
     points.clear();
 }
@@ -36,15 +36,15 @@ static void merge_runs(const fs::path& left, const fs::path& right, const fs::pa
     std::ifstream a(left, std::ios::binary), b(right, std::ios::binary);
     if (!a || !b) throw std::runtime_error("Cannot open sorting run");
     auto output = output_file(destination);
-    BinaryParser leftParser(a), rightParser(b);
+    BinaryParser<ScalarDataPoint> leftParser(a), rightParser(b);
     auto p = leftParser.readNext(), q = rightParser.readNext();
     while (p || q) {
         if (p && q && p->x() == q->x()) throw std::invalid_argument("Duplicate sample x");
         if (!q || (p && p->x() < q->x())) {
-            output.write(reinterpret_cast<const char*>(&*p), sizeof(DataPoint));
+            output.write(reinterpret_cast<const char*>(&*p), sizeof(ScalarDataPoint));
             p = leftParser.readNext();
         } else {
-            output.write(reinterpret_cast<const char*>(&*q), sizeof(DataPoint));
+            output.write(reinterpret_cast<const char*>(&*q), sizeof(ScalarDataPoint));
             q = rightParser.readNext();
         }
     }
@@ -70,12 +70,12 @@ DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFor
     std::size_t sequence = 0;
     auto next_path = [&] { return *scratch / std::to_string(sequence++); };
     std::vector<fs::path> levels;
-    std::vector<DataPoint> points;
+    std::vector<ScalarDataPoint> points;
     points.reserve(capacity);
-    std::unique_ptr<PointParser> parser;
-    if (format == PointFormat::csv) parser = std::make_unique<CSVParser>(input);
-    else if (format == PointFormat::binary) parser = std::make_unique<BinaryParser>(input);
-    else parser = std::make_unique<WhiteSpaceParser>(input);
+    std::unique_ptr<PointParser<ScalarDataPoint>> parser;
+    if (format == PointFormat::csv) parser = std::make_unique<CSVParser<ScalarDataPoint>>(input);
+    else if (format == PointFormat::binary) parser = std::make_unique<BinaryParser<ScalarDataPoint>>(input);
+    else parser = std::make_unique<WhiteSpaceParser<ScalarDataPoint>>(input);
     while (auto point = parser->readNext()) {
         points.push_back(*point);
         if (points.size() != capacity) continue;

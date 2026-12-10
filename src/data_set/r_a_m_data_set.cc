@@ -2,7 +2,7 @@
 #include <cmath>
 #include <stdexcept>
 
-RAMDataSet::RAMDataSet(std::vector<DataPoint> points) : data(std::move(points)) {
+RAMDataSet::RAMDataSet(std::vector<ScalarDataPoint> points) : data(std::move(points)) {
     for (std::size_t i = 1; i < data.size(); ++i) {
         if (data[i-1].x() >= data[i].x())
             throw std::invalid_argument("Expected samples sorted by distinct x");
@@ -11,7 +11,7 @@ RAMDataSet::RAMDataSet(std::vector<DataPoint> points) : data(std::move(points)) 
 
 std::size_t RAMDataSet::size() const { return data.size(); }
 
-DataPoint RAMDataSet::get_point(std::size_t index) const { return data.at(index); }
+ScalarDataPoint RAMDataSet::get_point(std::size_t index) const { return data.at(index); }
 
 Interval RAMDataSet::get_sample_interval(double x) const {
     return DataSet::get_sample_interval(x);
@@ -29,6 +29,6 @@ Interval RAMDataSet::get_bounds() const {
     return DataSet::get_bounds();
 }
 
-std::vector<DataPoint> RAMDataSet::read_intervals(std::size_t first, std::size_t count) const {
+std::vector<ScalarDataPoint> RAMDataSet::read_intervals(std::size_t first, std::size_t count) const {
     return DataSet::read_intervals(first, count);
 }

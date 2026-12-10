@@ -7,18 +7,18 @@
 #include <limits>
 
 static_assert(std::is_abstract_v<DataSet>);
-static_assert(std::is_abstract_v<Streamable<DataPoint>>);
-static_assert(!std::is_base_of_v<Streamable<DataPoint>, DataSet>);
-static_assert(!std::is_base_of_v<Streamable<DataPoint>, RAMDataSet>);
-static_assert(std::is_convertible_v<DiskDataSet*, Streamable<DataPoint>*>);
+static_assert(std::is_abstract_v<Streamable<ScalarDataPoint>>);
+static_assert(!std::is_base_of_v<Streamable<ScalarDataPoint>, DataSet>);
+static_assert(!std::is_base_of_v<Streamable<ScalarDataPoint>, RAMDataSet>);
+static_assert(std::is_convertible_v<DiskDataSet*, Streamable<ScalarDataPoint>*>);
 static_assert(std::is_convertible_v<SplineCoefficients*, Streamable<SplinePolynomial>*>);
 
 int main() {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const double inf = std::numeric_limits<double>::infinity();
     for (double invalid : {nan, inf, -inf}) {
-        TestSupport::throws<std::invalid_argument>([&] { DataPoint{invalid, 0}; });
-        TestSupport::throws<std::invalid_argument>([&] { DataPoint{0, invalid}; });
+        TestSupport::throws<std::invalid_argument>([&] { ScalarDataPoint{invalid, 0}; });
+        TestSupport::throws<std::invalid_argument>([&] { ScalarDataPoint{0, invalid}; });
     }
     TestSupport::throws<std::invalid_argument>([] { Interval{{2, 0}, {1, 0}}; });
     Interval singleton{{2, 3}, {2, -1}};

@@ -17,7 +17,7 @@ void Barycentric::compute_coefficients() {
     coefficients.swap(values);
 }
 
-DataPoint Barycentric::compute(double x) {
+ScalarDataPoint Barycentric::compute(double x) {
     const auto values = basis.evaluate_basis(x);
     long double y = 0;
     for (std::size_t i = 0; i < coefficients.size(); ++i)

@@ -10,7 +10,7 @@ static void ram_only() {
 }
 
 static void large_interval() {
-    std::vector<DataPoint> points;
+    std::vector<ScalarDataPoint> points;
     for (int i = 0; i < 600; ++i) points.push_back({double(i), double(2*i+1)});
     RAMDataSet data(std::move(points));
     Barycentric global(data);

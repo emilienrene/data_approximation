@@ -3,6 +3,7 @@
 
 #include "data_point.hh"
 #include <stdexcept>
+#include <algorithm>
 
 template<std::size_t N, std::size_t M>
 DataPoint<N, M>::DataPoint() : DataPoint(Fields{}) {}
@@ -29,9 +30,14 @@ double DataPoint<N, M>::output(std::size_t index) const {
 }
 
 template<std::size_t N, std::size_t M>
-double DataPoint<N, M>::x() const noexcept {
-    static_assert(N == 1, "Use input(index) for multiple inputs");
-    return data()[0];
+auto DataPoint<N, M>::x() const noexcept -> Input {
+    if constexpr (N == 1) {
+        return data()[0];
+    } else {
+        Input coordinates;
+        std::copy_n(data(), N, coordinates.begin());
+        return coordinates;
+    }
 }
 
 template<std::size_t N, std::size_t M>

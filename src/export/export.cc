@@ -2,7 +2,7 @@
 #include <cmath>
 #include <stdexcept>
 
-Export::Export(Interpolator& interpolator, Interval bounds, double step)
+Export::Export(Interpolator<>& interpolator, Interval<> bounds, double step)
     : interpolator(interpolator), bounds(bounds), step(step) {
     if (!std::isfinite(step) || step <= 0)
         throw std::invalid_argument("Sampling step must be finite and positive");

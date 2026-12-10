@@ -3,13 +3,13 @@
 #include <cmath>
 #include <stdexcept>
 
-BarycentricBasis::BarycentricBasis(DataSet& data)
+BarycentricBasis::BarycentricBasis(DataSet<>& data)
     : Basis(data) {
     compute_weights();
 }
 
 void BarycentricBasis::compute_weights() {
-    if (!dataSet.size()) throw std::invalid_argument("Barycentric interpolation requires a sample");
+    if (!dataSet.size()) throw std::invalid_argument("Barycentric<> interpolation requires a sample");
     std::vector<double> coordinates(dataSet.size());
     for (std::size_t i = 0; i < coordinates.size(); ++i)
         coordinates[i] = dataSet.get_point(i).x();

@@ -13,20 +13,14 @@ add_executable(interpolator_tests
     natural_splines_test.cc
     ${SRC}/tests/test_support.cc
     ${SRC}/tests/test_dataset.cc
-    ${SRC}/data_set/r_a_m_data_set.cc
     ${SRC}/streamable/streamable.cc
     ${SRC}/streamable/spline_coefficients.cc
     ${SRC}/streamable/temporary_directory.cc
     ${SRC}/data_set/disk_data_set.cc
-    ${SRC}/types/interval.cc
-    ${SRC}/data_set/data_set.cc
     ${SRC}/basis/basis.cc
     ${SRC}/basis/lagrange_basis.cc
     ${SRC}/basis/barycentric_basis.cc
     ${SRC}/basis/cubic_splines_basis.cc
-    ${SRC}/interpolator/interpolator.cc
-    ${SRC}/interpolator/lagrange.cc
-    ${SRC}/interpolator/barycentric.cc
     ${SRC}/interpolator/cubic_splines/cubic_splines.cc
 )
 target_compile_features(interpolator_tests PRIVATE cxx_std_17)

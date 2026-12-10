@@ -15,7 +15,7 @@ public:
      * @param bounds Inclusive x range to sample.
      * @param step Positive spacing between successive sample coordinates.
      */
-    Export(Interpolator& interpolator, Interval bounds, double step);
+    Export(Interpolator<>& interpolator, Interval<> bounds, double step);
     /// Destroy the exporter through its base interface.
     virtual ~Export();
     /**
@@ -28,8 +28,8 @@ protected:
     /// Evaluate the fit on the grid, including the right endpoint.
     void for_each_sample(const std::function<void(ScalarDataPoint)>& consume) const;
 private:
-    Interpolator& interpolator;
-    Interval bounds;
+    Interpolator<>& interpolator;
+    Interval<> bounds;
     double step;
 };
 

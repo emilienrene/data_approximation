@@ -65,7 +65,7 @@ std::size_t count(std::string_view token) {
     return value;
 }
 
-Interval range(const std::string& left, const std::string& right) {
+Interval<> range(const std::string& left, const std::string& right) {
     return {{number(left), 0}, {number(right), 0}};
 }
 

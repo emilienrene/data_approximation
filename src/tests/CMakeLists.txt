@@ -11,10 +11,7 @@ add_library(data_test_dependencies STATIC
     ${src}/tests/test_support.cc
     ${src}/tests/test_dataset.cc
     ${src}/data_loader.cc
-    ${src}/types/interval.cc
-    ${src}/data_set/data_set.cc
     ${src}/data_set/disk_data_set.cc
-    ${src}/data_set/r_a_m_data_set.cc
     ${src}/streamable/streamable.cc
     ${src}/streamable/spline_coefficients.cc
     ${src}/streamable/temporary_directory.cc
@@ -56,24 +53,18 @@ endforeach()
 target_sources(barycentric_ram_test PRIVATE
     ${src}/basis/basis.cc
     ${src}/basis/barycentric_basis.cc
-    ${src}/interpolator/interpolator.cc
-    ${src}/interpolator/barycentric.cc
 )
 target_sources(lagrange_ram_test PRIVATE
     ${src}/basis/basis.cc
     ${src}/basis/lagrange_basis.cc
-    ${src}/interpolator/interpolator.cc
-    ${src}/interpolator/lagrange.cc
 )
 target_sources(disk_spline_test PRIVATE
     ${src}/basis/basis.cc
     ${src}/basis/cubic_splines_basis.cc
-    ${src}/interpolator/interpolator.cc
     ${src}/interpolator/cubic_splines/cubic_splines.cc
 )
 
 target_sources(dump_test PRIVATE
     ${src}/export/dump.cc
     ${src}/export/export.cc
-    ${src}/interpolator/interpolator.cc
 )

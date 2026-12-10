@@ -6,11 +6,11 @@
 #include <fstream>
 #include <utility>
 
-using Conditions = CubicSplines::BoundaryConditions;
+using Conditions = CubicSplines<>::BoundaryConditions;
 
 // Recover endpoint values and derivatives from four interior values of a cubic.
 // Signed steps let the same formulas inspect either side of a junction.
-static std::array<double, 3> endpoint_jet(CubicSplines& spline, double x, double step) {
+static std::array<double, 3> endpoint_jet(CubicSplines<>& spline, double x, double step) {
     const auto a = spline.compute(x + step).y();
     const auto b = spline.compute(x + 2*step).y();
     const auto c = spline.compute(x + 3*step).y();
@@ -27,7 +27,7 @@ static void check_clamped_chunks(const std::filesystem::path& path) {
     auto data = loader.get_spline_data({{-0.5,0},{6.5,0}});
     assert(data->size() == 6);
     for (std::size_t chunk : {1, 2, 4, 64}) {
-        CubicSplines spline(*data, Conditions::clamped(), chunk);
+        CubicSplines<> spline(*data, Conditions::clamped(), chunk);
         for (std::size_t i = 0; i < data->size(); ++i) {
             auto p = data->get_point(i);
             assert(spline.compute(p.x()).y() == p.y());
@@ -45,7 +45,7 @@ static void check_clamped_chunks(const std::filesystem::path& path) {
         }
         // Two clamped knots give the cubic smoothstep exactly.
         auto pair = loader.get_spline_data({{0,0}, {0.5,0}});
-        CubicSplines twoKnots(*pair, Conditions::clamped(), chunk);
+        CubicSplines<> twoKnots(*pair, Conditions::clamped(), chunk);
         TestSupport::near(twoKnots.compute(0.125).y(), 0.3125);
     }
 }
@@ -60,10 +60,10 @@ static void check_boundary_rules(const std::filesystem::path& path) {
         DataLoader loader(path, capacity);
         auto data = loader.get_spline_data({{0,0},{5,0}});
         for (std::size_t chunk : {1, 2, 8}) {
-            CubicSplines notAKnot(*data, Conditions::not_a_knot(), chunk);
-            CubicSplines mixed(*data, {CubicSplines::prescribed_slope(2),
-                               [](const CubicSplines::BoundaryContext&) {
-                                   return CubicSplines::BoundaryEquation{1, 0, 0, 30};
+            CubicSplines<> notAKnot(*data, Conditions::not_a_knot(), chunk);
+            CubicSplines<> mixed(*data, {CubicSplines<>::prescribed_slope(2),
+                               [](const CubicSplines<>::BoundaryContext&) {
+                                   return CubicSplines<>::BoundaryEquation{1, 0, 0, 30};
                                }}, chunk);
             for (double x : {0.25, 0.75, 2.0, 4.0}) {
                 TestSupport::near(notAKnot.compute(x).y(), cubic(x));
@@ -71,15 +71,15 @@ static void check_boundary_rules(const std::filesystem::path& path) {
             }
         }
         auto pair = loader.get_spline_data({{0,0},{0.5,0}});
-        CubicSplines line(*pair, Conditions::not_a_knot(), 1);
+        CubicSplines<> line(*pair, Conditions::not_a_knot(), 1);
         TestSupport::near(line.compute(0.25).y(), (cubic(0) + cubic(0.5)) / 2);
         auto triple = loader.get_spline_data({{0,0},{1,0}});
-        CubicSplines parabola(*triple, Conditions::not_a_knot(), 1);
+        CubicSplines<> parabola(*triple, Conditions::not_a_knot(), 1);
         TestSupport::near(parabola.compute(0.25).y(), 1.46875);
-        CubicSplines leftNotAKnot(*triple, {CubicSplines::not_a_knot(),
-                                          CubicSplines::prescribed_slope(5)}, 1);
-        CubicSplines rightNotAKnot(*triple, {CubicSplines::prescribed_slope(2),
-                                           CubicSplines::not_a_knot()}, 1);
+        CubicSplines<> leftNotAKnot(*triple, {CubicSplines<>::not_a_knot(),
+                                          CubicSplines<>::prescribed_slope(5)}, 1);
+        CubicSplines<> rightNotAKnot(*triple, {CubicSplines<>::prescribed_slope(2),
+                                           CubicSplines<>::not_a_knot()}, 1);
         TestSupport::near(leftNotAKnot.compute(0.25).y(), cubic(0.25));
         TestSupport::near(rightNotAKnot.compute(0.75).y(), cubic(0.75));
     }
@@ -113,22 +113,22 @@ static void check_unknown_length() {
     const std::vector<ScalarDataPoint> points{{0,0},{1,1},{2,0},{3,1},{4,0}};
     SensorCapture sensor(points);
     auto rules = Conditions::natural();
-    rules.right = [&](const CubicSplines::BoundaryContext& endpoint) {
+    rules.right = [&](const CubicSplines<>::BoundaryContext& endpoint) {
         assert(sensor.ended && endpoint.intervals == 4);
         assert(endpoint.width == 1 && endpoint.nextWidth == 1 && endpoint.slope == -1);
-        return CubicSplines::BoundaryEquation{1, 0, 0, 0};
+        return CubicSplines<>::BoundaryEquation{1, 0, 0, 0};
     };
-    auto streamed = CubicSplines::fit_stream(sensor, rules, 8);
+    auto streamed = CubicSplines<>::fit_stream(sensor, rules, 8);
     assert(sensor.reads == 5 && streamed->size() == 4);
     SensorCapture second(points);
     rules = Conditions::natural();
-    rules.left = [&](const CubicSplines::BoundaryContext& endpoint) {
+    rules.left = [&](const CubicSplines<>::BoundaryContext& endpoint) {
         assert(second.ended && endpoint.intervals == 4);
-        return CubicSplines::BoundaryEquation{1, 0, 0, 0};
+        return CubicSplines<>::BoundaryEquation{1, 0, 0, 0};
     };
-    auto custom = CubicSplines::fit_stream(second, rules, 1);
-    RAMDataSet reference(points);
-    CubicSplines expected(reference, Conditions::natural());
+    auto custom = CubicSplines<>::fit_stream(second, rules, 1);
+    RAMDataSet<> reference(points);
+    CubicSplines<> expected(reference, Conditions::natural());
     for (const auto* fit : {streamed.get(), custom.get()}) {
         for (std::size_t i = 0; i < fit->size(); ++i) {
             const auto p = fit->at(i);
@@ -146,12 +146,12 @@ static void check_immediate_reduction() {
     for (auto rules : {Conditions::natural(), Conditions::clamped()}) {
         SensorCapture badFirst({{0,0},{0,1},{2,0},{3,1}});
         TestSupport::throws<std::invalid_argument>([&] {
-            CubicSplines::fit_stream(badFirst, rules, 1);
+            CubicSplines<>::fit_stream(badFirst, rules, 1);
         });
         assert(badFirst.reads == 1);
         SensorCapture badSecond({{0,0},{1,1},{1,0},{3,1}});
         TestSupport::throws<std::invalid_argument>([&] {
-            CubicSplines::fit_stream(badSecond, rules, 1);
+            CubicSplines<>::fit_stream(badSecond, rules, 1);
         });
         assert(badSecond.reads == 2);
     }
@@ -172,8 +172,8 @@ int main() {
     knots.close();
     DataLoader loader(path, 128);
     auto data = loader.get_spline_data({{0,0},{8203,0}});
-    CubicSplines spline(*data, {CubicSplines::prescribed_curvature(2),
-                               CubicSplines::prescribed_curvature(2)});
+    CubicSplines<> spline(*data, {CubicSplines<>::prescribed_curvature(2),
+                               CubicSplines<>::prescribed_curvature(2)});
     for (double x : {0.25, 255.5, 256.5, 8192.5})
         TestSupport::near(spline.compute(x).y(), x*x);
 
@@ -183,7 +183,7 @@ int main() {
     auto& stream = dynamic_cast<Streamable<ScalarDataPoint>&>(*four);
     auto prefix = stream.chunk_streamer(1);
     assert(prefix.size() == 2 && prefix.front().x() == 0);
-    CubicSplines natural(*four, Conditions::natural(), 2);
+    CubicSplines<> natural(*four, Conditions::natural(), 2);
     assert(stream.chunk_streamer(1).empty());
     TestSupport::near(natural.compute(1.5).y(), 2.2);
     natural.compute_coefficients();

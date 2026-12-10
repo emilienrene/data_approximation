@@ -5,13 +5,13 @@
 #include <type_traits>
 
 static void ram_only() {
-    if (std::is_constructible_v<Lagrange, DiskDataSet&>)
-        throw std::runtime_error("Lagrange accepts a DiskDataSet");
+    if (std::is_constructible_v<Lagrange<>, DiskDataSet&>)
+        throw std::runtime_error("Lagrange<> accepts a DiskDataSet");
 }
 
 static void singleton() {
-    RAMDataSet data({{1,1}});
-    Lagrange interpolation(data);
+    RAMDataSet<> data({{1,1}});
+    Lagrange<> interpolation(data);
     TestSupport::near(interpolation.compute(1).y(), 1);
 }
 

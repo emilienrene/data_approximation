@@ -15,7 +15,7 @@
  * Test-only specialization exposing the parent behavior under test.
  */
 
-class EvaluationOnlyProbe : public Interpolator
+class EvaluationOnlyProbe : public Interpolator<>
 {
 public:
     /**
@@ -36,7 +36,7 @@ public:
 static_assert(std::is_abstract_v<EvaluationOnlyProbe>,
               "An interpolator must implement compute_coefficients");
 
-class InterpolatorProbe : public Interpolator
+class InterpolatorProbe : public Interpolator<>
 {
 
   /* ------------------------------------------------------------------------ */

@@ -23,7 +23,7 @@ public:
    *
    * @param data Borrowed dataset that must outlive the basis.
    */
-  explicit Basis(DataSet& data);
+  explicit Basis(DataSet<>& data);
   /// Destroy a basis through its polymorphic interface.
   virtual ~Basis();
 
@@ -41,7 +41,7 @@ public:
 
 protected:
   //! Knots defining the basis. The dataset must outlive this object.
-  DataSet& dataSet;
+  DataSet<>& dataSet;
 };
 
 /* -------------------------------------------------------------------------- */

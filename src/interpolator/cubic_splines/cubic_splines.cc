@@ -9,8 +9,8 @@
 #include <stdexcept>
 #include <utility>
 
-using BoundaryEquation = CubicSplines::BoundaryEquation;
-using End = CubicSplines::End;
+using BoundaryEquation = CubicSplines<1, 1>::BoundaryEquation;
+using End = CubicSplines<1, 1>::End;
 
 namespace {
 enum RowField { constant, factor, secondFactor, ordinate, intervalWidth, secantSlope };
@@ -33,15 +33,15 @@ static double checked_slope(ScalarDataPoint left, ScalarDataPoint right, double 
 namespace {
 struct LocalBoundaryRule {
     std::size_t startupIntervals;
-    CubicSplines::BoundaryRule rule;
-    BoundaryEquation operator()(const CubicSplines::BoundaryContext& geometry) const {
+    CubicSplines<1, 1>::BoundaryRule rule;
+    BoundaryEquation operator()(const CubicSplines<1, 1>::BoundaryContext& geometry) const {
         return rule(geometry);
     }
 };
 }
 
-static BoundaryEquation checked_boundary(const CubicSplines::BoundaryContext& geometry,
-                                         const CubicSplines::BoundaryRule& rule) {
+static BoundaryEquation checked_boundary(const CubicSplines<1, 1>::BoundaryContext& geometry,
+                                         const CubicSplines<1, 1>::BoundaryRule& rule) {
     const auto equation = rule(geometry);
     if (!std::isfinite(equation.endpoint) || equation.endpoint == 0 ||
         !std::isfinite(equation.neighbor) || !std::isfinite(equation.next) ||
@@ -50,8 +50,8 @@ static BoundaryEquation checked_boundary(const CubicSplines::BoundaryContext& ge
     return equation;
 }
 
-static BoundaryEquation boundary_equation(const DataSet& data, std::size_t intervals,
-                                          End end, const CubicSplines::BoundaryRule& rule) {
+static BoundaryEquation boundary_equation(const DataSet<>& data, std::size_t intervals,
+                                          End end, const CubicSplines<1, 1>::BoundaryRule& rule) {
     const bool leftEnd = end == End::left;
     const auto first = leftEnd ? 0 : intervals - 1;
     const auto left = data.get_point(first);
@@ -153,7 +153,7 @@ static std::size_t spool_knots(Streamable<ScalarDataPoint>& data, std::size_t ch
 }
 
 static void solve_backwards(std::size_t intervals, std::size_t chunkSize, const SplineRow& previous,
-                            const SplineRow& beforeLast, const CubicSplines::BoundaryRule& rule,
+                            const SplineRow& beforeLast, const CubicSplines<1, 1>::BoundaryRule& rule,
                             const std::filesystem::path& directory) {
     const auto right = checked_boundary({End::right, intervals, previous.data()[intervalWidth], previous.data()[secantSlope], beforeLast.data()[intervalWidth]}, rule);
     double curvature = final_curvature(previous, beforeLast, right);
@@ -176,7 +176,7 @@ static void solve_backwards(std::size_t intervals, std::size_t chunkSize, const 
 }
 
 static void fit_on_disk(Streamable<ScalarDataPoint>& data, std::size_t chunkSize,
-                        const CubicSplines::BoundaryConditions& rules,
+                        const CubicSplines<1, 1>::BoundaryConditions& rules,
                         const std::filesystem::path& directory) {
     const auto local = rules.left.target<LocalBoundaryRule>();
     std::size_t total = 0;
@@ -254,13 +254,13 @@ static void fit_on_disk(Streamable<ScalarDataPoint>& data, std::size_t chunkSize
     solve_backwards(consumed, chunkSize, previous, beforeLast, rules.right, directory);
 }
 
-static void validate_fit(const CubicSplines::BoundaryConditions& boundaries, std::size_t chunkIntervals) {
+static void validate_fit(const CubicSplines<1, 1>::BoundaryConditions& boundaries, std::size_t chunkIntervals) {
     if (!boundaries.left || !boundaries.right)
         throw std::invalid_argument("Both spline endpoint rules are required");
     if (!chunkIntervals) throw std::invalid_argument("Spline chunk size must be positive");
 }
 
-std::unique_ptr<SplineCoefficients> CubicSplines::fit_stream(Streamable<ScalarDataPoint>& source,
+std::unique_ptr<SplineCoefficients> CubicSplines<1, 1>::fit_stream(Streamable<ScalarDataPoint>& source,
                                                              const BoundaryConditions& boundaries,
                                                              std::size_t chunkIntervals) {
     validate_fit(boundaries, chunkIntervals);
@@ -271,24 +271,24 @@ std::unique_ptr<SplineCoefficients> CubicSplines::fit_stream(Streamable<ScalarDa
     return std::make_unique<SplineCoefficients>(path, std::move(work));
 }
 
-CubicSplines::CubicSplines(DataSet& data, BoundaryConditions boundaries, std::size_t chunkIntervals)
+CubicSplines<1, 1>::CubicSplines(DataSet<>& data, BoundaryConditions boundaries, std::size_t chunkIntervals)
     : dataSet(data), boundaries(std::move(boundaries)), chunkIntervals(chunkIntervals) {
     validate_fit(this->boundaries, chunkIntervals);
     compute_coefficients();
 }
 
-CubicSplines::BoundaryRule CubicSplines::prescribed_slope(double value) {
+CubicSplines<1, 1>::BoundaryRule CubicSplines<1, 1>::prescribed_slope(double value) {
     return LocalBoundaryRule{1, [value](const BoundaryContext& geometry) -> BoundaryEquation {
         const double difference = geometry.end == End::left ? geometry.slope - value : value - geometry.slope;
         return {2, 1, 0, 6 * difference / geometry.width};
     }};
 }
 
-CubicSplines::BoundaryRule CubicSplines::prescribed_curvature(double value) {
+CubicSplines<1, 1>::BoundaryRule CubicSplines<1, 1>::prescribed_curvature(double value) {
     return LocalBoundaryRule{1, [value](const BoundaryContext&) -> BoundaryEquation { return {1, 0, 0, value}; }};
 }
 
-CubicSplines::BoundaryRule CubicSplines::not_a_knot() {
+CubicSplines<1, 1>::BoundaryRule CubicSplines<1, 1>::not_a_knot() {
     return LocalBoundaryRule{2, [](const BoundaryContext& geometry) -> BoundaryEquation {
         if (geometry.intervals < 2)
             throw std::invalid_argument("A single not-a-knot boundary needs at least three knots");
@@ -297,16 +297,16 @@ CubicSplines::BoundaryRule CubicSplines::not_a_knot() {
     }};
 }
 
-CubicSplines::BoundaryConditions CubicSplines::BoundaryConditions::natural() {
+CubicSplines<1, 1>::BoundaryConditions CubicSplines<1, 1>::BoundaryConditions::natural() {
     return {prescribed_curvature(0), prescribed_curvature(0)};
 }
 
-CubicSplines::BoundaryConditions CubicSplines::BoundaryConditions::clamped(double leftSlope, double rightSlope) {
+CubicSplines<1, 1>::BoundaryConditions CubicSplines<1, 1>::BoundaryConditions::clamped(double leftSlope, double rightSlope) {
     return {prescribed_slope(leftSlope), prescribed_slope(rightSlope)};
 }
 
-CubicSplines::BoundaryConditions CubicSplines::BoundaryConditions::not_a_knot() {
-    auto rule = [local = CubicSplines::not_a_knot()](const BoundaryContext& geometry) -> BoundaryEquation {
+CubicSplines<1, 1>::BoundaryConditions CubicSplines<1, 1>::BoundaryConditions::not_a_knot() {
+    auto rule = [local = CubicSplines<1, 1>::not_a_knot()](const BoundaryContext& geometry) -> BoundaryEquation {
         if (geometry.intervals == 1) return {1, 0, 0, 0};
         // With three knots the two not-a-knot equations coincide. Use a single parabola.
         if (geometry.intervals == 2) return {1, -1, 0, 0};
@@ -315,7 +315,7 @@ CubicSplines::BoundaryConditions CubicSplines::BoundaryConditions::not_a_knot() 
     return {LocalBoundaryRule{3, rule}, LocalBoundaryRule{3, rule}};
 }
 
-void CubicSplines::compute_coefficients() {
+void CubicSplines<1, 1>::compute_coefficients() {
     if (auto stream = dynamic_cast<Streamable<ScalarDataPoint>*>(&dataSet)) {
         if (auto disk = dynamic_cast<DiskDataSet*>(&dataSet)) disk->rewind();
         file = fit_stream(*stream, boundaries, chunkIntervals);
@@ -344,7 +344,7 @@ void CubicSplines::compute_coefficients() {
     }
 }
 
-ScalarDataPoint CubicSplines::compute(double x) {
+ScalarDataPoint CubicSplines<1, 1>::compute(double x) {
     const auto lastKnot = dataSet.size() - 1;
     const auto left = dataSet.interval_index(x);
     const auto knot = dataSet.get_point(left);
@@ -358,7 +358,7 @@ ScalarDataPoint CubicSplines::compute(double x) {
     return {x, ((p.data()[3]*t + p.data()[2])*t + p.data()[1])*t + p.data()[0]};
 }
 
-void CubicSplines::write_coefficients(std::ostream& output) const {
+void CubicSplines<1, 1>::write_coefficients(std::ostream& output) const {
     output << "x_left,x_right,a,b,c,d\n";
     double left = dataSet.get_point(0).x();
     auto row = [&](std::size_t i, const SplinePolynomial& p) {
@@ -378,4 +378,4 @@ void CubicSplines::write_coefficients(std::ostream& output) const {
     }
 }
 
-CubicSplines::~CubicSplines() = default;
+CubicSplines<1, 1>::~CubicSplines() = default;

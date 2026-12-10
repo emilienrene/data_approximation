@@ -28,7 +28,7 @@ public:
      * @param data Borrowed fixture.
      * @param[out] destroyed Flag set on destruction.
      */
-    BasisProbe(DataSet& data, bool& destroyed);
+    BasisProbe(DataSet<>& data, bool& destroyed);
     /// Set the destruction flag.
     ~BasisProbe() override;
     /**
@@ -43,7 +43,7 @@ public:
      *
      * @return Address of the dataset passed at construction.
      */
-    const DataSet* dataset_address() const;
+    const DataSet<>* dataset_address() const;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */

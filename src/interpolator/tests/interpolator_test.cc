@@ -1,10 +1,10 @@
 #include "interpolator_test.hh"
 
 void InterpolatorTest::reference_and_dispatch() {
-    static_assert(std::is_abstract<Interpolator>::value, "Interpolator must be abstract");
+    static_assert(std::is_abstract<Interpolator<>>::value, "Interpolator<> must be abstract");
     bool destroyed = false;
     InterpolatorProbe probe(destroyed);
-    Interpolator& base = probe;
+    Interpolator<>& base = probe;
     base.compute_coefficients();
     ScalarDataPoint value = base.compute(0.25);
     TestSupport::near(value.x(), 0.25);
@@ -13,7 +13,7 @@ void InterpolatorTest::reference_and_dispatch() {
 
 void InterpolatorTest::virtual_destruction() {
     bool destroyed = false;
-    Interpolator* base = new InterpolatorProbe(destroyed);
+    Interpolator<>* base = new InterpolatorProbe(destroyed);
     delete base;
     assert(destroyed);
 }

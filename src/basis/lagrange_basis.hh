@@ -21,7 +21,7 @@ public:
    */
   std::vector<double> evaluate_basis(double x) override;
  
-  /// @copydoc Basis::Basis(DataSet&)
+  /// @copydoc Basis::Basis(DataSet<>&)
   using Basis::Basis;
 };
 

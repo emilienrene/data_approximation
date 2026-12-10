@@ -5,15 +5,15 @@
 #include <type_traits>
 
 static void ram_only() {
-    if (std::is_constructible_v<Barycentric, DiskDataSet&>)
-        throw std::runtime_error("Barycentric accepts a DiskDataSet");
+    if (std::is_constructible_v<Barycentric<>, DiskDataSet&>)
+        throw std::runtime_error("Barycentric<> accepts a DiskDataSet");
 }
 
 static void large_interval() {
     std::vector<ScalarDataPoint> points;
     for (int i = 0; i < 600; ++i) points.push_back({double(i), double(2*i+1)});
-    RAMDataSet data(std::move(points));
-    Barycentric global(data);
+    RAMDataSet<> data(std::move(points));
+    Barycentric<> global(data);
     for (double x : {299.25, 299.75})
         TestSupport::near(global.compute(x).y(), 2*x+1, 1e-11);
     global.compute_coefficients();

@@ -15,15 +15,15 @@ public:
    * @param step Positive x spacing between curve samples.
    * @param knots Borrowed dataset supplying the original sample markers.
    */
-  Visualizer(Interpolator &fit, Interval bounds, double step, const DataSet &knots);
+  Visualizer(Interpolator<> &fit, Interval<> bounds, double step, const DataSet<> &knots);
 
 protected:
   /// Emit original knots when drawKnots is true, otherwise emit fitted samples.
   void for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit) const;
 
 private:
-  const DataSet &knots;
-  Interval domain;
+  const DataSet<> &knots;
+  Interval<> domain;
 };
 
 #endif // VISUALIZERHEADERDEF

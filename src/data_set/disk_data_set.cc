@@ -1,7 +1,7 @@
 #include "disk_data_set.hh"
 #include <algorithm>
 
-DiskDataSet::DiskDataSet(const std::string &filePath, Interval range, std::size_t chunkIntervals)
+DiskDataSet::DiskDataSet(const std::string &filePath, Interval<> range, std::size_t chunkIntervals)
     : reader(filePath), length(reader.record_count()), chunkIntervals(chunkIntervals)
 {
     if (!chunkIntervals)
@@ -41,7 +41,7 @@ ScalarDataPoint DiskDataSet::get_point(std::size_t index) const
 std::size_t DiskDataSet::interval_index(double x) const
 {
     if (cachedKnots.empty() || !(cachedKnots.front().x() <= x && x <= cachedKnots.back().x()))
-        return DataSet::interval_index(x);
+        return DataSet<>::interval_index(x);
     if (length == 1)
         return 0;
     auto right = std::upper_bound(cachedKnots.begin(), cachedKnots.end(), x,
@@ -92,19 +92,19 @@ std::size_t DiskDataSet::size() const { return length; }
 
 std::size_t DiskDataSet::interval_count() const { return length ? length - 1 : 0; }
 
-Interval DiskDataSet::get_sample_interval(double x) const
+Interval<> DiskDataSet::get_sample_interval(double x) const
 {
-    return DataSet::get_sample_interval(x);
+    return DataSet<>::get_sample_interval(x);
 }
 
-std::pair<std::size_t, std::size_t> DiskDataSet::sample_indices(Interval range) const
+std::pair<std::size_t, std::size_t> DiskDataSet::sample_indices(Interval<> range) const
 {
-    return DataSet::sample_indices(range);
+    return DataSet<>::sample_indices(range);
 }
 
-Interval DiskDataSet::get_bounds() const
+Interval<> DiskDataSet::get_bounds() const
 {
-    return DataSet::get_bounds();
+    return DataSet<>::get_bounds();
 }
 
 void DiskDataSet::rewind() { nextInterval = 0; }

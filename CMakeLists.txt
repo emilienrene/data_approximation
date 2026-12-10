@@ -3,17 +3,11 @@ project(data_approximation LANGUAGES CXX)
 
 add_executable(main
     app/main.cc
-    src/types/interval.cc
     src/streamable/streamable.cc
     src/streamable/spline_coefficients.cc
     src/streamable/temporary_directory.cc
-    src/data_set/data_set.cc
     src/data_set/disk_data_set.cc
-    src/data_set/r_a_m_data_set.cc
     src/data_loader.cc
-    src/interpolator/interpolator.cc
-    src/interpolator/lagrange.cc
-    src/interpolator/barycentric.cc
     src/interpolator/cubic_splines/cubic_splines.cc
     src/basis/basis.cc
     src/basis/lagrange_basis.cc

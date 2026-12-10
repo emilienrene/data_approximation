@@ -23,7 +23,7 @@ public:
    *
    * @param data Borrowed dataset that must outlive the basis.
    */
-  explicit BarycentricBasis(DataSet& data);
+  explicit BarycentricBasis(DataSet<>& data);
 
   //! Recompute the weights from all sample coordinates.
   void compute_weights();

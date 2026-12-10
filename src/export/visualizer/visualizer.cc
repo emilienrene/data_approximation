@@ -69,5 +69,5 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Sc
     flush();
 }
 
-Visualizer::Visualizer(Interpolator &fit, Interval bounds, double step, const DataSet &knots)
+Visualizer::Visualizer(Interpolator<> &fit, Interval<> bounds, double step, const DataSet<> &knots)
     : Export(fit, bounds, step), knots(knots), domain(bounds) {}

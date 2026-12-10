@@ -1,6 +1,6 @@
 #include "basis.hh"
 
-Basis::Basis(DataSet& data)
+Basis::Basis(DataSet<>& data)
     : dataSet(data)
 {
 }

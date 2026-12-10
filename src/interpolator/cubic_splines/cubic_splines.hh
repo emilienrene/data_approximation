@@ -7,13 +7,17 @@
 #include <functional>
 #include <memory>
 
+template<std::size_t N = 1, std::size_t M = 1>
+class CubicSplines;
+
 /**
  * Fit a C² cubic spline with independently specified endpoint equations.
  * Each interval uses a cubic in powers of the distance from its left knot.
  * RAM fits retain coefficients in memory. Streamed fits store them in a
  * temporary binary file.
  */
-class CubicSplines : public Interpolator {
+template<>
+class CubicSplines<1, 1> : public Interpolator<> {
 public:
     /// Endpoint at which to impose a boundary rule.
     enum class End { left, right };
@@ -76,7 +80,7 @@ public:
      * @throws std::invalid_argument If either endpoint rule is missing, the
      *     chunk size is zero, or fewer than two knots are available.
      */
-    CubicSplines(DataSet& data, BoundaryConditions boundaries, std::size_t chunkIntervals = 4096);
+    CubicSplines(DataSet<>& data, BoundaryConditions boundaries = BoundaryConditions::natural(), std::size_t chunkIntervals = 4096);
     /// Release the fitted coefficients and any temporary solver files.
     ~CubicSplines() override;
 
@@ -130,12 +134,44 @@ public:
     static BoundaryRule not_a_knot();
 
 private:
+    template<std::size_t, std::size_t> friend class CubicSplines;
     /* Members */
-    DataSet& dataSet;
+    DataSet<>& dataSet;
     BoundaryConditions boundaries;
     std::size_t chunkIntervals;
     std::vector<SplinePolynomial> polynomials;
     std::unique_ptr<SplineCoefficients> file;
 };
+
+/**
+ * In-memory tensor product of cubic splines on a complete Cartesian grid.
+ * Each axis uses natural endpoints. With one input, callers may also supply
+ * the scalar solver's boundary rules, applied to each output independently.
+ */
+template<std::size_t N, std::size_t M>
+class CubicSplines : public Interpolator<N, M> {
+public:
+    /// Endpoint conditions for the underlying one-dimensional solver.
+    using BoundaryConditions = CubicSplines<1, 1>::BoundaryConditions;
+    /// Fit natural splines along every axis of the borrowed dataset.
+    explicit CubicSplines(DataSet<N, M>& data);
+    /// Fit a vector-valued curve with the given endpoint conditions.
+    template<std::size_t D = N, std::enable_if_t<D == 1 && N == 1, int> = 0>
+    CubicSplines(DataSet<N, M>& data, BoundaryConditions boundaries);
+    /// @copydoc Interpolator::compute_coefficients
+    void compute_coefficients() override;
+    /// @copydoc Interpolator::compute
+    DataPoint<N, M> compute(typename DataPoint<N, M>::Input x) override;
+    /// Export the cell bounds, power on each axis and coefficient per output.
+    void write_coefficients(std::ostream& output) const override;
+
+private:
+    DataSet<N, M>& dataSet;
+    BoundaryConditions boundaries;
+    std::array<std::vector<double>, N> axes;
+    std::vector<std::array<double, M>> coefficients;
+};
+
+#include "tensor_splines.cc"
 
 #endif // CUBICSPLINESHEADERDEF

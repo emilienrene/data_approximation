@@ -7,8 +7,9 @@
 #include <cstddef>
 
 /**
- * Read-only view of samples with strictly increasing x coordinates.
+ * Read-only view of samples with strictly increasing input keys (lexicographic for multiple inputs).
  */
+template<std::size_t N = 1, std::size_t M = 1>
 class DataSet
 {
 public:
@@ -36,7 +37,7 @@ public:
      * @return A copy of the indexed sample.
      * @throws std::out_of_range If index is outside the view.
      */
-    virtual ScalarDataPoint get_point(std::size_t index) const = 0;
+    virtual DataPoint<N, M> get_point(std::size_t index) const = 0;
     /**
      * Read indexed intervals without changing the sequential position of a streamable dataset.
      *
@@ -46,14 +47,14 @@ public:
      *     intervals, or an empty vector when no intervals are read.
      * @throws std::out_of_range If first exceeds the number of intervals.
      */
-    virtual std::vector<ScalarDataPoint> read_intervals(std::size_t first, std::size_t count) const = 0;
+    virtual std::vector<DataPoint<N, M>> read_intervals(std::size_t first, std::size_t count) const = 0;
     /**
      * Find the neighboring samples that bracket x.
      *
      * @param x Coordinate within the sample bounds.
      * @return Endpoints of the interval containing x. A singleton supplies both endpoints.
      */
-    virtual Interval get_sample_interval(double x) const = 0;
+    virtual Interval<N, M> get_sample_interval(typename DataPoint<N, M>::Input x) const = 0;
     /**
      * Left index of the enclosing interval. At an interior knot use its right interval.
      * A singleton has index zero. Empty or out-of-domain queries throw.
@@ -62,21 +63,27 @@ public:
      * @return Index of the left knot, choosing the interval to the right at an interior knot.
      * @throws std::out_of_range If the view is empty or x lies outside it.
      */
-    virtual std::size_t interval_index(double x) const = 0;
+    virtual std::size_t interval_index(typename DataPoint<N, M>::Input x) const = 0;
     /**
      * Half-open record indices for the closed coordinate range.
      *
      * @param range Inclusive lower and upper x coordinates.
      * @return Half-open index range [first, end) of matching knots.
      */
-    virtual std::pair<std::size_t, std::size_t> sample_indices(Interval range) const = 0;
+    virtual std::pair<std::size_t, std::size_t> sample_indices(Interval<N, M> range) const = 0;
     /**
      * Return the first and last samples in the selected range.
      *
      * @return First and last sample in the view.
      * @throws std::out_of_range If the dataset is empty.
      */
-    virtual Interval get_bounds() const = 0;
+    virtual Interval<N, M> get_bounds() const = 0;
+
+private:
+    /// Find the first key greater than x (upper), or greater than or equal to x.
+    std::size_t sorted_sample_bound(typename DataPoint<N, M>::Input x, bool upper) const;
 };
+
+#include "data_set.cc"
 
 #endif // DATASETHEADERDEF

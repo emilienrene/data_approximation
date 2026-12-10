@@ -67,28 +67,28 @@ void Pipeline::execute(std::ostream& output) const {
 void Pipeline::execute(std::ostream& output, const DataLoader& broker) const {
     const bool spline = options.method == Method::natural || options.method == Method::clamped ||
                         options.method == Method::not_a_knot;
-    std::unique_ptr<DataSet> data;
-    std::unique_ptr<Interpolator> fit;
+    std::unique_ptr<DataSet<>> data;
+    std::unique_ptr<Interpolator<>> fit;
     if (spline) {
         data = broker.get_spline_data(options.range, options.chunkIntervals);
-        using Conditions = CubicSplines::BoundaryConditions;
+        using Conditions = CubicSplines<>::BoundaryConditions;
         auto boundaries = options.method == Method::natural ? Conditions::natural()
                         : options.method == Method::not_a_knot ? Conditions::not_a_knot()
                         : Conditions::clamped();
-        fit = std::make_unique<CubicSplines>(*data, std::move(boundaries), options.chunkIntervals);
+        fit = std::make_unique<CubicSplines<>>(*data, std::move(boundaries), options.chunkIntervals);
     } else {
         auto ram = broker.get_data(options.range);
         if (options.method == Method::lagrange)
-            fit = std::make_unique<Lagrange>(*ram);
+            fit = std::make_unique<Lagrange<>>(*ram);
         else
-            fit = std::make_unique<Barycentric>(*ram);
+            fit = std::make_unique<Barycentric<>>(*ram);
         data = std::move(ram);
     }
     if (options.outputFormat == OutputFormat::coefficients) {
         Dump::write_coefficients(*fit, output);
         return;
     }
-    Interval bounds = data->get_bounds();
+    Interval<> bounds = data->get_bounds();
     if (options.query) {
         double x = *options.query;
         if (!(bounds.leftBound().x() <= x && x <= bounds.rightBound().x()))

@@ -8,12 +8,14 @@
 #include "../basis/lagrange_basis.hh"
 
 #include <vector>
+#include <memory>
 
 /**
  * The Lagrange Interpolator object can compute the y-coordinate associated with a queried x-coordinate using the basis module
  */
 
-class Lagrange : public Interpolator
+template<std::size_t N = 1, std::size_t M = 1>
+class Lagrange : public Interpolator<N, M>
 {
 
   /* ------------------------------------------------------------------------ */
@@ -22,14 +24,14 @@ class Lagrange : public Interpolator
 
 public:
   /// @copydoc Interpolator::compute
-  ScalarDataPoint compute(double x) override;
+  DataPoint<N, M> compute(typename DataPoint<N, M>::Input x) override;
 
   /**
    * Fit the global interpolating polynomial through the supplied knots.
    *
    * @param data Borrowed RAM dataset that must outlive the interpolator.
    */
-  explicit Lagrange(RAMDataSet& data);
+  explicit Lagrange(RAMDataSet<N, M>& data);
 
   //! Store the ordinate of each knot as its cardinal basis coefficient.
   void compute_coefficients() override;
@@ -42,13 +44,15 @@ public:
 
 private:
   //! Dataset supplying the samples used for interpolation.
-  DataSet& dataSet;
+  DataSet<N, M>& dataSet;
   //! Vector containing the basis function values which are weighted by their respective coefficients
-  LagrangeBasis basis;
+  std::vector<std::pair<std::shared_ptr<RAMDataSet<>>, LagrangeBasis>> bases;
 
   //! Vector containing the coefficients which are used to weight each basis function
-  std::vector<double> coefficients;
+  std::vector<std::array<double, M>> coefficients;
 };
 
 /* -------------------------------------------------------------------------- */
+#include "lagrange.cc"
+
 #endif //LAGRANGEHEADERDEF

@@ -7,8 +7,11 @@ class GNUPlot final : public Visualizer
 {
 public:
   using Visualizer::Visualizer;
-  /// Render the sampled fit and selected knots as an SVG plot.
-  /// @param[out] output Destination for the generated SVG.
+  /**
+   * Render the sampled fit and selected knots as an SVG plot.
+   *
+   * @param[out] output Destination for the generated SVG.
+   */
   void write(std::ostream &output) const override;
 };
 

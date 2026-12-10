@@ -22,18 +22,27 @@ class BasisProbe : public Basis
   /* ------------------------------------------------------------------------ */
 
 public:
-    /// Construct a probe for dispatch and lifetime tests.
-    /// @param data Borrowed fixture.
-    /// @param[out] destroyed Flag set on destruction.
+    /**
+     * Construct a probe for dispatch and lifetime tests.
+     *
+     * @param data Borrowed fixture.
+     * @param[out] destroyed Flag set on destruction.
+     */
     BasisProbe(DataSet& data, bool& destroyed);
     /// Set the destruction flag.
     ~BasisProbe() override;
-    /// Evaluate the probe function.
-    /// @param x Test coordinate.
-    /// @return A single weight equal to the first ordinate plus x.
+    /**
+     * Evaluate the probe function.
+     *
+     * @param x Test coordinate.
+     * @return A single weight equal to the first ordinate plus x.
+     */
     std::vector<double> evaluate_basis(double x) override;
-    /// Expose the borrowed dataset for identity checks.
-    /// @return Address of the dataset passed at construction.
+    /**
+     * Expose the borrowed dataset for identity checks.
+     *
+     * @return Address of the dataset passed at construction.
+     */
     const DataSet* dataset_address() const;
 
   /* ------------------------------------------------------------------------ */

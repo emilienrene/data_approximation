@@ -18,15 +18,21 @@ class Basis
   /* ------------------------------------------------------------------------ */
 
 public:
-  /// Bind the basis to its knots.
-  /// @param data Borrowed dataset that must outlive the basis.
+  /**
+   * Bind the basis to its knots.
+   *
+   * @param data Borrowed dataset that must outlive the basis.
+   */
   explicit Basis(DataSet& data);
   /// Destroy a basis through its polymorphic interface.
   virtual ~Basis();
 
-  /// Evaluate the basis at a selected coordinate.
-  /// @param x Coordinate within the sampled domain.
-  /// @return Basis values in the order expected by the corresponding interpolator.
+  /**
+   * Evaluate the basis at a selected coordinate.
+   *
+   * @param x Coordinate within the sampled domain.
+   * @return Basis values in the order expected by the corresponding interpolator.
+   */
   virtual std::vector<double> evaluate_basis(double x) = 0;
 
   /* ------------------------------------------------------------------------ */

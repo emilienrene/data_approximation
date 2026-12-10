@@ -15,11 +15,14 @@ public:
     /* Constructors/Destructors                                                 */
     /* ------------------------------------------------------------------------ */
 
-    //! Open the selected range in the sorted file.
-    //! Each cached block covers up to chunkIntervals intervals and both end knots.
-    /// @param filePath Sorted file of native binary (x, y) double pairs.
-    /// @param range Inclusive x bounds selecting the records in this view.
-    /// @param chunkIntervals Positive maximum number of intervals per lookup block.
+    /**
+     * Open the selected range in the sorted file.
+     * Each cached block covers up to chunkIntervals intervals and both end knots.
+     *
+     * @param filePath Sorted file of native binary (x, y) double pairs.
+     * @param range Inclusive x bounds selecting the records in this view.
+     * @param chunkIntervals Positive maximum number of intervals per lookup block.
+     */
     DiskDataSet(const std::string& filePath, Interval range, std::size_t chunkIntervals = 4096);
 
     /* ------------------------------------------------------------------------ */
@@ -30,8 +33,10 @@ public:
     std::size_t size() const override;
     /// @copydoc DataSet::get_point
     DataPoint get_point(std::size_t index) const override;
-    /// @copydoc DataSet::interval_index
-    /// Checks the cached knot block before searching the rest of the view.
+    /**
+     * @copydoc DataSet::interval_index
+     * Checks the cached knot block before searching the rest of the view.
+     */
     std::size_t interval_index(double x) const override;
     /// @copydoc DataSet::read_intervals
     std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override;

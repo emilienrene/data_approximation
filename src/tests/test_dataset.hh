@@ -21,14 +21,20 @@ class TestDataSet : public DataSet
   /* ------------------------------------------------------------------------ */
 
 public:
-  //! Store known valid samples without invoking a parser or storage backend.
-  /// @param points Finite samples in strictly increasing x order.
+  /**
+   * Store known valid samples without invoking a parser or storage backend.
+   *
+   * @param points Finite samples in strictly increasing x order.
+   */
   TestDataSet(std::initializer_list<DataPoint> points);
 
-  //! At an interior node choose its right interval; at the final node choose the last interval.
-  /// @param x Coordinate in the fixture domain.
-  /// @return Adjacent samples bracketing x.
-  /// @throws std::out_of_range For fewer than two samples or an out-of-domain query.
+  /**
+   * At an interior node choose its right interval; at the final node choose the last interval.
+   *
+   * @param x Coordinate in the fixture domain.
+   * @return Adjacent samples bracketing x.
+   * @throws std::out_of_range For fewer than two samples or an out-of-domain query.
+   */
   Interval get_sample_interval(double x) const override;
 
   /// @copydoc DataSet::size
@@ -37,8 +43,11 @@ public:
   DataPoint get_point(std::size_t index) const override;
     /// @copydoc DataSet::read_intervals
     std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override;
-  /// Read the extent of a nonempty fixture.
-  /// @return First and last sample.
+  /**
+   * Read the extent of a nonempty fixture.
+   *
+   * @return First and last sample.
+   */
   Interval get_bounds() const override;
 
     /// @copydoc DataSet::interval_index

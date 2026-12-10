@@ -6,10 +6,13 @@
 /// A closed interval ordered by its endpoint abscissae.
 class Interval {
 public:
-    /// Construct a closed interval, allowing equal endpoint abscissae.
-    /// @param left Left endpoint.
-    /// @param right Right endpoint.
-    /// @throws std::invalid_argument If left lies to the right of right.
+    /**
+     * Construct a closed interval, allowing equal endpoint abscissae.
+     *
+     * @param left Left endpoint.
+     * @param right Right endpoint.
+     * @throws std::invalid_argument If left lies to the right of right.
+     */
     Interval(DataPoint left, DataPoint right);
 
     /// @return The left endpoint.

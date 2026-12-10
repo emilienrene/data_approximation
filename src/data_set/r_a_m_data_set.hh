@@ -13,8 +13,11 @@ public:
     /* Constructors/Destructors                                                 */
     /* ------------------------------------------------------------------------ */
 
-    //! Take ownership of the supplied, strictly ordered samples.
-    /// @param points Finite samples in strictly increasing x order.
+    /**
+     * Take ownership of the supplied, strictly ordered samples.
+     *
+     * @param points Finite samples in strictly increasing x order.
+     */
     explicit RAMDataSet(std::vector<DataPoint> points);
 
     /* ------------------------------------------------------------------------ */

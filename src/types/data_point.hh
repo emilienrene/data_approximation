@@ -7,10 +7,13 @@ public:
     /// Construct the origin.
     DataPoint();
 
-    /// Construct a point with the given coordinates.
-    /// @param x Finite abscissa.
-    /// @param y Finite ordinate.
-    /// @throws std::invalid_argument If either coordinate is non-finite.
+    /**
+     * Construct a point with the given coordinates.
+     *
+     * @param x Finite abscissa.
+     * @param y Finite ordinate.
+     * @throws std::invalid_argument If either coordinate is non-finite.
+     */
     DataPoint(double x, double y);
 
     /// @return The abscissa.

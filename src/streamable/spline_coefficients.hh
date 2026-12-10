@@ -20,9 +20,13 @@ public:
     /* Constructors/Destructors                                                 */
     /* ------------------------------------------------------------------------ */
 
-    //! Open the file containing polynomial coefficients.
-    /// @param filePath Binary file containing one cubic coefficient record per interval.
-    /// @param owner Optional ownership of the temporary directory containing the file.
+    /**
+     * Open the file containing polynomial coefficients.
+     *
+     * @param filePath Binary file containing one cubic coefficient record per interval.
+     * @param owner Optional directory owner moved into this object. If supplied,
+     *     destruction closes the reader before removing the directory.
+     */
     explicit SplineCoefficients(const std::filesystem::path& filePath,
                                 scratch_files::Directory owner = {nullptr, &scratch_files::remove_directory});
 
@@ -30,20 +34,29 @@ public:
     /* Methods                                                                  */
     /* ------------------------------------------------------------------------ */
 
-    //! Return the number of records in this view.
-    /// @return Number of stored cubic polynomials.
+    /**
+     * Return the number of records in this view.
+     *
+     * @return Number of stored cubic polynomials.
+     */
     std::size_t size() const;
     /// @return Number of intervals represented by the stored polynomials.
     std::size_t interval_count() const;
-    /// Read an indexed block without advancing the coefficient stream.
-    /// @param first Zero-based first interval, or size() for an empty block.
-    /// @param count Maximum number of polynomials requested.
-    /// @return Available polynomials in interval order.
-    /// @throws std::out_of_range If first exceeds size().
+    /**
+     * Read an indexed block without advancing the coefficient stream.
+     *
+     * @param first Zero-based first interval, or size() for an empty block.
+     * @param count Maximum number of polynomials requested.
+     * @return Available polynomials in interval order.
+     * @throws std::out_of_range If first exceeds size().
+     */
     std::vector<SplinePolynomial> read_intervals(std::size_t first, std::size_t count) const;
-    //! Read the coefficients for a single interval without advancing the stream cursor.
-    /// @param index Zero-based interval index.
-    /// @return Coefficients in ascending powers of the offset from the left knot.
+    /**
+     * Read the coefficients for a single interval without advancing the stream cursor.
+     *
+     * @param index Zero-based interval index.
+     * @return Coefficients in ascending powers of the offset from the left knot.
+     */
     SplinePolynomial at(std::size_t index) const;
 
     /// @copydoc Streamable::chunk_streamer

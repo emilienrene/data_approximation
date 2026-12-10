@@ -18,12 +18,18 @@
 class EvaluationOnlyProbe : public Interpolator
 {
 public:
-    /// Provide an empty coefficient export for the test probe.
-    /// @param output Destination stream supplied by the caller.
+    /**
+     * Provide an empty coefficient export for the test probe.
+     *
+     * @param output Destination stream supplied by the caller.
+     */
     void write_coefficients(std::ostream& output) const override;
-    /// Evaluate the test probe.
-    /// @param x Query coordinate.
-    /// @return The query coordinate paired with zero.
+    /**
+     * Evaluate the test probe.
+     *
+     * @param x Query coordinate.
+     * @return The query coordinate paired with zero.
+     */
     DataPoint compute(double x) override;
 };
 
@@ -38,19 +44,28 @@ class InterpolatorProbe : public Interpolator
   /* ------------------------------------------------------------------------ */
 
 public:
-    /// Construct a probe for dispatch and lifetime tests.
-    /// @param[out] destroyed Flag set on destruction.
+    /**
+     * Construct a probe for dispatch and lifetime tests.
+     *
+     * @param[out] destroyed Flag set on destruction.
+     */
     explicit InterpolatorProbe(bool& destroyed);
     /// Set the destruction flag.
     ~InterpolatorProbe() override;
     /// Set the probe ordinate to eight for the dispatch test.
     void compute_coefficients() override;
-    /// Provide an empty coefficient export for the test probe.
-    /// @param output Destination stream supplied by the caller.
+    /**
+     * Provide an empty coefficient export for the test probe.
+     *
+     * @param output Destination stream supplied by the caller.
+     */
     void write_coefficients(std::ostream& output) const override;
-    /// Evaluate the test probe.
-    /// @param x Query coordinate.
-    /// @return The query coordinate paired with the stored test value.
+    /**
+     * Evaluate the test probe.
+     *
+     * @param x Query coordinate.
+     * @return The query coordinate paired with the stored test value.
+     */
     DataPoint compute(double x) override;
 
   /* ------------------------------------------------------------------------ */

@@ -15,12 +15,18 @@ public:
     /* Methods */
     //! Compute the coefficients for the full dataset.
     virtual void compute_coefficients() = 0;
-    //! Write CSV rows describing the fitted coefficients in this method's basis.
-    /// param[out] output Destination for the CSV header and coefficient records.
+    /**
+     * Write CSV rows describing the fitted coefficients in this method's basis.
+     *
+     * @param[out] output Destination for the CSV header and coefficient records.
+     */
     virtual void write_coefficients(std::ostream &output) const = 0;
-    //! Evaluate the interpolant at x.
-    /// @param x Query coordinate within the fitted knot range.
-    /// @return The query coordinate paired with its interpolated ordinate.
+    /**
+     * Evaluate the interpolant at x.
+     *
+     * @param x Query coordinate within the fitted knot range.
+     * @return The query coordinate paired with its interpolated ordinate.
+     */
     virtual DataPoint compute(double x) = 0;
 };
 

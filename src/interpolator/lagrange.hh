@@ -24,8 +24,11 @@ public:
   /// @copydoc Interpolator::compute
   DataPoint compute(double x) override;
 
-  /// Fit the global interpolating polynomial through the supplied knots.
-  /// @param data Borrowed RAM dataset that must outlive the interpolator.
+  /**
+   * Fit the global interpolating polynomial through the supplied knots.
+   *
+   * @param data Borrowed RAM dataset that must outlive the interpolator.
+   */
   explicit Lagrange(RAMDataSet& data);
 
   //! Store the ordinate of each knot as its cardinal basis coefficient.

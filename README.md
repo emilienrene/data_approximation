@@ -186,9 +186,10 @@ design decisions.
 3. The pipeline owns the fit and exporter through separate `unique_ptr`s.
    The fit borrows the dataset and the exporter borrows the fit. An SVG
    exporter also borrows the original knots. Reverse declaration order gives
-   destruction in this order: exporter, fit, dataset. A disk fit owns a
-   scratch directory and coefficient reader. Member declaration order closes
-   the reader before removing its directory.
+   destruction in this order: exporter, fit, dataset. For a disk fit, the
+   solver moves the scratch-directory owner into the returned
+   `SplineCoefficients`. Member declaration order closes its binary reader
+   before removing the directory.
 4. The SVG exporter waits for gnuplot and then releases its script and
    intermediate SVG. For a named output, the pipeline writes into a scratch
    directory beside the destination. It closes the stream before publishing

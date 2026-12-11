@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(data_approximation LANGUAGES CXX)
 
+find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 include_directories("${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/src")
 
 add_library(approximation STATIC
@@ -26,6 +27,7 @@ add_library(approximation STATIC
     src/export/visualizer/visualizer.cc
     src/export/visualizer/g_n_u_plot.cc
 )
+target_link_libraries(approximation PUBLIC Eigen3::Eigen)
 target_compile_features(approximation PUBLIC cxx_std_17)
 set_target_properties(approximation PROPERTIES CXX_EXTENSIONS OFF)
 add_executable(main app/main.cc)
@@ -62,6 +64,6 @@ if(Doxygen_FOUND)
     set(DOXYGEN_DOT_IMAGE_FORMAT svg)
     set(DOXYGEN_CLASS_GRAPH YES)
     set(DOXYGEN_GRAPHICAL_HIERARCHY YES)
-    doxygen_add_docs(docs README.md docs/design-notes.md include src app
+    doxygen_add_docs(docs ALL README.md docs/design-notes.md include src app
         COMMENT "Generating the interpolation API reference")
 endif()

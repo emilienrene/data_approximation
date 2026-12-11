@@ -4,13 +4,13 @@ MATH-458 C++/OOP project (EPFL): interpolate one-dimensional data, evaluate poin
 
 ## Build
 
-Requirements: **CMake 3.20+** (for the commands below), a **C++17 compiler**, and a build tool (Make or Ninja). **Python 3** runs the CLI tests (standard library only). **Gnuplot** enables SVG plots; **Doxygen** generates HTML documentation; **Graphviz** (`dot`) adds graphical class hierarchies. These executables must be on `PATH`.
+Use CMake 3.20+, a C++17 compiler, a build tool, and Python 3 for the CLI tests. Install gnuplot for SVG output. The optional documentation target requires Doxygen and Graphviz (`dot`) on your PATH before configuration. On Ubuntu: `sudo apt install cmake g++ make python3 gnuplot doxygen graphviz`.
 
-Run from the project root (commands below use a Unix shell):
+From the repository root in a Unix shell:
 
 ```sh
-cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build build --parallel
+cmake -S . -B build
+cmake --build build --parallel 4
 ./build/main --help
 ```
 
@@ -28,12 +28,7 @@ printf '2,4\n0,0\n3,9\n1,1\n' > build/demo/points.csv
 ./build/main --interactive build/demo/points.csv
 ```
 
-Choose the format, method, fitting range, capacity, storage mode, and output. Enter accepts the displayed default.
-
-- **Fitting range:** `[left, right]`, or Enter for all knots. Only selected knots build the interpolator; its domain runs from the first to the last selected knot.
-- **Output query:** one x, `[left, right]`, or Enter for the full input dataset range when plotting (the fitted domain for CSV). A range asks for a positive sampling step and includes both endpoints. CSV queries must stay inside the fitted domain. Plots retain out-of-domain requests and warn: blue denotes interpolation, orange denotes extrapolation. Splines extend the endpoint cubics; polynomial methods extend their fitted polynomial.
-- **Capacity:** interactive input accepts decimal GB, e.g. `0.5 GB` (default 8 GB), converted using `GB × 10⁹ / sizeof(ScalarDataPoint)`. Points contain two FP64 values. This budgets point storage, not total process memory. The command-line `--capacity` instead takes **points** (default 65536).
-- Storage is asked only for splines; chunk size only for explicit disk mode. Automatic mode uses 4096 intervals per chunk. Coefficient exports skip query/step questions; single queries skip step size.
+Press Enter to accept a displayed default. The fitting range selects knots; the output query selects which coordinates to evaluate. CSV values stay inside the fitted domain. Plots can show extrapolation in orange. Interactive capacity is in decimal GB; the command-line `--capacity` counts points.
 
 ## Reproducible examples
 
@@ -85,60 +80,25 @@ Outputs are `build/demo/points.coefficients.csv` and `build/demo/points.svg`; op
 
 Spline coefficient rows are `x_left,x_right,a,b,c,d`, representing `a + b*t + c*t² + d*t³`, with `t = x - x_left`. CSV preserves every evaluation; plotting reduces dense samples for display resolution before Gnuplot renders the SVG.
 
-Tests use one C++ test class per tested class and one `main.cc` per module. There are no test-folder CMake or README files; the root CMake file builds seven module executables and registers one Python CLI test class. Run everything:
+CTest runs seven C++ module suites and the Python CLI suite. To reproduce all checks or isolate the disk-spline case:
 
 ```sh
 ctest --test-dir build --output-on-failure
+./build/src/tests/interpolator_tests CubicSplinesTest.streaming
 ```
-
-Or run test programs directly:
-
-```sh
-./build/basis_tests
-./build/interpolator_tests
-./build/data_set_tests
-./build/record_parser_tests
-./build/streamable_tests
-./build/export_tests
-./build/data_loader_tests
-python3 src/tests/cli_test.py ./build/main
-```
-
-Each C++ runner prints every case and accepts an optional case name, e.g.
-`./build/interpolator_tests CubicSplinesTest.streaming`. Assertions stay enabled
-in Release builds too. SVG tests explicitly skip when Gnuplot is unavailable.
-Use `-DBUILD_TESTING=OFF` to build only the application without Python.
-
-See [design notes](docs/design-notes.md) for the class hierarchy and course references. Tests live in module `tests/` directories, with shared support in `src/tests/`. The code uses inheritance and virtual interfaces, templates, exceptions, and RAII/smart pointers for resource ownership.
 
 ## API documentation
 
-Install the documentation tools, then reconfigure so CMake detects them:
-
 ```sh
-# macOS (Homebrew)
-brew install doxygen graphviz
-# Debian/Ubuntu alternative
-sudo apt install doxygen graphviz
-```
-
-Graphviz supplies `dot`, required for the [graphical hierarchy and relationship diagrams](https://www.doxygen.nl/manual/diagrams.html).
-Without it, HTML and a textual hierarchy still build; CMake reports the missing tool.
-LaTeX is not required because this project generates HTML only. To build the docs:
-
-```sh
-cmake -S . -B build
 cmake --build build --target docs
 ```
 
-Open `build/docs/html/index.html` in a browser; `hierarchy.html` contains the class hierarchy. The `docs` target is available only when Doxygen is found. Header documentation, including private methods and test classes, is checked with warnings treated as errors. Implementation `.cc` files contain no comments.
+Open `build/docs/html/index.html` for the API reference and `build/docs/html/inherits.html` for the graphical hierarchy. Doxygen scans production headers and implementations and generates linked source listings, call and caller graphs, include graphs and reference lists. See the [design notes](docs/design-notes.md) for course references and implementation details.
 
 ## Limitations, TODOs and perspectives
 
 - Generic record parsers and dimension-parameterized points are implemented; the interpolation pipeline remains scalar and file-based. Multidimensional interpolation and a live/network adapter remain future work. A finite input stream must end before spline backward substitution can finalize coefficients.
 - Add user-specified clamped slopes to the CLI; periodic boundaries need a different system solver.
-- Benchmark runtime, peak RAM, and disk usage across chunk sizes on large datasets. High-degree global polynomial interpolation may oscillate.
-- Native binary records require compatible machine representations. The loader removes its `*.sorted*.bin` sidecar on destruction, and solver scratch files are cleaned automatically. Forced termination can still leave temporary files.
 
 ## AI assistance
 

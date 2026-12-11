@@ -1,6 +1,6 @@
 /// @file src/types/data_point.cc
 /* -------------------------------------------------------------------------- */
-#include "data_point.hh"
+#include "types/data_point.hh"
 #include <cmath>
 #include <stdexcept>
 

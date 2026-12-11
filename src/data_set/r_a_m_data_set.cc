@@ -1,6 +1,6 @@
 /// @file src/data_set/r_a_m_data_set.cc
 /* -------------------------------------------------------------------------- */
-#include "r_a_m_data_set.hh"
+#include "data_set/r_a_m_data_set.hh"
 #include <cmath>
 #include <stdexcept>
 

@@ -1,6 +1,6 @@
 /// @file src/data_set/disk_data_set.cc
 /* -------------------------------------------------------------------------- */
-#include "disk_data_set.hh"
+#include "data_set/disk_data_set.hh"
 #include <algorithm>
 
 static_assert(sizeof(DataPoint) == 2 * sizeof(double));

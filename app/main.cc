@@ -1,10 +1,11 @@
 /// @file app/main.cc
 /* -------------------------------------------------------------------------- */
-#include "../src/pipeline.hh"
+#include "pipeline.hh"
 #include <charconv>
 #include <cmath>
 #include <csignal>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
@@ -13,7 +14,7 @@ namespace {
 constexpr auto usage =
     "Usage: main [--interactive [INPUT]]\n"
     "       main INPUT [--method natural|clamped|not-a-knot|lagrange|barycentric]\n"
-    "            [--range LEFT RIGHT] [--at X | --step DX] [--capacity POINTS]\n"
+    "            [--range LEFT RIGHT] [--at X | --query-range LEFT RIGHT] [--step DX] [--capacity POINTS]\n"
     "            [--storage auto|ram|disk] [--chunk INTERVALS] [--format auto|csv|whitespace|binary]\n"
     "            [--output values|coefficients|svg | --dump | --plot] [--output-file PATH]\n"
     "Interactive exports and explicit --output choices save a file beside INPUT by default.\n"
@@ -55,8 +56,8 @@ PointFormat format(std::string_view s) {
 OutputFormat output_format(std::string_view s) {
     if (s == "csv" || s == "values") return OutputFormat::csv;
     if (s == "dump" || s == "coefficients") return OutputFormat::coefficients;
-    if (s == "svg") return OutputFormat::svg;
-    throw std::invalid_argument("Choose values, coefficients or svg.");
+    if (s == "svg" || s == "plot") return OutputFormat::svg;
+    throw std::invalid_argument("Choose values, coefficients or plot.");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -96,6 +97,35 @@ Interval range(const std::string& left, const std::string& right) {
 
 /* -------------------------------------------------------------------------- */
 
+Interval range(const std::string& value) {
+    const auto first = value.find_first_not_of(" \t");
+    const auto last = value.find_last_not_of(" \t");
+    if (first == std::string::npos || value[first] != '[' || value[last] != ']')
+        throw std::invalid_argument("Enter an interval as [left, right].");
+    const auto endpoints = value.substr(first + 1, last - first - 1);
+    const auto comma = endpoints.find(',');
+    if (comma == std::string::npos || endpoints.find(',', comma + 1) != std::string::npos)
+        throw std::invalid_argument("Enter an interval as [left, right].");
+    return range(endpoints.substr(0, comma), endpoints.substr(comma + 1));
+}
+
+/* -------------------------------------------------------------------------- */
+
+std::size_t capacity_gb(std::string token) {
+    const auto last = token.find_last_not_of(" \t");
+    if (last != std::string::npos) token.erase(last + 1);
+    if (token.size() >= 2 && (token[token.size() - 2] == 'g' || token[token.size() - 2] == 'G') &&
+        (token.back() == 'b' || token.back() == 'B'))
+        token.erase(token.size() - 2);
+    const double gb = number(token);
+    const long double points = static_cast<long double>(gb) * 1000000000.0L / sizeof(DataPoint);
+    if (points < 1 || points >= static_cast<long double>(std::numeric_limits<std::size_t>::max()))
+        throw std::invalid_argument("RAM capacity must be positive, fit at least one point, and fit the supported size.");
+    return static_cast<std::size_t>(points);
+}
+
+/* -------------------------------------------------------------------------- */
+
 PipelineOptions parse(int argc, char** argv) {
     PipelineOptions options;
     bool exportRequested = false;
@@ -115,6 +145,10 @@ PipelineOptions parse(int argc, char** argv) {
         else if (flag == "--capacity") options.capacity = count(next());
         else if (flag == "--storage") options.storage = storage_mode(next());
         else if (flag == "--chunk") options.chunkIntervals = count(next());
+        else if (flag == "--query-range") {
+            auto left = next();
+            options.queryRange = range(left, next());
+        }
         else if (flag == "--at") options.query = number(next());
         else if (flag == "--step") {
             stepGiven = true;
@@ -126,9 +160,11 @@ PipelineOptions parse(int argc, char** argv) {
         else if (flag == "--format") options.format = format(next());
         else throw std::invalid_argument("Unknown option: " + flag);
     }
+    if (options.query && options.queryRange)
+        throw std::invalid_argument("Choose one of --at and --query-range.");
     if (stepGiven && options.query)
         throw std::invalid_argument("Choose one of --step and --at.");
-    if (options.outputFormat == OutputFormat::coefficients && (stepGiven || options.query))
+    if (options.outputFormat == OutputFormat::coefficients && (stepGiven || options.query || options.queryRange))
         throw std::invalid_argument("Sampling options apply only to values or SVG output.");
     if (exportRequested && options.outputFile.empty())
         options.outputFile = default_output_file(argv[1], options.outputFormat);
@@ -166,35 +202,45 @@ Pipeline interactive(std::filesystem::path path) {
     options.format = ask("File format (auto/csv/whitespace/binary) [auto]", [&](auto& s) {
         return s.empty() ? options.format : format(s);
     });
-    options.method = ask("Method (natural/clamped/not-a-knot/lagrange/barycentric) [natural]", [&](auto& s) {
+    std::cerr << "\nInterpolation method          Enter\n"
+                 "----------------------------  ----------\n"
+                 "Natural cubic splines         natural\n"
+                 "Clamped cubic splines         clamped\n"
+                 "Not-a-knot cubic splines      not-a-knot\n"
+                 "Lagrange interpolation        lagrange\n"
+                 "Barycentric interpolation     barycentric\n\n";
+    options.method = ask("Method [natural]", [&](auto& s) {
         return s.empty() ? options.method : method(s);
     });
-    options.range = ask("Knot range as LEFT RIGHT [all]", [&](auto& s) {
-        if (s.empty()) return options.range;
-        std::istringstream values(s);
-        std::string left, right, extra;
-        if (!(values >> left >> right) || values >> extra)
-            throw std::invalid_argument("Enter two endpoints or press Enter for all knots.");
-        return range(left, right);
+    options.range = ask("Range over which to build the interpolator (enter [{left bound}, {right bound}]) [full range]", [&](auto& s) {
+        return s.find_first_not_of(" \t") == std::string::npos ? options.range : range(s);
     });
-    options.capacity = ask("RAM capacity in points [65536]", [&](auto& s) {
-        return s.empty() ? options.capacity : count(s);
+    options.capacity = ask("RAM capacity (in GB, FP64 x/y points) [8 GB]", [&](auto& s) {
+        return capacity_gb(s.find_first_not_of(" \t") == std::string::npos ? "8" : s);
     });
     if (options.method == Method::natural || options.method == Method::clamped ||
-        options.method == Method::not_a_knot)
-        options.chunkIntervals = ask("Spline chunk size in intervals [4096]", [&](auto& s) {
-            return s.empty() ? options.chunkIntervals : count(s);
+        options.method == Method::not_a_knot) {
+        options.storage = ask("Computational memory (auto/ram/disk) [auto]", [&](auto& s) {
+            return s.empty() ? options.storage : storage_mode(s);
         });
-    options.storage = ask("Computing storage (auto/ram/disk) [auto]", [&](auto& s) {
-        return s.empty() ? options.storage : storage_mode(s);
-    });
-    options.outputFormat = ask("Output (values/coefficients/svg) [values]", [&](auto& s) {
+        if (options.storage == StorageMode::disk)
+            options.chunkIntervals = ask("Spline coefficient streaming chunk size [4096]", [&](auto& s) {
+                return s.empty() ? options.chunkIntervals : count(s);
+            });
+    }
+    options.outputFormat = ask("Output format (values/coefficients/plot) [values]", [&](auto& s) {
         return s.empty() ? options.outputFormat : output_format(s);
     });
     if (options.outputFormat != OutputFormat::coefficients) {
-        options.query = ask("Single query x [Enter to sample the range]", [](auto& s) -> std::optional<double> {
-            if (s.empty()) return std::nullopt;
-            return number(s);
+        ask("Query x or interval [left, right] [Enter for the whole range]", [&](const auto& s) {
+            if (s.find_first_not_of(" \t") == std::string::npos) return true;
+            std::string value = s;
+            if (value.find_first_of("[],") != std::string::npos) {
+                options.queryRange = range(value);
+            } else {
+                options.query = number(value);
+            }
+            return true;
         });
         if (!options.query)
             options.step = ask("Sampling step [1]", [&](auto& s) { return s.empty() ? options.step : step_size(s); });

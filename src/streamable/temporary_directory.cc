@@ -1,6 +1,6 @@
 /// @file src/streamable/temporary_directory.cc
 /* -------------------------------------------------------------------------- */
-#include "temporary_directory.hh"
+#include "streamable/temporary_directory.hh"
 #include <random>
 
 namespace scratch_files {

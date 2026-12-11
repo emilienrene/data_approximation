@@ -1,6 +1,6 @@
 /// @file src/basis/cubic_splines_basis.cc
 /* -------------------------------------------------------------------------- */
-#include "cubic_splines_basis.hh"
+#include "basis/cubic_splines_basis.hh"
 
 /* -------------------------------------------------------------------------- */
 

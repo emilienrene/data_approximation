@@ -1,7 +1,7 @@
 /// @file src/interpolator/lagrange.cc
 /* -------------------------------------------------------------------------- */
 #include <ostream>
-#include "lagrange.hh"
+#include "interpolator/lagrange.hh"
 #include <stdexcept>
 
 /* -------------------------------------------------------------------------- */

@@ -1,6 +1,6 @@
 /// @file src/export/export.cc
 /* -------------------------------------------------------------------------- */
-#include "export.hh"
+#include "export/export.hh"
 #include <cmath>
 #include <stdexcept>
 

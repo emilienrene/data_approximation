@@ -23,7 +23,7 @@ add_library(data_test_dependencies STATIC
     ${src}/streamable/spline_coefficients.cc
     ${src}/streamable/temporary_directory.cc
 )
-target_include_directories(data_test_dependencies PUBLIC "${src}")
+target_include_directories(data_test_dependencies PUBLIC "${src}/../include")
 target_compile_features(data_test_dependencies PUBLIC cxx_std_17)
 
 if(MSVC)

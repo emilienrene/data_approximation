@@ -1,8 +1,8 @@
 /// @file src/interpolator/cubic_splines/streamable_cubic_splines.cc
 /* -------------------------------------------------------------------------- */
 #include <ostream>
-#include "streamable_cubic_splines.hh"
-#include "../../point_parser/binary_parser.hh"
+#include "interpolator/cubic_splines/streamable_cubic_splines.hh"
+#include "point_parser/binary_parser.hh"
 #include <algorithm>
 #include <cmath>
 #include <fstream>

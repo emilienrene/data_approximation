@@ -1,6 +1,6 @@
 /// @file src/interpolator/tests/interpolator_test.cc
 /* -------------------------------------------------------------------------- */
-#include "interpolator_test.hh"
+#include "interpolator/tests/interpolator_test.hh"
 
 /* -------------------------------------------------------------------------- */
 

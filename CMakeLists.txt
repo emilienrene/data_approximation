@@ -33,6 +33,8 @@ add_executable(main
     src/export/visualizer/g_n_u_plot.cc
 )
 
+target_include_directories(main PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
 target_compile_features(main PRIVATE cxx_std_17)
 set_target_properties(main PROPERTIES CXX_EXTENSIONS OFF)
 
@@ -43,7 +45,7 @@ if(BUILD_TESTING)
     list(REMOVE_ITEM application_sources app/main.cc)
     add_executable(spline_selection_test src/tests/spline_selection_test.cpp
         src/tests/test_support.cc ${application_sources})
-    target_include_directories(spline_selection_test PRIVATE src)
+    target_include_directories(spline_selection_test PRIVATE include)
     target_compile_features(spline_selection_test PRIVATE cxx_std_17)
     if(MSVC)
         target_compile_options(spline_selection_test PRIVATE /UNDEBUG)
@@ -71,6 +73,6 @@ if(Doxygen_FOUND)
     set(DOXYGEN_QUIET YES)
     set(DOXYGEN_WARN_AS_ERROR YES)
 
-    doxygen_add_docs(docs README.md app src
+    doxygen_add_docs(docs README.md app src include
         COMMENT "Generating the interpolation API reference")
 endif()

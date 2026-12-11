@@ -1,7 +1,7 @@
 /// @file src/export/visualizer/visualizer.cc
 /* -------------------------------------------------------------------------- */
-#include "visualizer.hh"
-#include "../../streamable/streamable.hh"
+#include "export/visualizer/visualizer.hh"
+#include "streamable/streamable.hh"
 #include <algorithm>
 #include <array>
 #include <cmath>

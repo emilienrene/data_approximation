@@ -1,6 +1,6 @@
 /// @file src/basis/lagrange_basis.cc
 /* -------------------------------------------------------------------------- */
-#include "lagrange_basis.hh"
+#include "basis/lagrange_basis.hh"
 #include <stdexcept>
 
 /* -------------------------------------------------------------------------- */

@@ -1,6 +1,6 @@
 /// @file src/interpolator/tests/cubic_splines_test.cc
 /* -------------------------------------------------------------------------- */
-#include "cubic_splines_test.hh"
+#include "interpolator/tests/cubic_splines_test.hh"
 
 /* -------------------------------------------------------------------------- */
 

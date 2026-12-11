@@ -1,7 +1,7 @@
 /// @file src/interpolator/barycentric.cc
 /* -------------------------------------------------------------------------- */
 #include <ostream>
-#include "barycentric.hh"
+#include "interpolator/barycentric.hh"
 
 /* -------------------------------------------------------------------------- */
 

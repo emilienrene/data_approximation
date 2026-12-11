@@ -91,6 +91,10 @@ void Pipeline::execute(std::ostream& output) const {
 /* -------------------------------------------------------------------------- */
 
 void Pipeline::execute(std::ostream& output, const DataLoader& broker) const {
+    if (options.query && options.queryRange)
+        throw std::invalid_argument("Choose a single query or an output interval");
+    if (options.outputFormat == OutputFormat::coefficients && (options.query || options.queryRange))
+        throw std::invalid_argument("Sampling options apply only to values or SVG output");
     const bool spline = options.method == Method::natural || options.method == Method::clamped ||
                         options.method == Method::not_a_knot;
     std::unique_ptr<DataSet> data;
@@ -125,6 +129,13 @@ void Pipeline::execute(std::ostream& output, const DataLoader& broker) const {
         return;
     }
     Interval bounds = data->get_bounds();
+    if (options.queryRange) {
+        const auto& requested = *options.queryRange;
+        if (requested.leftBound().x() < bounds.leftBound().x() ||
+            requested.rightBound().x() > bounds.rightBound().x())
+            throw std::out_of_range("Output interval outside selected knots");
+        bounds = requested;
+    }
     if (options.query) {
         double x = *options.query;
         if (!(bounds.leftBound().x() <= x && x <= bounds.rightBound().x()))

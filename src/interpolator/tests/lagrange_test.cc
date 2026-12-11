@@ -1,6 +1,6 @@
 /// @file src/interpolator/tests/lagrange_test.cc
 /* -------------------------------------------------------------------------- */
-#include "lagrange_test.hh"
+#include "interpolator/tests/lagrange_test.hh"
 
 /* -------------------------------------------------------------------------- */
 

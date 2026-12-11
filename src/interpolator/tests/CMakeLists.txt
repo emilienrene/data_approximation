@@ -33,6 +33,7 @@ add_executable(interpolator_tests
     ${SRC}/interpolator/cubic_splines/cubic_splines.cc
     ${SRC}/interpolator/cubic_splines/streamable_cubic_splines.cc
 )
+target_include_directories(interpolator_tests PRIVATE "${SRC}/../include")
 target_compile_features(interpolator_tests PRIVATE cxx_std_17)
 set_target_properties(interpolator_tests PROPERTIES CXX_EXTENSIONS OFF)
 

@@ -1,6 +1,6 @@
 /// @file src/interpolator/tests/barycentric_test.cc
 /* -------------------------------------------------------------------------- */
-#include "barycentric_test.hh"
+#include "interpolator/tests/barycentric_test.hh"
 
 /* -------------------------------------------------------------------------- */
 

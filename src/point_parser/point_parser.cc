@@ -1,6 +1,6 @@
 /// @file src/point_parser/point_parser.cc
 /* -------------------------------------------------------------------------- */
-#include "point_parser.hh"
+#include "point_parser/point_parser.hh"
 #include <cctype>
 #include <cmath>
 #include <sstream>

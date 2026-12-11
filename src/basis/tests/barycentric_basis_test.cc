@@ -1,6 +1,6 @@
 /// @file src/basis/tests/barycentric_basis_test.cc
 /* -------------------------------------------------------------------------- */
-#include "barycentric_basis_test.hh"
+#include "basis/tests/barycentric_basis_test.hh"
 
 /* -------------------------------------------------------------------------- */
 

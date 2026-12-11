@@ -1,6 +1,6 @@
 /// @file src/data_set/data_set.cc
 /* -------------------------------------------------------------------------- */
-#include "data_set.hh"
+#include "data_set/data_set.hh"
 #include <algorithm>
 #include <stdexcept>
 

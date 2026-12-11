@@ -1,6 +1,6 @@
 /// @file src/point_parser/binary_parser.cc
 /* -------------------------------------------------------------------------- */
-#include "binary_parser.hh"
+#include "point_parser/binary_parser.hh"
 #include <algorithm>
 #include <array>
 #include <limits>

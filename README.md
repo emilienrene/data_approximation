@@ -136,10 +136,10 @@ the PDF pages unless marked as printed pages.
 | Code | Course concept |
 | --- | --- |
 | [DataPoint and Interval](src/types) | Week 5, `struct-classes.pdf`. Constructors enforce finite coordinates and ordered endpoints. Private members protect those invariants. |
-| [DataSet](src/data_set/data_set.hh), [Interpolator](src/interpolator/interpolator.hh), [PointParser](src/point_parser/point_parser.hh), and [Export](src/export/export.hh) | Week 5, `inheritance-classes.pdf`, pp. 30–32. Pure virtual methods let callers work through a contract. Concrete storage, parsers, fits and exporters supply the operations. PointParser and Export also share state and behavior in their bases. |
-| [Streamable](src/streamable/streamable.hh) and [explicit instantiations](src/streamable/streamable.cc) | Week 6, `template.pdf`, pp. 19–29. One class template expresses block access for both knots and polynomial records. The course textbook's explicit-instantiation example uses the same strategy of compiling a known set of specializations. |
+| [DataSet](include/data_set/data_set.hh), [Interpolator](include/interpolator/interpolator.hh), [PointParser](include/point_parser/point_parser.hh), and [Export](include/export/export.hh) | Week 5, `inheritance-classes.pdf`, pp. 30–32. Pure virtual methods let callers work through a contract. Concrete storage, parsers, fits and exporters supply the operations. PointParser and Export also share state and behavior in their bases. |
+| [Streamable](include/streamable/streamable.hh) and [explicit instantiations](src/streamable/streamable.cc) | Week 6, `template.pdf`, pp. 19–29. One class template expresses block access for both knots and polynomial records. The course textbook's explicit-instantiation example uses the same strategy of compiling a known set of specializations. |
 | [CLI](app/main.cc), [Pipeline](src/pipeline.cc), [loader](src/data_loader.cc) and [export](src/export) | Week 2, `file-io.pdf`, pp. 2–6 and 25–28, and week 9, `design.pdf`, pp. 12–14. Input, fitting and output have separate responsibilities. |
-| [Pipeline owners](src/pipeline.cc) and [scratch owner](src/streamable/temporary_directory.hh) | Week 7, `advanced_features.pdf`, smart pointers, pp. 19–24, and `exceptions.pdf`. Automatic object destruction releases owned resources on scope exit and during exception unwinding. |
+| [Pipeline owners](src/pipeline.cc) and [scratch owner](include/streamable/temporary_directory.hh) | Week 7, `advanced_features.pdf`, smart pointers, pp. 19–24, and `exceptions.pdf`. Automatic object destruction releases owned resources on scope exit and during exception unwinding. |
 | [Lagrange and barycentric basis](src/basis) | The project brief, p. 7, asks for two evaluations of the same global polynomial. Quarteroni and Saleri, [Scientific Computing with MATLAB and Octave](docs/3-540-32613-8.pdf), printed p. 76, Eq. (3.4), gives the cardinal-basis sum. Barycentric evaluation reuses weights computed from the same knots. |
 | [Spline solver](src/interpolator/cubic_splines/cubic_splines.cc) | Quarteroni and Saleri, §3.3, printed pp. 88–90, Eq. (3.20) and Program 3.1. Matching endpoint values and first and second derivatives gives the curvature system. Local rules supply the two end equations. The disk-backed passes apply elimination and substitution to that system in blocks. |
 | [Build, tests and docs](CMakeLists.txt) and [plotting](src/export/visualizer/g_n_u_plot.cc) | Week 2, `make-system-and-cmake.pdf`; week 10, `advanced_cmake.pdf`, p. 14, and `doxygen.pdf`, pp. 6–8 and 13. CTest registers the tests and Doxygen builds the API reference. Week 11, `gnuplot.pdf`, p. 7, shows scripted plotting through gnuplot-iostream. The project invokes the gnuplot executable with a generated script. |
@@ -247,7 +247,7 @@ cmake -S . -B build/cli
 cmake --build build/cli --target docs
 ```
 
-In VS Code, open `src/streamable/streamable.hh` to read the `///` comments beside
+In VS Code, open `include/streamable/streamable.hh` to read the `///` comments beside
 the declarations. Doxygen generates a separate HTML reference from those comments.
 Open `build/cli/docs/html/index.html` for the report and
 `build/cli/docs/html/hierarchy.html` for the class hierarchy. Documentation
@@ -288,3 +288,25 @@ Its `write(const std::string&)` convenience method preserves the original file
 export API: it overwrites the destination and includes the `x,y` header.
 Sampling uses the incoming callback-based Export implementation so disk fitting
 is not followed by an unbounded in-memory output dataset.
+
+### Interactive queries and source layout
+
+`app/main.cc` contains `interactive()` (questions), `ask()` (input retries),
+`parse()` (command-line options), and `main()` (error reporting).
+`include/pipeline.hh` defines the options; `src/pipeline.cc` loads, fits, and exports.
+
+The knot range controls the fit. The output query independently accepts a single
+x, `[left, right]`, or Enter for the complete fitted domain. A sampled interval
+includes both endpoints; the final step can be shorter. An output interval must
+lie inside the selected knots. Coefficient exports skip sampling questions.
+
+For command-line use, `--query-range LEFT RIGHT --step DX` selects an output
+interval; `--range LEFT RIGHT` still selects the knots used to build the fit.
+`--at X` is mutually exclusive with `--query-range` and `--step`.
+Only spline methods ask about storage, and only explicit disk mode asks about
+chunk size. Automatic mode uses the default chunk size (4096 intervals).
+
+Headers live under `include/`, mirroring the implementation tree under `src/`,
+including test headers. Include paths are relative to `include/`; CMake supplies
+that directory to the application and test targets. Template implementation
+files remain in `src/` and are included by their corresponding headers.

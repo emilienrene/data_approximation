@@ -1,6 +1,6 @@
 /// @file src/point_parser/white_space_parser.cc
 /* -------------------------------------------------------------------------- */
-#include "white_space_parser.hh"
+#include "point_parser/white_space_parser.hh"
 
 /* -------------------------------------------------------------------------- */
 

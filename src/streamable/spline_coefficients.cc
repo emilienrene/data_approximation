@@ -1,6 +1,6 @@
 /// @file src/streamable/spline_coefficients.cc
 /* -------------------------------------------------------------------------- */
-#include "spline_coefficients.hh"
+#include "streamable/spline_coefficients.hh"
 #include <algorithm>
 #include <stdexcept>
 

@@ -1,6 +1,6 @@
 /// @file src/interpolator/cubic_splines/cubic_splines.cc
 /* -------------------------------------------------------------------------- */
-#include "cubic_splines.hh"
+#include "interpolator/cubic_splines/cubic_splines.hh"
 #include <cmath>
 #include <ostream>
 #include <stdexcept>

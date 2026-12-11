@@ -1,6 +1,6 @@
 /// @file src/interpolator/tests/natural_splines_test.cc
 /* -------------------------------------------------------------------------- */
-#include "natural_splines_test.hh"
+#include "interpolator/tests/natural_splines_test.hh"
 
 /* -------------------------------------------------------------------------- */
 

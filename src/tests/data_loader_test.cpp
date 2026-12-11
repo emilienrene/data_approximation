@@ -3,7 +3,7 @@
 #include "data_loader.hh"
 #include "data_set/disk_data_set.hh"
 #include "streamable/temporary_directory.hh"
-#include "test_support.hh"
+#include "tests/test_support.hh"
 #include <fstream>
 #include <iterator>
 

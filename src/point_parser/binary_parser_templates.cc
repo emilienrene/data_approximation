@@ -2,7 +2,7 @@
 #ifndef BINARYRECORDTEMPLATESDEF
 #define BINARYRECORDTEMPLATESDEF
 /* -------------------------------------------------------------------------- */
-#include "binary_parser.hh"
+#include "point_parser/binary_parser.hh"
 
 template<class Record>
 

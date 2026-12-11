@@ -2,7 +2,7 @@
 #ifndef TESTSUPPORTTEMPLATESDEF
 #define TESTSUPPORTTEMPLATESDEF
 /* -------------------------------------------------------------------------- */
-#include "test_support.hh"
+#include "tests/test_support.hh"
 
 template<class Exception, class Operation>
 

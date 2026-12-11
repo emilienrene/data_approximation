@@ -8,7 +8,7 @@ add_executable(main
     src/streamable/temporary_directory.cc
     src/data_set/disk_data_set.cc
     src/data_loader.cc
-    src/interpolator/cubic_splines/cubic_splines.cc
+    src/interpolator/cubic_splines/scalar_cubic_splines.cc
     src/basis/basis.cc
     src/basis/lagrange_basis.cc
     src/basis/barycentric_basis.cc

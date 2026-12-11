@@ -145,19 +145,18 @@ private:
 
 /**
  * In-memory tensor product of cubic splines on a complete Cartesian grid.
- * Each axis uses natural endpoints. With one input, callers may also supply
- * the scalar solver's boundary rules, applied to each output independently.
+ * Each input axis uses the supplied endpoint conditions. For multiple axes,
+ * custom equations must have geometry-dependent coefficients and a right-hand
+ * side affine in the secant slope, as in the built-in rules.
  */
 template<std::size_t N, std::size_t M>
 class CubicSplines : public Interpolator<N, M> {
 public:
     /// Endpoint conditions for the underlying one-dimensional solver.
     using BoundaryConditions = CubicSplines<1, 1>::BoundaryConditions;
-    /// Fit natural splines along every axis of the borrowed dataset.
-    explicit CubicSplines(DataSet<N, M>& data);
-    /// Fit a vector-valued curve with the given endpoint conditions.
-    template<std::size_t D = N, std::enable_if_t<D == 1 && N == 1, int> = 0>
-    CubicSplines(DataSet<N, M>& data, BoundaryConditions boundaries);
+    /// Fit each axis with the supplied endpoint conditions, defaulting to natural.
+    explicit CubicSplines(DataSet<N, M>& data,
+                          BoundaryConditions boundaries = BoundaryConditions::natural());
     /// @copydoc Interpolator::compute_coefficients
     void compute_coefficients() override;
     /// @copydoc Interpolator::compute
@@ -172,6 +171,6 @@ private:
     std::vector<std::array<double, M>> coefficients;
 };
 
-#include "tensor_splines.cc"
+#include "cubic_splines.cc"
 
 #endif // CUBICSPLINESHEADERDEF

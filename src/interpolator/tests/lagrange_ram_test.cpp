@@ -6,7 +6,7 @@
 
 static void ram_only() {
     if (std::is_constructible_v<Lagrange<>, DiskDataSet&>)
-        throw std::runtime_error("Lagrange<> accepts a DiskDataSet");
+        throw std::runtime_error("Lagrange accepts a DiskDataSet");
 }
 
 static void singleton() {

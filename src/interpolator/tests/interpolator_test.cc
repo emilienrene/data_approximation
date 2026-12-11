@@ -1,7 +1,7 @@
 #include "interpolator_test.hh"
 
 void InterpolatorTest::reference_and_dispatch() {
-    static_assert(std::is_abstract<Interpolator<>>::value, "Interpolator<> must be abstract");
+    static_assert(std::is_abstract<Interpolator<>>::value, "Interpolator must be abstract");
     bool destroyed = false;
     InterpolatorProbe probe(destroyed);
     Interpolator<>& base = probe;

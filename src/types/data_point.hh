@@ -17,6 +17,8 @@ class DataPoint : private Record<N + M> {
 public:
     /// Input key used for ordered lookup (a scalar for a single input).
     using Input = std::conditional_t<N == 1, double, std::array<double, N>>;
+    /// Output value, or the ordered tuple of all output components.
+    using Output = std::conditional_t<M == 1, double, std::array<double, M>>;
     using typename Storage::Fields;
     using Storage::num_elements;
     using Storage::validate;
@@ -59,8 +61,8 @@ public:
 
     /// @return The input coordinate or the ordered tuple of all input coordinates.
     Input x() const noexcept;
-    /// @return The output coordinate of a point with one output dimension.
-    double y() const noexcept;
+    /// @return The output value or the ordered tuple of all output components.
+    Output y() const noexcept;
 };
 
 /// Scalar sample used by the existing interpolation pipeline.

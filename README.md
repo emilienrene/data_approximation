@@ -171,6 +171,37 @@ One instantiated for SplinePolynomial reads four fields and constructs a
 coefficient record. The binary files carry the numeric fields in order, so the
 caller supplies their schema.
 
+## Multidimensional interpolation in C++
+
+`Lagrange<N, M>`, `Barycentric<N, M>`, and `CubicSplines<N, M>` implement
+`Interpolator<N, M>`. With one input, call `compute(x)`. With several inputs,
+pass an array of coordinates. The returned point contains all M outputs.
+For example, these four samples describe the surface `(x+y, x*y)`:
+
+```cpp
+using Point = DataPoint<2, 2>;
+RAMDataSet<2, 2> samples({Point({0, 0, 0, 0}), Point({0, 2, 2, 0}),
+                          Point({1, 0, 1, 0}), Point({1, 2, 3, 2})});
+CubicSplines<2, 2> spline(samples);
+auto values = spline.compute({0.5, 1.0}).y();  // {1.5, 0.5}
+```
+
+For multiple inputs, supply one sample at every combination of axis coordinates
+in lexicographic order. Each axis may have its own spacing and length. The
+polynomial methods compute cardinal weights separately on each axis and use
+their product to weight every output. Cubic splines fit the existing scalar
+solver along each axis in turn. Each grid cell stores four powers per axis
+and output, so a surface cell has 16 coefficients per output. Evaluation uses
+the precomputed coefficients of the selected cell. Spline axes need at least
+two distinct knots. Natural endpoints are the default. Passing the built-in clamped or
+not-a-knot conditions applies them on each axis and to each output. The
+dimensioned fit and evaluation live in `cubic_splines.cc`. The scalar Thomas
+solver and its disk-streaming implementation live in `scalar_cubic_splines.cc`.
+
+The multidimensional interpolators fit in RAM. The CLI, visualization and disk
+spline stream use the scalar defaults. A dataset can store scattered points,
+but fitting these tensor-product methods requires a complete Cartesian grid.
+
 ## Course references
 
 Lecture paths below are relative to `pcsc/lectures/`. Page numbers refer to

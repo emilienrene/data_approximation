@@ -7,10 +7,13 @@
 
 /* -------------------------------------------------------------------------- */
 
+void multidimensional_interpolation();
+
 //! Master test entry point for the interpolator module.
 int main(int argc, char* argv[])
 {
     return TestSupport::run(argc, argv, {
+        {"InterpolatorTest.multidimensional", multidimensional_interpolation},
         {"InterpolatorTest.reference_and_dispatch", InterpolatorTest::reference_and_dispatch},
         {"InterpolatorTest.virtual_destruction", InterpolatorTest::virtual_destruction},
         {"LagrangeTest.linear_reproduction", LagrangeTest::linear_reproduction},

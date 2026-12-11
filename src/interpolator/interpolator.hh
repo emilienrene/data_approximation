@@ -5,7 +5,7 @@
 #include "../types/data_point.hh"
 
 /** Interface for computing interpolation coefficients and evaluating an interpolant. */
-template<std::size_t N = 1, std::size_t M = 1>
+template<std::size_t Inputs = 1, std::size_t Outputs = 1>
 class Interpolator
 {
 public:
@@ -28,7 +28,7 @@ public:
      * @param x Query coordinate within the fitted knot range.
      * @return The query coordinate paired with its interpolated ordinate.
      */
-    virtual DataPoint<N, M> compute(typename DataPoint<N, M>::Input x) = 0;
+    virtual DataPoint<Inputs, Outputs> compute(typename DataPoint<Inputs, Outputs>::Input x) = 0;
 };
 
 #include "interpolator.cc"

@@ -41,9 +41,14 @@ auto DataPoint<N, M>::x() const noexcept -> Input {
 }
 
 template<std::size_t N, std::size_t M>
-double DataPoint<N, M>::y() const noexcept {
-    static_assert(M == 1, "Use output(index) for multiple outputs");
-    return data()[N];
+auto DataPoint<N, M>::y() const noexcept -> Output {
+    if constexpr (M == 1) {
+        return data()[N];
+    } else {
+        Output values;
+        std::copy_n(data() + N, M, values.begin());
+        return values;
+    }
 }
 
 #endif // DATAPOINTIMPLEMENTATIONDEF

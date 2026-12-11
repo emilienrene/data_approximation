@@ -6,7 +6,7 @@
 
 static void ram_only() {
     if (std::is_constructible_v<Barycentric<>, DiskDataSet&>)
-        throw std::runtime_error("Barycentric<> accepts a DiskDataSet");
+        throw std::runtime_error("Barycentric accepts a DiskDataSet");
 }
 
 static void large_interval() {

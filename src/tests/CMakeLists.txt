@@ -61,7 +61,7 @@ target_sources(lagrange_ram_test PRIVATE
 target_sources(disk_spline_test PRIVATE
     ${src}/basis/basis.cc
     ${src}/basis/cubic_splines_basis.cc
-    ${src}/interpolator/cubic_splines/cubic_splines.cc
+    ${src}/interpolator/cubic_splines/scalar_cubic_splines.cc
 )
 
 target_sources(dump_test PRIVATE

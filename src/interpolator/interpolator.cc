@@ -3,7 +3,7 @@
 
 #include "interpolator.hh"
 
-template<std::size_t N, std::size_t M>
-Interpolator<N, M>::~Interpolator() = default;
+template<std::size_t Inputs, std::size_t Outputs>
+Interpolator<Inputs, Outputs>::~Interpolator() = default;
 
 #endif

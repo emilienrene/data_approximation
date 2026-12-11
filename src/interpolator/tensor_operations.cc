@@ -4,6 +4,7 @@
 #include "../data_set/r_a_m_data_set.hh"
 #include <algorithm>
 #include <ostream>
+#include <memory>
 #include <stdexcept>
 
 namespace tensor_interpolation {
@@ -48,6 +49,22 @@ std::vector<std::array<double, M>> ordinates(const DataSet<N, M>& data) {
     return result;
 }
 
+// Each scalar basis borrows its axis dataset. Keep the owner with the basis
+// so copying a fit also preserves the lifetime of its knots.
+template<class Basis, std::size_t N, std::size_t M>
+auto fit_bases(const DataSet<N, M>& data) {
+    std::vector<std::pair<std::shared_ptr<RAMDataSet<>>, Basis>> result;
+    result.reserve(N);
+    for (const auto& axis : axes(data)) {
+        std::vector<ScalarDataPoint> knots;
+        knots.reserve(axis.size());
+        for (double x : axis) knots.emplace_back(x, 0);
+        auto line = std::make_shared<RAMDataSet<>>(std::move(knots));
+        result.emplace_back(line, Basis(*line));
+    }
+    return result;
+}
+
 template<std::size_t N>
 std::array<double, N> coordinates(typename DataPoint<N, 1>::Input x) {
     if constexpr (N == 1) return {x};
@@ -72,6 +89,16 @@ DataPoint<N, M> weighted_sum(const std::array<double, N>& query,
     std::copy(query.begin(), query.end(), fields.begin());
     std::copy(total.begin(), total.end(), fields.begin() + N);
     return DataPoint<N, M>(fields);
+}
+
+template<std::size_t N, std::size_t M, class Bases>
+DataPoint<N, M> evaluate(typename DataPoint<N, M>::Input x, Bases& bases,
+                          const std::vector<std::array<double, M>>& coefficients) {
+    const auto query = coordinates<N>(x);
+    std::array<std::vector<double>, N> weights;
+    for (std::size_t d = 0; d < N; ++d)
+        weights[d] = bases[d].second.evaluate_basis(query[d]);
+    return weighted_sum(query, weights, coefficients);
 }
 
 template<std::size_t N, std::size_t M>

@@ -9,6 +9,7 @@ add_executable(interpolator_tests
     lagrange_test.cc
     cubic_splines_test.cc
     barycentric_test.cc
+    multidimensional_test.cc
     interpolator_test.cc
     natural_splines_test.cc
     ${SRC}/tests/test_support.cc
@@ -21,7 +22,7 @@ add_executable(interpolator_tests
     ${SRC}/basis/lagrange_basis.cc
     ${SRC}/basis/barycentric_basis.cc
     ${SRC}/basis/cubic_splines_basis.cc
-    ${SRC}/interpolator/cubic_splines/cubic_splines.cc
+    ${SRC}/interpolator/cubic_splines/scalar_cubic_splines.cc
 )
 target_compile_features(interpolator_tests PRIVATE cxx_std_17)
 set_target_properties(interpolator_tests PROPERTIES CXX_EXTENSIONS OFF)
@@ -49,3 +50,5 @@ add_test(NAME NaturalSplinesTest.nonuniform_affine COMMAND interpolator_tests Na
 add_test(NAME NaturalSplinesTest.smoothness_and_natural_ends COMMAND interpolator_tests NaturalSplinesTest.smoothness_and_natural_ends)
 
 add_test(NAME NaturalSplinesTest.query_bounds COMMAND interpolator_tests NaturalSplinesTest.query_bounds)
+
+add_test(NAME InterpolatorTest.multidimensional COMMAND interpolator_tests InterpolatorTest.multidimensional)

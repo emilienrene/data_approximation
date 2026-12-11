@@ -1,3 +1,4 @@
+/// @file data_set/disk_data_set.hh
 #ifndef DISKDATASETHEADERDEF
 #define DISKDATASETHEADERDEF
 #include "data_set/data_set.hh"
@@ -63,6 +64,7 @@ public:
     void rewind();
 
 private:
+    /// Index of the next interval consumed by sequential reads.
     std::size_t nextInterval{};
 
     /* ------------------------------------------------------------------------ */
@@ -72,10 +74,14 @@ private:
     //! File reader for sorted sample records.
     std::unique_ptr<RecordParser<ScalarDataPoint>> reader;
     //! First file record, and selected record count.
-    std::size_t offset{}, length;
+    std::size_t offset{};
+    /// Number of records selected in this dataset view.
+    std::size_t length;
+    /// Maximum interval count per cached or streamed block.
     std::size_t chunkIntervals;
     //! Cache coordinates are relative to the selected range; streaming has its own cursor.
     mutable std::size_t cachedFirst{};
+    /// Cached knot block for indexed lookups.
     mutable std::vector<ScalarDataPoint> cachedKnots;
 };
 

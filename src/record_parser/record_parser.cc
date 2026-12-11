@@ -22,4 +22,4 @@ void RecordParser<Record>::write_records(std::ostream& output, const Record* rec
     encode(output, records, count);
 }
 
-#endif // RECORDPARSERIMPLEMENTATIONDEF
+#endif

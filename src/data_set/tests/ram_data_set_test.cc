@@ -1,6 +1,6 @@
+#include "data_set/tests/ram_data_set_test.hh"
 #include "data_set/r_a_m_data_set.hh"
 #include "tests/test_support.hh"
-
 #include "data_set/disk_data_set.hh"
 #include "streamable/spline_coefficients.hh"
 #include <type_traits>
@@ -13,7 +13,7 @@ static_assert(!std::is_base_of_v<Streamable<ScalarDataPoint>, RAMDataSet>);
 static_assert(std::is_convertible_v<DiskDataSet*, Streamable<ScalarDataPoint>*>);
 static_assert(std::is_convertible_v<SplineCoefficients*, Streamable<SplinePolynomial>*>);
 
-int main() {
+void RAMDataSetTest::run() {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const double inf = std::numeric_limits<double>::infinity();
     for (double invalid : {nan, inf, -inf}) {

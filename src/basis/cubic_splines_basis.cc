@@ -1,5 +1,4 @@
 #include "basis/cubic_splines_basis.hh"
-/* -------------------------------------------------------------------------- */
 
 std::vector<double> CubicSplinesBasis::evaluate_basis(double x)
 {
@@ -8,9 +7,7 @@ std::vector<double> CubicSplinesBasis::evaluate_basis(double x)
 
     double t = (x - x_0);
 
-    std::vector<double> basis = {1.0, t, t*t, t*t*t}; 
+    std::vector<double> basis = {1.0, t, t*t, t*t*t};
 
     return basis;
 }
-
-/* --------------------------------------------------------------------------- */

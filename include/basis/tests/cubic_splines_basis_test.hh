@@ -1,3 +1,4 @@
+/// @file basis/tests/cubic_splines_basis_test.hh
 #ifndef CUBICSPLINESBASISTESTHEADERDEF
 #define CUBICSPLINESBASISTESTHEADERDEF
 

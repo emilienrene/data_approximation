@@ -1,3 +1,4 @@
+/// @file interpolator/tests/barycentric_test.hh
 #ifndef BARYCENTRICTESTHEADERDEF
 #define BARYCENTRICTESTHEADERDEF
 
@@ -26,6 +27,9 @@ public:
 
   //! Preserve a constant for repeated queries.
   static void constant_reproduction();
+  /// Check RAM-only construction and numerical edge cases.
+  static void ram_cases();
+
 };
 
 /* -------------------------------------------------------------------------- */

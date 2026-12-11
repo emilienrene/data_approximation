@@ -77,8 +77,13 @@ public:
      */
     void execute() const;
 private:
+    /// Fit and export using an already prepared loader.
+    /// @param output Destination stream.
+    /// @param broker Loader owning the sorted input path.
     void execute(std::ostream& output, const DataLoader& broker) const;
+    /// Source file path for the pipeline.
     std::filesystem::path input;
+    /// Selection, fitting, and export settings for this run.
     PipelineOptions options;
 };
 

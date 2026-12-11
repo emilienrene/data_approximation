@@ -1,3 +1,4 @@
+/// @file record_parser/white_space_parser.hh
 #ifndef WHITESPACEPARSERHEADERDEF
 #define WHITESPACEPARSERHEADERDEF
 #include "record_parser/text_point_parser.hh"

@@ -1,3 +1,4 @@
+/// @file basis/barycentric_basis.hh
 #ifndef BARYCENTRICBASISHEADERDEF
 #define BARYCENTRICBASISHEADERDEF
 
@@ -53,6 +54,7 @@ private:
 
   //! Sample coordinates and logarithms of the absolute barycentric weights.
   std::vector<double> nodes;
+  /// Logarithmic magnitudes of the barycentric weights in knot order.
   std::vector<long double> logWeights;
 
 /* -------------------------------------------------------------------------- */

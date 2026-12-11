@@ -12,4 +12,4 @@ void TestSupport::throws(Operation operation) {
     throw std::runtime_error("Expected an exception");
 }
 
-#endif // TESTSUPPORTTEMPLATESDEF
+#endif

@@ -66,6 +66,7 @@ public:
     void rewind();
 
 private:
+    /// Index of the next interval consumed by sequential reads.
     std::size_t nextInterval{};
 
     /* ------------------------------------------------------------------------ */

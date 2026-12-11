@@ -39,7 +39,9 @@ public:
      */
     ~DataLoader() noexcept;
 
+    /// Disable copying because this object owns its temporary sorted file.
     DataLoader(const DataLoader&) = delete;
+    /// Disable copy assignment to preserve unique ownership of the sorted file.
     DataLoader& operator=(const DataLoader&) = delete;
 
     /* ------------------------------------------------------------------------ */

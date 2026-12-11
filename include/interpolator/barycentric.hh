@@ -1,3 +1,4 @@
+/// @file interpolator/barycentric.hh
 #ifndef BARYCENTRICHEADERDEF
 #define BARYCENTRICHEADERDEF
 

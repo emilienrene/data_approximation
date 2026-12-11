@@ -1,3 +1,4 @@
+/// @file record_parser/binary_parser.hh
 #ifndef BINARYPARSERHEADERDEF
 #define BINARYPARSERHEADERDEF
 #include "record_parser/record_parser.hh"
@@ -91,6 +92,10 @@ public:
     static void write_records(std::ostream& output, const Record* records, std::size_t count);
 
 private:
+    /// Encode records using this parser's native format.
+    /// @param output Destination stream.
+    /// @param records First record in the input array.
+    /// @param count Number of records to encode.
     void encode(std::ostream& output, const Record* records, std::size_t count) const override;
     /**
      * Check the requested range and seek the owned input file to first * elementBytes.
@@ -105,10 +110,15 @@ private:
      * @throws std::runtime_error If the seek fails.
      */
     void seek_records(std::size_t first, std::size_t count, std::size_t elementBytes) const;
+    /// Owned binary file stream used for sequential and indexed reads.
     mutable std::ifstream input;
+    /// Borrowed pointer to the active sequential input stream.
     std::istream *source{};
+    /// Encoded byte width of one native binary record.
     std::size_t recordBytes{};
+    /// Total indexed record count in the owned file.
     std::size_t records{};
+    /// Index of the next record consumed by sequential reads.
     std::size_t nextSample{};
 };
 

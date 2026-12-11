@@ -1,3 +1,4 @@
+/// @file record_parser/text_point_parser.hh
 #ifndef TEXTPOINTPARSERHEADERDEF
 #define TEXTPOINTPARSERHEADERDEF
 
@@ -61,15 +62,31 @@ protected:
     static void write_block(std::ostream& output, const Record* records, std::size_t count, char delimiter);
 
 private:
+    /// Encode records using this parser's native format.
+    /// @param output Destination stream.
+    /// @param records First record in the input array.
+    /// @param count Number of records to encode.
     void encode(std::ostream& output, const Record* records, std::size_t count) const override;
+    /// Decode the next nonblank line and validate its record.
+    /// @param input Source text stream.
+    /// @param lineNumber Physical line counter updated while reading.
+    /// @return Decoded record, or no value at clean end of input.
     std::optional<Record> decode(std::istream& input, std::size_t& lineNumber) const;
+    /// Number of records between stored text-file checkpoints.
     static constexpr std::size_t stride = 1024;
+    /// Owned stream used for sequential reads from a file.
     std::ifstream owned;
+    /// Independent stream used for indexed reads without moving the sequential cursor.
     mutable std::ifstream indexed;
+    /// File positions and physical line numbers for sparse record indexing.
     std::vector<std::pair<std::streampos, std::size_t>> checkpoints;
+    /// Total indexed record count in the owned file.
     std::size_t records{};
+    /// Borrowed pointer to the active sequential input stream.
     std::istream* source;
+    /// Delimiter mode used to decode and encode text records.
     Separator separator;
+    /// Physical line number reached by sequential parsing.
     std::size_t line{};
 };
 

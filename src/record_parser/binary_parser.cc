@@ -129,4 +129,4 @@ void BinaryParser<Record>::encode(std::ostream& output, const Record* records, s
     write_records(output, records, count);
 }
 
-#endif // BINARYPARSERIMPLEMENTATIONDEF
+#endif

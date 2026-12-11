@@ -1,3 +1,4 @@
+/// @file interpolator/tests/lagrange_test.hh
 #ifndef LAGRANGETESTHEADERDEF
 #define LAGRANGETESTHEADERDEF
 
@@ -23,6 +24,9 @@ public:
 
   //! Reproduce the quadratic 3x - x^2 across both nonuniform intervals.
   static void changing_coefficients();
+  /// Check RAM-only construction and numerical edge cases.
+  static void ram_cases();
+
 };
 
 /* -------------------------------------------------------------------------- */

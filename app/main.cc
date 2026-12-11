@@ -1,5 +1,3 @@
-/// @file app/main.cc
-/* -------------------------------------------------------------------------- */
 #include "pipeline.hh"
 #include <charconv>
 #include <cmath>
@@ -21,8 +19,6 @@ constexpr auto usage =
     "Defaults: natural, all knots, step 1, capacity 65536, chunk 4096, storage auto, CSV output.\n"
     "Clamped uses zero slope at both endpoints. SVG requires gnuplot.\n";
 
-/* -------------------------------------------------------------------------- */
-
 Method method(std::string_view s) {
     if (s == "natural") return Method::natural;
     if (s == "clamped") return Method::clamped;
@@ -32,16 +28,12 @@ Method method(std::string_view s) {
     throw std::invalid_argument("Choose natural, clamped, not-a-knot, lagrange or barycentric.");
 }
 
-/* -------------------------------------------------------------------------- */
-
 StorageMode storage_mode(std::string_view value) {
     if (value == "auto") return StorageMode::automatic;
     if (value == "ram") return StorageMode::ram;
     if (value == "disk") return StorageMode::disk;
     throw std::invalid_argument("Choose auto, ram or disk.");
 }
-
-/* -------------------------------------------------------------------------- */
 
 PointFormat format(std::string_view s) {
     if (s == "auto") return PointFormat::automatic;
@@ -51,16 +43,12 @@ PointFormat format(std::string_view s) {
     throw std::invalid_argument("Choose auto, csv, whitespace or binary.");
 }
 
-/* -------------------------------------------------------------------------- */
-
 OutputFormat output_format(std::string_view s) {
     if (s == "csv" || s == "values") return OutputFormat::csv;
     if (s == "dump" || s == "coefficients") return OutputFormat::coefficients;
     if (s == "svg" || s == "plot") return OutputFormat::svg;
     throw std::invalid_argument("Choose values, coefficients or plot.");
 }
-
-/* -------------------------------------------------------------------------- */
 
 double number(const std::string& token) {
     std::istringstream input(token);
@@ -70,15 +58,11 @@ double number(const std::string& token) {
     return value;
 }
 
-/* -------------------------------------------------------------------------- */
-
 double step_size(const std::string& token) {
     double value = number(token);
     if (value <= 0) throw std::invalid_argument("Step must be positive.");
     return value;
 }
-
-/* -------------------------------------------------------------------------- */
 
 std::size_t count(std::string_view token) {
     std::size_t value = 0;
@@ -89,13 +73,9 @@ std::size_t count(std::string_view token) {
     return value;
 }
 
-/* -------------------------------------------------------------------------- */
-
 Interval range(const std::string& left, const std::string& right) {
     return {{number(left), 0}, {number(right), 0}};
 }
-
-/* -------------------------------------------------------------------------- */
 
 Interval range(const std::string& value) {
     const auto first = value.find_first_not_of(" \t");
@@ -109,8 +89,6 @@ Interval range(const std::string& value) {
     return range(endpoints.substr(0, comma), endpoints.substr(comma + 1));
 }
 
-/* -------------------------------------------------------------------------- */
-
 std::size_t capacity_gb(std::string token) {
     const auto last = token.find_last_not_of(" \t");
     if (last != std::string::npos) token.erase(last + 1);
@@ -123,8 +101,6 @@ std::size_t capacity_gb(std::string token) {
         throw std::invalid_argument("RAM capacity must be positive, fit at least one point, and fit the supported size.");
     return static_cast<std::size_t>(points);
 }
-
-/* -------------------------------------------------------------------------- */
 
 PipelineOptions parse(int argc, char** argv) {
     PipelineOptions options;
@@ -173,8 +149,6 @@ PipelineOptions parse(int argc, char** argv) {
 
 template<class Parse>
 
-/* -------------------------------------------------------------------------- */
-
 auto ask(std::string_view label, Parse parse_answer) {
     for (;;) {
         std::cerr << label << ": " << std::flush;
@@ -188,8 +162,6 @@ auto ask(std::string_view label, Parse parse_answer) {
         }
     }
 }
-
-/* -------------------------------------------------------------------------- */
 
 Pipeline interactive(std::filesystem::path path) {
     if (path.empty()) {
@@ -256,15 +228,9 @@ Pipeline interactive(std::filesystem::path path) {
 }
 }
 
-/* -------------------------------------------------------------------------- */
-
-/// Run the interactive or command-line interpolation pipeline and report errors.
-/// @param argc Number of command-line arguments, including the executable name.
-/// @param argv Command-line arguments, starting with the executable name.
-/// @return Zero on success or help display; one if configuration or execution fails.
 int main(int argc, char** argv) {
 #ifdef SIGPIPE
-    // Let stream writes report a closed pipe so scoped resources can be released.
+
     std::signal(SIGPIPE, SIG_IGN);
 #endif
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
@@ -283,5 +249,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-/* -------------------------------------------------------------------------- */

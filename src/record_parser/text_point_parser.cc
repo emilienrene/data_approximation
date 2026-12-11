@@ -146,4 +146,4 @@ void TextPointParser<Record>::encode(std::ostream& output, const Record* records
     write_block(output, records, count, separator == Separator::comma ? ',' : ' ');
 }
 
-#endif // TEXTPOINTPARSERIMPLEMENTATIONDEF
+#endif

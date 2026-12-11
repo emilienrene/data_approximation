@@ -16,4 +16,4 @@ void WhiteSpaceParser<Record>::write_records(std::ostream& output, const Record*
     TextPointParser<Record>::write_block(output, records, count, ' ');
 }
 
-#endif // WHITESPACEPARSERIMPLEMENTATIONDEF
+#endif

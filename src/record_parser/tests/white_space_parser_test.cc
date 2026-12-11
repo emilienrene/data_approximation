@@ -1,9 +1,10 @@
+#include "record_parser/tests/white_space_parser_test.hh"
 #include "record_parser/white_space_parser.hh"
 #include "tests/test_support.hh"
 #include "types/spline_polynomial.hh"
 #include <sstream>
 
-int main() {
+void WhiteSpaceParserTest::run() {
     std::istringstream input("\n2\t-3\r\n");
     WhiteSpaceParser<ScalarDataPoint> concrete(input);
     RecordParser<ScalarDataPoint>& parser = concrete;

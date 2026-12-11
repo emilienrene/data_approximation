@@ -1,3 +1,4 @@
+#include "data_set/tests/disk_data_set_test.hh"
 #include "data_set/disk_data_set.hh"
 #include "data_set/r_a_m_data_set.hh"
 #include "record_parser/c_s_v_parser.hh"
@@ -20,7 +21,7 @@ public:
     }
 };
 
-int main() {
+void DiskDataSetTest::run() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
     auto csv = *tmp / "sorted.csv";
     std::ofstream(csv) << "0,0\n\n1,1\n2,4\n3,9\n";
@@ -52,7 +53,7 @@ int main() {
     disk.rewind();
     assert(stream.chunk_streamer(1).front().x() == 1);
     CountingDiskDataSet cached(path.string(), {{1,0},{4,0}}, 2);
-    // Only knots 1..4 belong to this view. The first two intervals share knot 3.
+
     assert(cached.get_point(1).x() == 2 && cached.reads == 1);
     assert(cached.lastFirst == 0 && cached.lastKnots == 3);
     assert(cached.get_point(0).y() == 1 && cached.get_point(2).y() == 9);

@@ -40,4 +40,4 @@ double DataPoint<N, M>::y() const noexcept {
     return data()[N];
 }
 
-#endif // DATAPOINTIMPLEMENTATIONDEF
+#endif

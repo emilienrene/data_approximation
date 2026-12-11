@@ -16,4 +16,4 @@ void CSVParser<Record>::write_records(std::ostream& output, const Record* record
     TextPointParser<Record>::write_block(output, records, count, ',');
 }
 
-#endif // CSVPARSERIMPLEMENTATIONDEF
+#endif

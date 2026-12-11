@@ -1,3 +1,4 @@
+#include "record_parser/tests/c_s_v_parser_test.hh"
 #include "record_parser/c_s_v_parser.hh"
 #include "tests/test_support.hh"
 #include "types/spline_polynomial.hh"
@@ -35,7 +36,7 @@ static void check_equation_blocks(const std::filesystem::path& path) {
     TestSupport::throws<std::logic_error>([&] { parser.record_count(); });
 }
 
-int main() {
+void CSVParserTest::run() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
     check_equation_blocks<CSVParser<SplineRow>>(*tmp / "rows.csv");
     check_equation_blocks<WhiteSpaceParser<SplineRow>>(*tmp / "rows.txt");

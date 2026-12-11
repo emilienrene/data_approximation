@@ -1,3 +1,4 @@
+/// @file types/spline_polynomial.hh
 #ifndef SPLINEPOLYNOMIALHEADERDEF
 #define SPLINEPOLYNOMIALHEADERDEF
 

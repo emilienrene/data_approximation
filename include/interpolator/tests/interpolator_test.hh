@@ -1,3 +1,4 @@
+/// @file interpolator/tests/interpolator_test.hh
 #ifndef INTERPOLATORTESTHEADERDEF
 #define INTERPOLATORTESTHEADERDEF
 
@@ -36,6 +37,7 @@ public:
 static_assert(std::is_abstract_v<EvaluationOnlyProbe>,
               "An interpolator must implement compute_coefficients");
 
+/// Minimal interpolator for checking interface dispatch and destruction.
 class InterpolatorProbe : public Interpolator
 {
 
@@ -73,10 +75,13 @@ public:
   /* ------------------------------------------------------------------------ */
 
 private:
+    /// Borrowed flag set by the test probe destructor.
     bool& destroyed;
+    /// Fixed value returned by the test probe.
     double value{};
 };
 
+/// Tests for interpolator interface dispatch and virtual destruction.
 class InterpolatorTest
 {
 

@@ -1,3 +1,4 @@
+/// @file export/export.hh
 #ifndef EXPORTHEADERDEF
 #define EXPORTHEADERDEF
 #include "interpolator/interpolator.hh"
@@ -32,8 +33,11 @@ protected:
     void for_each_sample(const std::function<void(ScalarDataPoint)>& consume,
                          std::optional<Interval> selection = std::nullopt) const;
 private:
+    /// Borrowed fit evaluated during export.
     Interpolator& interpolator;
+    /// Inclusive output sampling range.
     Interval bounds;
+    /// Positive spacing between output samples.
     double step;
 };
 

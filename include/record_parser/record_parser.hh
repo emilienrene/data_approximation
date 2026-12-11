@@ -1,3 +1,4 @@
+/// @file record_parser/record_parser.hh
 #ifndef RECORDPARSERHEADERDEF
 #define RECORDPARSERHEADERDEF
 
@@ -58,6 +59,10 @@ public:
     void write_records(std::ostream& output, const Record* records, std::size_t count) const;
 
 private:
+    /// Encode records using this parser's native format.
+    /// @param output Destination stream.
+    /// @param records First record in the input array.
+    /// @param count Number of records to encode.
     virtual void encode(std::ostream& output, const Record* records, std::size_t count) const = 0;
 };
 

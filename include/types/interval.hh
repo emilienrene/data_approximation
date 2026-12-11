@@ -1,3 +1,4 @@
+/// @file types/interval.hh
 #ifndef INTERVALHEADERDEF
 #define INTERVALHEADERDEF
 
@@ -21,7 +22,9 @@ public:
     ScalarDataPoint rightBound() const noexcept;
 
 private:
+    /// Left endpoint of the ordered interval.
     ScalarDataPoint leftEndpoint;
+    /// Right endpoint of the ordered interval.
     ScalarDataPoint rightEndpoint;
 };
 

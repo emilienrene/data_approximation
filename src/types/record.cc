@@ -13,4 +13,4 @@ void Record<N>::validate() const {
     })) throw std::invalid_argument("Record fields must be finite");
 }
 
-#endif // RECORDIMPLEMENTATIONDEF
+#endif

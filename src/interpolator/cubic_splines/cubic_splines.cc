@@ -351,6 +351,7 @@ std::function<ScalarDataPoint(double)> CubicSplines::ordered_evaluator(double fi
     return [this, index = index, last = dataSet.size() - 1, left = dataSet.get_point(index),
             right = dataSet.get_point(index + 1), previous = firstX](double x) mutable -> ScalarDataPoint {
         if (!std::isfinite(x) || x < previous)
+            throw std::invalid_argument("Ordered queries must be finite and nondecreasing");
         previous = x;
         while (x > right.x() && index + 1 < last) {
             ++index;

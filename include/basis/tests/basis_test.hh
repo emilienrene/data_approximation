@@ -1,3 +1,4 @@
+/// @file basis/tests/basis_test.hh
 #ifndef BASISTESTHEADERDEF
 #define BASISTESTHEADERDEF
 
@@ -50,9 +51,11 @@ public:
   /* ------------------------------------------------------------------------ */
 
 private:
+    /// Borrowed flag set by the test probe destructor.
     bool& destroyed;
 };
 
+/// Tests for basis reference ownership, virtual dispatch, and destruction.
 class BasisTest
 {
 

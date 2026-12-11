@@ -1,3 +1,4 @@
+#include "tests/data_loader_test.hh"
 #include "data_loader.hh"
 #include "data_set/disk_data_set.hh"
 #include "streamable/temporary_directory.hh"
@@ -5,7 +6,7 @@
 #include <fstream>
 #include <iterator>
 
-int main() {
+void DataLoaderTest::run() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
     auto csv = *tmp / "points.csv";
     const std::string original = "2,4\n\n0,0\n3,9\n1,1\n";

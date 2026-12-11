@@ -1,8 +1,9 @@
+#include "streamable/tests/spline_coefficients_test.hh"
 #include "streamable/spline_coefficients.hh"
 #include "streamable/temporary_directory.hh"
 #include "tests/test_support.hh"
 
-int main() {
+void SplineCoefficientsTest::run() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
     auto path = *tmp / "coefficients.bin";
     SplinePolynomial values[] = {SplinePolynomial{{1,2,3,4}}, SplinePolynomial{{5,6,7,8}}};

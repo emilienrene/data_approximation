@@ -1,3 +1,4 @@
+/// @file interpolator/cubic_splines/cubic_splines.hh
 #ifndef CUBICSPLINESHEADERDEF
 #define CUBICSPLINESHEADERDEF
 
@@ -132,15 +133,26 @@ public:
     static BoundaryRule not_a_knot();
 
 private:
+    /// Evaluate the cached polynomial for an interval, loading its disk block if needed.
+    /// @param x Query coordinate, including endpoint extrapolation.
+    /// @param left Index of the interval's left knot.
+    /// @param knot Left knot defining the local polynomial origin.
+    /// @return Query coordinate and evaluated ordinate.
     ScalarDataPoint evaluate_interval(double x, std::size_t left, ScalarDataPoint knot);
 
     /* Members */
+    /// Borrowed dataset supplying the fitted knots.
     DataSet& dataSet;
+    /// Endpoint rules used to assemble the spline system.
     BoundaryConditions boundaries;
+    /// Maximum interval count per cached or streamed block.
     std::size_t chunkIntervals;
     // All intervals for a RAM fit, or one aligned coefficient block for a disk fit.
+    /// All RAM coefficients or the current aligned block of disk coefficients.
     std::vector<SplinePolynomial> polynomials;
+    /// Global interval index of the first cached polynomial.
     std::size_t firstPolynomial{};
+    /// Reader owning the disk-backed spline coefficients, when streaming.
     std::unique_ptr<SplineCoefficients> file;
 };
 

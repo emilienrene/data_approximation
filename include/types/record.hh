@@ -1,3 +1,4 @@
+/// @file types/record.hh
 #ifndef RECORDHEADERDEF
 #define RECORDHEADERDEF
 
@@ -23,6 +24,7 @@ public:
     /// Number of doubles exposed by data().
     static constexpr std::size_t num_elements = N;
 
+    /// Destroy a record through the validation interface.
     virtual ~Record() = default;
 
     /// @return Read-only pointer to num_elements consecutive doubles in file order.

@@ -1,3 +1,4 @@
+/// @file basis/basis.hh
 #ifndef BASISHEADERDEF
 #define BASISHEADERDEF
 

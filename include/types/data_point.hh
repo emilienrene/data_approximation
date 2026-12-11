@@ -1,3 +1,4 @@
+/// @file types/data_point.hh
 #ifndef DATAPOINTHEADERDEF
 #define DATAPOINTHEADERDEF
 
@@ -12,6 +13,7 @@
 template<std::size_t N, std::size_t M>
 class DataPoint : private Record<N + M> {
     static_assert(N > 0 && M > 0, "Both point dimensions must be positive");
+    /// Fixed-width storage for input and output coordinates.
     using Storage = Record<N + M>;
 
 public:

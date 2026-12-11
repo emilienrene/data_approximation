@@ -1,3 +1,4 @@
+#include "record_parser/tests/binary_parser_test.hh"
 #include "record_parser/binary_parser.hh"
 #include "tests/test_support.hh"
 #include "types/spline_polynomial.hh"
@@ -7,6 +8,8 @@
 #include <sstream>
 #include <limits>
 #include <type_traits>
+#include "streamable/temporary_directory.hh"
+#include <utility>
 
 namespace {
 class PositiveRecord : public Record<1> {
@@ -20,7 +23,7 @@ public:
 };
 }
 
-int main() {
+void BinaryParserTest::run() {
     static_assert(std::is_same_v<decltype(std::declval<SplineRow&>().data()), const double*>);
     std::istringstream signedFields("1\n-1\n");
     CSVParser<PositiveRecord> positive(signedFields);
@@ -76,4 +79,42 @@ int main() {
         TestSupport::throws<std::out_of_range>([&] { point->input(2); });
         TestSupport::throws<std::out_of_range>([&] { point->output(3); });
     }
+}
+
+
+void BinaryParserTest::records() {
+    static_assert(std::is_same_v<decltype(std::declval<ScalarDataPoint&>().data()), const double*>);
+    static_assert(!std::is_convertible_v<ScalarDataPoint*, Record<2>*>);
+    ScalarDataPoint::Fields coordinates{5, 6};
+    ScalarDataPoint constructed(coordinates);
+    coordinates[0] = std::numeric_limits<double>::quiet_NaN();
+    assert(constructed.x() == 5 && constructed.y() == 6);
+    TestSupport::throws<std::invalid_argument>([&] { ScalarDataPoint invalidPoint(coordinates); });
+
+    auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
+    auto path = *tmp / "records.bin";
+    TestSupport::throws<std::runtime_error>([&] { BinaryParser<ScalarDataPoint> reader(path, sizeof(double)); });
+    std::ofstream(path, std::ios::binary).put('x');
+    TestSupport::throws<std::runtime_error>([&] { BinaryParser<ScalarDataPoint> reader(path, sizeof(double)); });
+    double points[][2] = {{0, 3}, {1, 4}};
+    std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(points), sizeof(points));
+    BinaryParser<ScalarDataPoint> reader(path);
+    assert(reader.record_count() == 2);
+    ScalarDataPoint point;
+    reader.read_records(1, 1, &point);
+    assert(point.y() == 4 && reader.readNext()->y() == 3);
+    TestSupport::throws<std::out_of_range>([&] { reader.read_records(2, 1, &point); });
+    BinaryParser<ScalarDataPoint> wrongWidth(path, sizeof(double));
+    TestSupport::throws<std::invalid_argument>([&] { wrongWidth.read_records(0, 1, &point); });
+    auto corrupt = *tmp / "invalid.bin";
+    double invalid[] = {1, std::numeric_limits<double>::quiet_NaN()};
+    std::ofstream(corrupt, std::ios::binary).write(reinterpret_cast<const char*>(invalid), sizeof(invalid));
+    BinaryParser<ScalarDataPoint> bad(corrupt);
+    TestSupport::throws<std::invalid_argument>([&] { bad.read_records(0, 1, &point); });
+    assert(point.x() == 1 && point.y() == 4);
+    TestSupport::throws<std::invalid_argument>([&] { bad.readNext(); });
+    std::istringstream empty;
+    reader.begin(empty);
+    assert(!reader.readNext());
+    TestSupport::throws<std::logic_error>([&] { reader.read_records(0, 1, &point); });
 }

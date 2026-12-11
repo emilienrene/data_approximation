@@ -1,3 +1,4 @@
+/// @file types/spline_row.hh
 #ifndef SPLINEROWHEADERDEF
 #define SPLINEROWHEADERDEF
 

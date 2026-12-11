@@ -4,7 +4,7 @@ MATH-458 C++/OOP project (EPFL): interpolate one-dimensional data, evaluate poin
 
 ## Build
 
-Requirements: **CMake 3.20+** (for the commands below), a **C++17 compiler**, and a build tool (Make or Ninja). **Gnuplot** is optional for SVG plots; **Doxygen** is optional for API documentation. These executables must be on `PATH`.
+Requirements: **CMake 3.20+** (for the commands below), a **C++17 compiler**, and a build tool (Make or Ninja). **Python 3** runs the CLI tests (standard library only). **Gnuplot** enables SVG plots; **Doxygen** generates HTML documentation; **Graphviz** (`dot`) adds graphical class hierarchies. These executables must be on `PATH`.
 
 Run from the project root (commands below use a Unix shell):
 
@@ -18,7 +18,7 @@ cmake --build build --parallel
 
 `CLI → DataLoader → DataSet → Interpolator → Export`
 
-The loader parses the input, sorts samples by x, and publishes a binary sidecar. The pipeline selects the input knots, constructs the fit in RAM or using disk chunks, then evaluates and exports the requested output. Headers are in `include/`, implementations in `src/`, and the CLI in `app/main.cc`.
+The loader parses the input, sorts samples by x, and creates a temporary binary sidecar that is removed when the loader is destroyed. The pipeline selects the input knots, constructs the fit in RAM or using disk chunks, then evaluates and exports the requested output. Headers are in `include/`, implementations in `src/`, and the CLI in `app/main.cc`.
 
 Create a small, deliberately unsorted quadratic dataset:
 
@@ -85,32 +85,61 @@ Outputs are `build/demo/points.coefficients.csv` and `build/demo/points.svg`; op
 
 Spline coefficient rows are `x_left,x_right,a,b,c,d`, representing `a + b*t + c*t² + d*t³`, with `t = x - x_left`. CSV preserves every evaluation; plotting reduces dense samples for display resolution before Gnuplot renders the SVG.
 
-Run all registered tests, including the CLI integration checks:
+Tests use one C++ test class per tested class and one `main.cc` per module. There are no test-folder CMake or README files; the root CMake file builds seven module executables and registers one Python CLI test class. Run everything:
 
 ```sh
 ctest --test-dir build --output-on-failure
 ```
 
+Or run test programs directly:
+
+```sh
+./build/basis_tests
+./build/interpolator_tests
+./build/data_set_tests
+./build/record_parser_tests
+./build/streamable_tests
+./build/export_tests
+./build/data_loader_tests
+python3 src/tests/cli_test.py ./build/main
+```
+
+Each C++ runner prints every case and accepts an optional case name, e.g.
+`./build/interpolator_tests CubicSplinesTest.streaming`. Assertions stay enabled
+in Release builds too. SVG tests explicitly skip when Gnuplot is unavailable.
+Use `-DBUILD_TESTING=OFF` to build only the application without Python.
+
 See [design notes](docs/design-notes.md) for the class hierarchy and course references. Tests live in module `tests/` directories, with shared support in `src/tests/`. The code uses inheritance and virtual interfaces, templates, exceptions, and RAII/smart pointers for resource ownership.
 
 ## API documentation
 
-With Doxygen installed, reconfigure so CMake discovers it:
+Install the documentation tools, then reconfigure so CMake detects them:
+
+```sh
+# macOS (Homebrew)
+brew install doxygen graphviz
+# Debian/Ubuntu alternative
+sudo apt install doxygen graphviz
+```
+
+Graphviz supplies `dot`, required for the [graphical hierarchy and relationship diagrams](https://www.doxygen.nl/manual/diagrams.html).
+Without it, HTML and a textual hierarchy still build; CMake reports the missing tool.
+LaTeX is not required because this project generates HTML only. To build the docs:
 
 ```sh
 cmake -S . -B build
 cmake --build build --target docs
 ```
 
-Open `build/docs/html/index.html` in a browser; `hierarchy.html` contains the class hierarchy. The `docs` target is available only when Doxygen is found.
+Open `build/docs/html/index.html` in a browser; `hierarchy.html` contains the class hierarchy. The `docs` target is available only when Doxygen is found. Header documentation, including private methods and test classes, is checked with warnings treated as errors. Implementation `.cc` files contain no comments.
 
 ## Limitations, TODOs and perspectives
 
 - Generic record parsers and dimension-parameterized points are implemented; the interpolation pipeline remains scalar and file-based. Multidimensional interpolation and a live/network adapter remain future work. A finite input stream must end before spline backward substitution can finalize coefficients.
 - Add user-specified clamped slopes to the CLI; periodic boundaries need a different system solver.
 - Benchmark runtime, peak RAM, and disk usage across chunk sizes on large datasets. High-degree global polynomial interpolation may oscillate.
-- Native binary records require compatible machine representations. Each load retains a new `*.sorted*.bin` sidecar beside the input; solver scratch files are cleaned automatically. Sidecar reuse/cleanup could be improved.
+- Native binary records require compatible machine representations. The loader removes its `*.sorted*.bin` sidecar on destruction, and solver scratch files are cleaned automatically. Forced termination can still leave temporary files.
 
 ## AI assistance
 
-OpenAI Codex assisted with architecture, implementation, integration, tests, and documentation. AI-assisted changes should also be identified in the corresponding commit messages, as required by the course.
+OpenAI Codex assisted with implementation. The class hierarchy and overall architecture were designed by the project team.

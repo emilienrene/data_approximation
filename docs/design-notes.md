@@ -128,7 +128,7 @@ the PDF pages unless marked as printed pages.
 | [Pipeline owners](../src/pipeline.cc) and [scratch owner](../include/streamable/temporary_directory.hh) | Week 7, `advanced_features.pdf`, smart pointers, pp. 19–24, and `exceptions.pdf`. Automatic object destruction releases owned resources on scope exit and during exception unwinding. |
 | [Lagrange and barycentric basis](../src/basis) | The project brief, p. 7, asks for two evaluations of the same global polynomial. Quarteroni and Saleri, [Scientific Computing with MATLAB and Octave](docs/3-540-32613-8.pdf), printed p. 76, Eq. (3.4), gives the cardinal-basis sum. Barycentric evaluation reuses weights computed from the same knots. |
 | [Spline solver](../src/interpolator/cubic_splines/cubic_splines.cc) | Quarteroni and Saleri, §3.3, printed pp. 88–90, Eq. (3.20) and Program 3.1. Matching endpoint values and first and second derivatives gives the curvature system. Local rules supply the two end equations. The disk-backed passes apply elimination and substitution to that system in blocks. |
-| [Build, tests and docs](CMakeLists.txt) and [plotting](../src/export/visualizer/g_n_u_plot.cc) | Week 2, `make-system-and-cmake.pdf`; week 10, `advanced_cmake.pdf`, p. 14, and `doxygen.pdf`, pp. 6–8 and 13. CTest registers the tests and Doxygen builds the API reference. Week 11, `gnuplot.pdf`, p. 7, shows scripted plotting through gnuplot-iostream. The project invokes the gnuplot executable with a generated script. |
+| [Build, tests and docs](../CMakeLists.txt) and [plotting](../src/export/visualizer/g_n_u_plot.cc) | Week 2, `make-system-and-cmake.pdf`; week 10, `advanced_cmake.pdf`, p. 14, and `doxygen.pdf`, pp. 6–8 and 13. CTest registers the tests and Doxygen builds the API reference. Week 11, `gnuplot.pdf`, p. 7, shows scripted plotting through gnuplot-iostream. The project invokes the gnuplot executable with a generated script. |
 
 The course gives the numerical and C++ building blocks. External sorting, the
 one-block cache, streaming spline storage, and staged export are project
@@ -162,7 +162,7 @@ design decisions.
    bytes already sent to stdout cannot be recalled. On POSIX a closed stdout
    pipe is reported as a write error, allowing scope cleanup.
 
-A sorted sidecar is a persistent preprocessing result, including when a
+Each loader owns its sorted sidecar and removes it on destruction, including when a
 later fit or export fails. Each run uses a new name. Named exports reserve
 the loader's sidecar naming pattern. Cleanup uses best-effort filesystem
 removal during destruction. Forced termination or an OS removal failure can

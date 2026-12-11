@@ -1,3 +1,4 @@
+/// @file streamable/streamable.hh
 #ifndef STREAMABLEHEADERDEF
 #define STREAMABLEHEADERDEF
 #include <cstddef>

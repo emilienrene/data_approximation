@@ -1,3 +1,4 @@
+/// @file tests/test_support.hh
 #ifndef TESTSUPPORTHEADERDEF
 #define TESTSUPPORTHEADERDEF
 

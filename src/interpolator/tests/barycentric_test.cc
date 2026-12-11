@@ -1,4 +1,9 @@
 #include "interpolator/tests/barycentric_test.hh"
+#include "data_set/disk_data_set.hh"
+#include "data_set/r_a_m_data_set.hh"
+#include "interpolator/barycentric.hh"
+#include "tests/test_support.hh"
+#include <type_traits>
 
 void BarycentricTest::polynomial_reproduction() {
     RAMDataSet data({{-1, 2}, {0, 1}, {2, 5}, {4, 57}});
@@ -27,3 +32,22 @@ void BarycentricTest::constant_reproduction() {
         TestSupport::near(interpolation.compute(x).y(), 7);
     }
 }
+
+
+static void ram_only() {
+    if (std::is_constructible_v<Barycentric, DiskDataSet&>)
+        throw std::runtime_error("Barycentric accepts a DiskDataSet");
+}
+
+static void large_interval() {
+    std::vector<ScalarDataPoint> points;
+    for (int i = 0; i < 600; ++i) points.push_back({double(i), double(2*i+1)});
+    RAMDataSet data(std::move(points));
+    Barycentric global(data);
+    for (double x : {299.25, 299.75})
+        TestSupport::near(global.compute(x).y(), 2*x+1, 1e-11);
+    global.compute_coefficients();
+    TestSupport::near(global.compute(300.5).y(), 602, 1e-11);
+}
+
+void BarycentricTest::ram_cases() { ram_only(); large_interval(); }

@@ -1,13 +1,9 @@
-/// @file src/tests/data_loader_test.cpp
-/* -------------------------------------------------------------------------- */
 #include "data_loader.hh"
 #include "data_set/disk_data_set.hh"
 #include "streamable/temporary_directory.hh"
 #include "tests/test_support.hh"
 #include <fstream>
 #include <iterator>
-
-/* -------------------------------------------------------------------------- */
 
 int main() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
@@ -42,5 +38,3 @@ int main() {
     std::ofstream(text) << "1 2 unexpected\n";
     TestSupport::throws<std::runtime_error>([&] { DataLoader malformed(text); });
 }
-
-/* -------------------------------------------------------------------------- */

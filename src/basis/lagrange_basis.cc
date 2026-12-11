@@ -1,9 +1,5 @@
-/// @file src/basis/lagrange_basis.cc
-/* -------------------------------------------------------------------------- */
 #include "basis/lagrange_basis.hh"
 #include <stdexcept>
-
-/* -------------------------------------------------------------------------- */
 
 std::vector<double> LagrangeBasis::evaluate_basis(double x) {
     const auto bounds = dataSet.get_bounds();
@@ -30,5 +26,3 @@ std::vector<double> LagrangeBasis::evaluate_basis(double x) {
     }
     return values;
 }
-
-/* -------------------------------------------------------------------------- */

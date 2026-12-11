@@ -1,13 +1,12 @@
-/// @file src/basis/tests/main.cpp
 /* -------------------------------------------------------------------------- */
 #include "basis/tests/basis_test.hh"
 #include "basis/tests/lagrange_basis_test.hh"
 #include "basis/tests/barycentric_basis_test.hh"
 #include "basis/tests/cubic_splines_basis_test.hh"
-//! Master test entry point for the basis module.
 
 /* -------------------------------------------------------------------------- */
 
+//! Master test entry point for the basis module.
 int main(int argc, char* argv[])
 {
     return TestSupport::run(argc, argv, {

@@ -1,6 +1,6 @@
-/// @file include/basis/tests/basis_test.hh
 #ifndef BASISTESTHEADERDEF
 #define BASISTESTHEADERDEF
+
 /* -------------------------------------------------------------------------- */
 #include "tests/test_dataset.hh"
 #include "tests/test_support.hh"
@@ -17,28 +17,37 @@
 class BasisProbe : public Basis
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
-    /// Construct a probe for dispatch and lifetime tests.
-    /// @param data Borrowed fixture.
-    /// @param[out] destroyed Flag set on destruction.
+    /**
+     * Construct a probe for dispatch and lifetime tests.
+     *
+     * @param data Borrowed fixture.
+     * @param[out] destroyed Flag set on destruction.
+     */
     BasisProbe(DataSet& data, bool& destroyed);
     /// Set the destruction flag.
     ~BasisProbe() override;
-    /// Evaluate the probe function.
-    /// @param x Test coordinate.
-    /// @return A single weight equal to the first ordinate plus x.
+    /**
+     * Evaluate the probe function.
+     *
+     * @param x Test coordinate.
+     * @return A single weight equal to the first ordinate plus x.
+     */
     std::vector<double> evaluate_basis(double x) override;
-    /// Expose the borrowed dataset for identity checks.
-    /// @return Address of the dataset passed at construction.
+    /**
+     * Expose the borrowed dataset for identity checks.
+     *
+     * @return Address of the dataset passed at construction.
+     */
     const DataSet* dataset_address() const;
 
-    /* ------------------------------------------------------------------------ */
-    /* Members                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Members                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 private:
     bool& destroyed;
@@ -47,9 +56,9 @@ private:
 class BasisTest
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
   //! Keep the original dataset and dispatch through the base interface.
@@ -58,5 +67,6 @@ public:
   //! Destroy a derived basis safely through a base pointer.
   static void virtual_destruction();
 };
+
 /* -------------------------------------------------------------------------- */
 #endif //BASISTESTHEADERDEF

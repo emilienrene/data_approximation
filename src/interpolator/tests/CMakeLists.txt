@@ -13,14 +13,11 @@ add_executable(interpolator_tests
     natural_splines_test.cc
     ${SRC}/tests/test_support.cc
     ${SRC}/tests/test_dataset.cc
-    ${SRC}/point_parser/point_parser.cc
-    ${SRC}/point_parser/binary_parser.cc
     ${SRC}/data_set/r_a_m_data_set.cc
     ${SRC}/streamable/streamable.cc
     ${SRC}/streamable/spline_coefficients.cc
     ${SRC}/streamable/temporary_directory.cc
     ${SRC}/data_set/disk_data_set.cc
-    ${SRC}/types/data_point.cc
     ${SRC}/types/interval.cc
     ${SRC}/data_set/data_set.cc
     ${SRC}/basis/basis.cc
@@ -31,9 +28,7 @@ add_executable(interpolator_tests
     ${SRC}/interpolator/lagrange.cc
     ${SRC}/interpolator/barycentric.cc
     ${SRC}/interpolator/cubic_splines/cubic_splines.cc
-    ${SRC}/interpolator/cubic_splines/streamable_cubic_splines.cc
 )
-target_include_directories(interpolator_tests PRIVATE "${SRC}/../include")
 target_compile_features(interpolator_tests PRIVATE cxx_std_17)
 set_target_properties(interpolator_tests PROPERTIES CXX_EXTENSIONS OFF)
 

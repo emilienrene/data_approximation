@@ -1,6 +1,6 @@
-/// @file include/interpolator/barycentric.hh
 #ifndef BARYCENTRICHEADERDEF
 #define BARYCENTRICHEADERDEF
+
 /* -------------------------------------------------------------------------- */
 #include "types/data_point.hh"
 #include "interpolator/interpolator.hh"
@@ -16,16 +16,19 @@
 class Barycentric : public Interpolator
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                   */
+  /* ------------------------------------------------------------------------ */
 
 public:
   /// @copydoc Interpolator::compute
-  DataPoint compute(double x) override;
+  ScalarDataPoint compute(double x) override;
 
-  /// Fit the global interpolating polynomial through the supplied knots.
-  /// @param data Borrowed RAM dataset that must outlive the interpolator.
+  /**
+   * Fit the global interpolating polynomial through the supplied knots.
+   *
+   * @param data Borrowed RAM dataset that must outlive the interpolator.
+   */
   explicit Barycentric(RAMDataSet& data);
 
   //! Method which collects sample y-values in increasing x order
@@ -33,9 +36,9 @@ public:
     /// @copydoc Interpolator::write_coefficients
     void write_coefficients(std::ostream& output) const override;
 
-    /* ------------------------------------------------------------------------ */
-    /* Members                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Members                                                                   */
+  /* ------------------------------------------------------------------------ */
 
 private:
   //! Dataset supplying the samples used for interpolation.
@@ -47,5 +50,6 @@ private:
   std::vector<double> coefficients;
 
 };
+
 /* -------------------------------------------------------------------------- */
 #endif //BARYCENTRICHEADERDEF

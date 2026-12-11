@@ -1,12 +1,8 @@
-/// @file src/export/dump.cc
-/* -------------------------------------------------------------------------- */
 #include "export/dump.hh"
 #include <limits>
 #include <ostream>
 #include <sstream>
 #include <stdexcept>
-
-/* -------------------------------------------------------------------------- */
 
 void Dump::write(std::ostream& output) const {
     constexpr std::size_t batchSize = 1024;
@@ -27,7 +23,7 @@ void Dump::write(std::ostream& output) const {
         rows = 0;
     };
 
-    for_each_sample([&](DataPoint point) {
+    for_each_sample([&](ScalarDataPoint point) {
         if (!(batch << point.x() << ',' << point.y() << '\n'))
             throw std::runtime_error("Could not format interpolated point");
         if (++rows == batchSize) write_batch();
@@ -36,12 +32,8 @@ void Dump::write(std::ostream& output) const {
     if (!output.flush()) throw std::runtime_error("Could not flush interpolated points");
 }
 
-/* -------------------------------------------------------------------------- */
-
 void Dump::write_coefficients(const Interpolator& fit, std::ostream& output) {
     output.precision(std::numeric_limits<long double>::max_digits10);
     fit.write_coefficients(output);
     if (!output.flush()) throw std::runtime_error("Could not write fitted coefficients");
 }
-
-/* -------------------------------------------------------------------------- */

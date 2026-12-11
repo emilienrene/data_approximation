@@ -1,8 +1,4 @@
-/// @file src/tests/test_dataset.cc
-/* -------------------------------------------------------------------------- */
 #include "tests/test_dataset.hh"
-
-/* -------------------------------------------------------------------------- */
 
 Interval TestDataSet::get_sample_interval(double x) const {
     if (samples.size() < 2 || x < samples.front().x() || x > samples.back().x()) {
@@ -16,24 +12,14 @@ Interval TestDataSet::get_sample_interval(double x) const {
     throw std::out_of_range("Test query has no sample interval.");
 }
 
-/* -------------------------------------------------------------------------- */
-
-TestDataSet::TestDataSet(std::initializer_list<DataPoint> points)
+TestDataSet::TestDataSet(std::initializer_list<ScalarDataPoint> points)
     : samples(points) {}
-
-/* -------------------------------------------------------------------------- */
 
 std::size_t TestDataSet::size() const { return samples.size(); }
 
-/* -------------------------------------------------------------------------- */
-
-DataPoint TestDataSet::get_point(std::size_t index) const { return samples.at(index); }
-
-/* -------------------------------------------------------------------------- */
+ScalarDataPoint TestDataSet::get_point(std::size_t index) const { return samples.at(index); }
 
 Interval TestDataSet::get_bounds() const { return Interval{samples.front(), samples.back()}; }
-
-/* -------------------------------------------------------------------------- */
 
 std::size_t TestDataSet::interval_index(double x) const {
     return DataSet::interval_index(x);
@@ -43,4 +29,6 @@ std::pair<std::size_t, std::size_t> TestDataSet::sample_indices(Interval range) 
     return DataSet::sample_indices(range);
 }
 
-/* -------------------------------------------------------------------------- */
+std::vector<ScalarDataPoint> TestDataSet::read_intervals(std::size_t first, std::size_t count) const {
+    return DataSet::read_intervals(first, count);
+}

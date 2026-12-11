@@ -1,2 +1,4 @@
 /build/
-examples/*
+.DS_Store
+*.sorted.bin
+*.sorted.*.bin

@@ -1,14 +1,13 @@
-/// @file src/interpolator/tests/main.cpp
 /* -------------------------------------------------------------------------- */
 #include "interpolator/tests/interpolator_test.hh"
 #include "interpolator/tests/lagrange_test.hh"
 #include "interpolator/tests/barycentric_test.hh"
 #include "interpolator/tests/cubic_splines_test.hh"
 #include "interpolator/tests/natural_splines_test.hh"
-//! Master test entry point for the interpolator module.
 
 /* -------------------------------------------------------------------------- */
 
+//! Master test entry point for the interpolator module.
 int main(int argc, char* argv[])
 {
     return TestSupport::run(argc, argv, {

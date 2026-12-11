@@ -12,7 +12,6 @@ add_executable(basis_tests
     barycentric_basis_test.cc
     ${SRC}/tests/test_support.cc
     ${SRC}/tests/test_dataset.cc
-    ${SRC}/types/data_point.cc
     ${SRC}/types/interval.cc
     ${SRC}/data_set/data_set.cc
     ${SRC}/basis/basis.cc
@@ -20,7 +19,6 @@ add_executable(basis_tests
     ${SRC}/basis/barycentric_basis.cc
     ${SRC}/basis/cubic_splines_basis.cc
 )
-target_include_directories(basis_tests PRIVATE "${SRC}/../include")
 target_compile_features(basis_tests PRIVATE cxx_std_17)
 set_target_properties(basis_tests PROPERTIES CXX_EXTENSIONS OFF)
 

@@ -1,6 +1,6 @@
-/// @file include/interpolator/tests/lagrange_test.hh
 #ifndef LAGRANGETESTHEADERDEF
 #define LAGRANGETESTHEADERDEF
+
 /* -------------------------------------------------------------------------- */
 #include "tests/test_dataset.hh"
 #include "tests/test_support.hh"
@@ -13,9 +13,9 @@
 class LagrangeTest
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
   //! Reproduce an affine function on nonuniform intervals.
@@ -24,5 +24,6 @@ public:
   //! Reproduce the quadratic 3x - x^2 across both nonuniform intervals.
   static void changing_coefficients();
 };
+
 /* -------------------------------------------------------------------------- */
 #endif //LAGRANGETESTHEADERDEF

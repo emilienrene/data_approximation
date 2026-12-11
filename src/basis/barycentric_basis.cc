@@ -1,18 +1,12 @@
-/// @file src/basis/barycentric_basis.cc
-/* -------------------------------------------------------------------------- */
 #include "basis/barycentric_basis.hh"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
-/* -------------------------------------------------------------------------- */
-
 BarycentricBasis::BarycentricBasis(DataSet& data)
     : Basis(data) {
     compute_weights();
 }
-
-/* -------------------------------------------------------------------------- */
 
 void BarycentricBasis::compute_weights() {
     if (!dataSet.size()) throw std::invalid_argument("Barycentric interpolation requires a sample");
@@ -29,8 +23,6 @@ void BarycentricBasis::compute_weights() {
     nodes.swap(coordinates);
     logWeights.swap(logs);
 }
-
-/* -------------------------------------------------------------------------- */
 
 std::vector<double> BarycentricBasis::evaluate_basis(double x) {
     if (!(nodes.front() <= x && x <= nodes.back()))
@@ -57,8 +49,4 @@ std::vector<double> BarycentricBasis::evaluate_basis(double x) {
     return values;
 }
 
-/* -------------------------------------------------------------------------- */
-
 long double BarycentricBasis::log_weight(std::size_t i) const { return logWeights.at(i); }
-
-/* -------------------------------------------------------------------------- */

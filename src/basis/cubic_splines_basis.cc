@@ -1,7 +1,4 @@
-/// @file src/basis/cubic_splines_basis.cc
-/* -------------------------------------------------------------------------- */
 #include "basis/cubic_splines_basis.hh"
-
 /* -------------------------------------------------------------------------- */
 
 std::vector<double> CubicSplinesBasis::evaluate_basis(double x)
@@ -16,4 +13,4 @@ std::vector<double> CubicSplinesBasis::evaluate_basis(double x)
     return basis;
 }
 
-/* -------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------- */

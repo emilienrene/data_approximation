@@ -1,15 +1,10 @@
-/// @file src/streamable/spline_coefficients.cc
-/* -------------------------------------------------------------------------- */
 #include "streamable/spline_coefficients.hh"
+#include <utility>
 #include <algorithm>
 #include <stdexcept>
 
-/* -------------------------------------------------------------------------- */
-
-SplineCoefficients::SplineCoefficients(const std::filesystem::path& filePath)
-    : reader(filePath, sizeof(SplinePolynomial)) {}
-
-/* -------------------------------------------------------------------------- */
+SplineCoefficients::SplineCoefficients(const std::filesystem::path& filePath, scratch_files::Directory owner)
+    : owner(std::move(owner)), reader(filePath) {}
 
 SplinePolynomial SplineCoefficients::at(std::size_t index) const {
     SplinePolynomial polynomial;
@@ -17,16 +12,12 @@ SplinePolynomial SplineCoefficients::at(std::size_t index) const {
     return polynomial;
 }
 
-/* -------------------------------------------------------------------------- */
-
 std::vector<SplinePolynomial> SplineCoefficients::read_intervals(std::size_t first, std::size_t count) const {
     if (first > size()) throw std::out_of_range("Polynomial interval index");
     std::vector<SplinePolynomial> result(std::min(count, size() - first));
     reader.read_records(first, result.size(), result.data());
     return result;
 }
-
-/* -------------------------------------------------------------------------- */
 
 std::vector<SplinePolynomial> SplineCoefficients::chunk_streamer(std::size_t count) {
     if (!count) throw std::invalid_argument("Chunk size must be positive");
@@ -36,16 +27,13 @@ std::vector<SplinePolynomial> SplineCoefficients::chunk_streamer(std::size_t cou
     return block;
 }
 
-/* -------------------------------------------------------------------------- */
-
 std::size_t SplineCoefficients::size() const { return reader.record_count(); }
-
-/* -------------------------------------------------------------------------- */
 
 std::size_t SplineCoefficients::interval_count() const { return size(); }
 
-/* -------------------------------------------------------------------------- */
+void SplineCoefficients::seek_interval(std::size_t first) {
+    if (first > size()) throw std::out_of_range("Polynomial interval index");
+    nextInterval = first;
+}
 
 void SplineCoefficients::rewind() { nextInterval = 0; }
-
-/* -------------------------------------------------------------------------- */

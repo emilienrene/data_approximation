@@ -1,6 +1,7 @@
-/// @file src/data_set/tests/disk_data_set_test.cpp
-/* -------------------------------------------------------------------------- */
 #include "data_set/disk_data_set.hh"
+#include "data_set/r_a_m_data_set.hh"
+#include "record_parser/c_s_v_parser.hh"
+#include "record_parser/white_space_parser.hh"
 #include "streamable/temporary_directory.hh"
 #include "tests/test_support.hh"
 
@@ -9,8 +10,8 @@ class CountingDiskDataSet : public DiskDataSet {
 public:
     using DiskDataSet::DiskDataSet;
     mutable std::size_t reads{}, lastFirst{}, lastKnots{};
-    mutable const DataPoint* lastBuffer{};
-    std::vector<DataPoint> read_intervals(std::size_t first, std::size_t count) const override {
+    mutable const ScalarDataPoint* lastBuffer{};
+    std::vector<ScalarDataPoint> read_intervals(std::size_t first, std::size_t count) const override {
         auto block = DiskDataSet::read_intervals(first, count);
         ++reads;
         lastFirst = first;
@@ -20,21 +21,36 @@ public:
     }
 };
 
-/* -------------------------------------------------------------------------- */
-
 int main() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
+    auto csv = *tmp / "sorted.csv";
+    std::ofstream(csv) << "0,0\n\n1,1\n2,4\n3,9\n";
+    auto parser = std::make_unique<CSVParser<ScalarDataPoint>>(csv);
+    RecordParser<ScalarDataPoint>& records = *parser;
+    const ScalarDataPoint sample{1, 4};
+    std::ostringstream encoded;
+    records.write_records(encoded, &sample, 1);
+    assert(encoded.str() == "1,4\n");
+    records.seek_records(2);
+    assert(records.readNext()->x() == 2);
+    DiskDataSet native(std::move(parser), {{1,0},{3,0}}, 1);
+    assert(native.size() == 3 && native.get_point(1).y() == 4);
+    assert(native.chunk_streamer(1).back().x() == 2);
+    std::istringstream source("1 1\n2 4");
+    WhiteSpaceParser<ScalarDataPoint> spaces(source);
+    RAMDataSet memory(spaces);
+    assert(memory.size() == 2 && memory.get_point(1).y() == 4);
     auto path = *tmp / "points.bin";
-    DataPoint points[] = {{0,0},{1,1},{2,4},{3,9},{4,16}};
+    double points[][2] = {{0,0},{1,1},{2,4},{3,9},{4,16}};
     std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(points), sizeof(points));
     DiskDataSet disk(path.string(), {{1,0},{4,0}});
-    Streamable<DataPoint>& stream = disk;
+    Streamable<ScalarDataPoint>& stream = disk;
     auto first = stream.chunk_streamer(2);
     assert(disk.get_sample_interval(3).rightBound().x() == 4);
     auto last = stream.chunk_streamer(2);
     assert(first.size() == 3 && last.size() == 2 && first.back().x() == last.front().x());
     assert(stream.chunk_streamer().empty());
-    stream.rewind();
+    disk.rewind();
     assert(stream.chunk_streamer(1).front().x() == 1);
     CountingDiskDataSet cached(path.string(), {{1,0},{4,0}}, 2);
     // Only knots 1..4 belong to this view. The first two intervals share knot 3.
@@ -56,7 +72,7 @@ int main() {
     const auto lookupBuffer = transfer.lastBuffer;
     auto owned = transfer.read_intervals(0, 2);
     assert(owned.data() == lookupBuffer && owned.size() == 3);
-    owned[1] = DataPoint{owned[1].x(), -1};
+    owned[1] = ScalarDataPoint{owned[1].x(), -1};
     assert(transfer.get_point(1).y() == 1);
     auto overlapping = transfer.read_intervals(1, 1);
     assert(overlapping.front().x() == 1 && overlapping.back().x() == 2);
@@ -67,5 +83,3 @@ int main() {
     DiskDataSet single(path.string(), {{2,0},{2,0}});
     assert(single.get_sample_interval(2).rightBound().y() == 4 && single.chunk_streamer().empty());
 }
-
-/* -------------------------------------------------------------------------- */

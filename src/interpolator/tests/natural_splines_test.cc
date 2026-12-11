@@ -1,8 +1,4 @@
-/// @file src/interpolator/tests/natural_splines_test.cc
-/* -------------------------------------------------------------------------- */
 #include "interpolator/tests/natural_splines_test.hh"
-
-/* -------------------------------------------------------------------------- */
 
 void NaturalSplinesTest::insufficient_samples() {
     TestDataSet data{{0, 1}};
@@ -14,8 +10,6 @@ void NaturalSplinesTest::insufficient_samples() {
     }
     assert(caught);
 }
-
-/* -------------------------------------------------------------------------- */
 
 void NaturalSplinesTest::smoothness_and_natural_ends() {
     TestDataSet data{{0, 0}, {1, 1}, {2, 0}};
@@ -35,8 +29,6 @@ void NaturalSplinesTest::smoothness_and_natural_ends() {
     TestSupport::near(last_end, 0, 1e-7);
 }
 
-/* -------------------------------------------------------------------------- */
-
 void NaturalSplinesTest::query_bounds() {
     TestDataSet data{{0, 0}, {1, 1}, {2, 0}};
     CubicSplines spline(data, CubicSplines::BoundaryConditions::natural());
@@ -52,8 +44,6 @@ void NaturalSplinesTest::query_bounds() {
     TestSupport::near(spline.compute(0.5).y(), 0.6875);
 }
 
-/* -------------------------------------------------------------------------- */
-
 void NaturalSplinesTest::full_dataset() {
     TestDataSet data{{-1, 100}, {0, 0}, {1, 1}, {2, 0}, {3, 100}};
     CubicSplines spline(data, CubicSplines::BoundaryConditions::natural());
@@ -63,8 +53,6 @@ void NaturalSplinesTest::full_dataset() {
         TestSupport::near(spline.compute(point.x()).y(), point.y());
     }
 }
-
-/* -------------------------------------------------------------------------- */
 
 void NaturalSplinesTest::known_curve() {
     TestDataSet data{{0, 0}, {1, 1}, {2, 0}};
@@ -76,8 +64,6 @@ void NaturalSplinesTest::known_curve() {
     TestSupport::near(spline.compute(1.5).y(), 0.6875);
 }
 
-/* -------------------------------------------------------------------------- */
-
 void NaturalSplinesTest::two_point_line() {
     TestDataSet data{{2, 5}, {6, 13}};
     CubicSplines spline(data, CubicSplines::BoundaryConditions::natural());
@@ -86,8 +72,6 @@ void NaturalSplinesTest::two_point_line() {
     }
 }
 
-/* -------------------------------------------------------------------------- */
-
 void NaturalSplinesTest::nonuniform_affine() {
     TestDataSet data{{0, 1}, {0.5, 2}, {2, 5}, {5, 11}};
     CubicSplines spline(data, CubicSplines::BoundaryConditions::natural());
@@ -95,5 +79,3 @@ void NaturalSplinesTest::nonuniform_affine() {
         TestSupport::near(spline.compute(x).y(), 2*x + 1);
     }
 }
-
-/* -------------------------------------------------------------------------- */

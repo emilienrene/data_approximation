@@ -4,7 +4,7 @@ MATH-458 C++/OOP project (EPFL): interpolate one-dimensional data, evaluate poin
 
 ## Build
 
-Requirements: **CMake 3.10+**, a **C++17 compiler**, and a build tool (Make or Ninja). **Gnuplot** is optional for SVG plots; **Doxygen** is optional for API documentation. These executables must be on `PATH`.
+Requirements: **CMake 3.20+** (for the commands below), a **C++17 compiler**, and a build tool (Make or Ninja). **Gnuplot** is optional for SVG plots; **Doxygen** is optional for API documentation. These executables must be on `PATH`.
 
 Run from the project root (commands below use a Unix shell):
 
@@ -32,7 +32,7 @@ Choose the format, method, fitting range, capacity, storage mode, and output. En
 
 - **Fitting range:** `[left, right]`, or Enter for all knots. Only selected knots build the interpolator; its domain runs from the first to the last selected knot.
 - **Output query:** one x, `[left, right]`, or Enter for the whole fitted domain. A range asks for a positive sampling step and includes both endpoints. Queries must stay inside the fitted domain.
-- **Capacity:** interactive input accepts decimal GB, e.g. `0.5 GB` (default 8 GB), converted using `GB × 10⁹ / sizeof(DataPoint)`. Points contain two FP64 values. This budgets point storage, not total process memory. The command-line `--capacity` instead takes **points** (default 65536).
+- **Capacity:** interactive input accepts decimal GB, e.g. `0.5 GB` (default 8 GB), converted using `GB × 10⁹ / sizeof(ScalarDataPoint)`. Points contain two FP64 values. This budgets point storage, not total process memory. The command-line `--capacity` instead takes **points** (default 65536).
 - Storage is asked only for splines; chunk size only for explicit disk mode. Automatic mode uses 4096 intervals per chunk. Coefficient exports skip query/step questions; single queries skip step size.
 
 ## Reproducible examples
@@ -81,17 +81,17 @@ Outputs are `build/demo/points.coefficients.csv` and `build/demo/points.svg`; op
 | Streaming | RAM solver versus global disk forward/backward passes; agreement across chunk sizes and boundary conditions. Chunks do not introduce new end conditions. |
 | Export and CLI | Values CSV, coefficient CSV, SVG; prompt conditions, GB conversion, query ranges, invalid inputs, and preservation of existing output on failure. SVG checks run only when Gnuplot is available. |
 
-`--storage ram` uses the regular spline solver. `disk` uses the streaming solver unless the selected intervals fit in one chunk. `auto` selects storage by point capacity, then applies the same one-chunk rule. A chunk of K intervals spans K+1 knots.
+`CubicSplines` now handles both storage modes: `--storage ram` keeps knots and coefficients in memory; `disk` uses streamed forward/backward passes with disk-backed coefficients. `auto` chooses dataset storage by point capacity. A chunk of K intervals spans K+1 knots.
 
 Spline coefficient rows are `x_left,x_right,a,b,c,d`, representing `a + b*t + c*t² + d*t³`, with `t = x - x_left`. CSV preserves every evaluation; plotting reduces dense samples for display resolution before Gnuplot renders the SVG.
 
-Run all 41 registered tests, including the CLI integration checks:
+Run all registered tests, including the CLI integration checks:
 
 ```sh
 ctest --test-dir build --output-on-failure
 ```
 
-Tests live in module `tests/` directories, with shared support in `src/tests/`. The code uses inheritance and virtual interfaces, templates, exceptions, and RAII/smart pointers for resource ownership.
+See [design notes](docs/design-notes.md) for the class hierarchy and course references. Tests live in module `tests/` directories, with shared support in `src/tests/`. The code uses inheritance and virtual interfaces, templates, exceptions, and RAII/smart pointers for resource ownership.
 
 ## API documentation
 
@@ -106,7 +106,7 @@ Open `build/docs/html/index.html` in a browser; `hierarchy.html` contains the cl
 
 ## Limitations, TODOs and perspectives
 
-- Current interpolation is scalar and file-based; generic record parsing, multidimensional data, and live/network input are future extensions.
+- Generic record parsers and dimension-parameterized points are implemented; the interpolation pipeline remains scalar and file-based. Multidimensional interpolation and a live/network adapter remain future work. A finite input stream must end before spline backward substitution can finalize coefficients.
 - Add user-specified clamped slopes to the CLI; periodic boundaries need a different system solver.
 - Benchmark runtime, peak RAM, and disk usage across chunk sizes on large datasets. High-degree global polynomial interpolation may oscillate.
 - Native binary records require compatible machine representations. Each load retains a new `*.sorted*.bin` sidecar beside the input; solver scratch files are cleaned automatically. Sidecar reuse/cleanup could be improved.

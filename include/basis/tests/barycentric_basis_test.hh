@@ -1,6 +1,6 @@
-/// @file include/basis/tests/barycentric_basis_test.hh
 #ifndef BARYCENTRICBASISTESTHEADERDEF
 #define BARYCENTRICBASISTESTHEADERDEF
+
 /* -------------------------------------------------------------------------- */
 #include "tests/test_dataset.hh"
 #include "tests/test_support.hh"
@@ -13,9 +13,9 @@
 class BarycentricBasisTest
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
   //! Return one basis entry per node with exact node selection.
@@ -30,5 +30,6 @@ public:
   //! Reduce to linear basis values for two samples.
   static void two_nodes();
 };
+
 /* -------------------------------------------------------------------------- */
 #endif //BARYCENTRICBASISTESTHEADERDEF

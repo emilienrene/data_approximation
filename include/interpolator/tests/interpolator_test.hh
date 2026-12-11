@@ -1,6 +1,6 @@
-/// @file include/interpolator/tests/interpolator_test.hh
 #ifndef INTERPOLATORTESTHEADERDEF
 #define INTERPOLATORTESTHEADERDEF
+
 /* -------------------------------------------------------------------------- */
 #include "tests/test_dataset.hh"
 #include "tests/test_support.hh"
@@ -17,19 +17,20 @@
 
 class EvaluationOnlyProbe : public Interpolator
 {
-
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
-
 public:
-    /// Provide an empty coefficient export for the test probe.
-    /// @param output Destination stream supplied by the caller.
+    /**
+     * Provide an empty coefficient export for the test probe.
+     *
+     * @param output Destination stream supplied by the caller.
+     */
     void write_coefficients(std::ostream& output) const override;
-    /// Evaluate the test probe.
-    /// @param x Query coordinate.
-    /// @return The query coordinate paired with zero.
-    DataPoint compute(double x) override;
+    /**
+     * Evaluate the test probe.
+     *
+     * @param x Query coordinate.
+     * @return The query coordinate paired with zero.
+     */
+    ScalarDataPoint compute(double x) override;
 };
 
 static_assert(std::is_abstract_v<EvaluationOnlyProbe>,
@@ -38,29 +39,38 @@ static_assert(std::is_abstract_v<EvaluationOnlyProbe>,
 class InterpolatorProbe : public Interpolator
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
-    /// Construct a probe for dispatch and lifetime tests.
-    /// @param[out] destroyed Flag set on destruction.
+    /**
+     * Construct a probe for dispatch and lifetime tests.
+     *
+     * @param[out] destroyed Flag set on destruction.
+     */
     explicit InterpolatorProbe(bool& destroyed);
     /// Set the destruction flag.
     ~InterpolatorProbe() override;
     /// Set the probe ordinate to eight for the dispatch test.
     void compute_coefficients() override;
-    /// Provide an empty coefficient export for the test probe.
-    /// @param output Destination stream supplied by the caller.
+    /**
+     * Provide an empty coefficient export for the test probe.
+     *
+     * @param output Destination stream supplied by the caller.
+     */
     void write_coefficients(std::ostream& output) const override;
-    /// Evaluate the test probe.
-    /// @param x Query coordinate.
-    /// @return The query coordinate paired with the stored test value.
-    DataPoint compute(double x) override;
+    /**
+     * Evaluate the test probe.
+     *
+     * @param x Query coordinate.
+     * @return The query coordinate paired with the stored test value.
+     */
+    ScalarDataPoint compute(double x) override;
 
-    /* ------------------------------------------------------------------------ */
-    /* Members                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Members                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 private:
     bool& destroyed;
@@ -70,9 +80,9 @@ private:
 class InterpolatorTest
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
   //! Fit and evaluate through the abstract parent interface.
@@ -81,5 +91,6 @@ public:
   //! Invoke the child destructor when destroying through the parent.
   static void virtual_destruction();
 };
+
 /* -------------------------------------------------------------------------- */
 #endif //INTERPOLATORTESTHEADERDEF

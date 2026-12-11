@@ -1,10 +1,8 @@
-/// @file src/data_loader.cc
-/* -------------------------------------------------------------------------- */
 #include "data_loader.hh"
 #include "data_set/disk_data_set.hh"
-#include "point_parser/binary_parser.hh"
-#include "point_parser/c_s_v_parser.hh"
-#include "point_parser/white_space_parser.hh"
+#include "record_parser/binary_parser.hh"
+#include "record_parser/c_s_v_parser.hh"
+#include "record_parser/white_space_parser.hh"
 #include "streamable/temporary_directory.hh"
 #include <algorithm>
 #include <fstream>
@@ -13,8 +11,6 @@
 
 namespace fs = std::filesystem;
 
-/* -------------------------------------------------------------------------- */
-
 static std::ofstream output_file(const fs::path& path) {
     std::ofstream output;
     output.exceptions(std::ios::badbit | std::ios::failbit);
@@ -22,37 +18,32 @@ static std::ofstream output_file(const fs::path& path) {
     return output;
 }
 
-/* -------------------------------------------------------------------------- */
-
-static void save_run(std::vector<DataPoint>& points, const fs::path& path) {
-    std::sort(points.begin(), points.end(), [](const DataPoint& a, const DataPoint& b) {
+static void save_run(std::vector<ScalarDataPoint>& points, const fs::path& path) {
+    std::sort(points.begin(), points.end(), [](const ScalarDataPoint& a, const ScalarDataPoint& b) {
         return a.x() < b.x();
     });
     for (std::size_t i = 1; i < points.size(); ++i)
         if (points[i - 1].x() == points[i].x())
             throw std::invalid_argument("Duplicate sample x");
     auto output = output_file(path);
-    if (!points.empty())
-        output.write(reinterpret_cast<const char*>(points.data()), points.size() * sizeof(DataPoint));
+    BinaryParser<ScalarDataPoint>::write_records(output, points.data(), points.size());
     output.close();
     points.clear();
 }
-
-/* -------------------------------------------------------------------------- */
 
 static void merge_runs(const fs::path& left, const fs::path& right, const fs::path& destination) {
     std::ifstream a(left, std::ios::binary), b(right, std::ios::binary);
     if (!a || !b) throw std::runtime_error("Cannot open sorting run");
     auto output = output_file(destination);
-    BinaryParser leftParser(a), rightParser(b);
+    BinaryParser<ScalarDataPoint> leftParser(a), rightParser(b);
     auto p = leftParser.readNext(), q = rightParser.readNext();
     while (p || q) {
         if (p && q && p->x() == q->x()) throw std::invalid_argument("Duplicate sample x");
         if (!q || (p && p->x() < q->x())) {
-            output.write(reinterpret_cast<const char*>(&*p), sizeof(DataPoint));
+            output.write(reinterpret_cast<const char*>(p->data()), ScalarDataPoint::num_elements * sizeof(double));
             p = leftParser.readNext();
         } else {
-            output.write(reinterpret_cast<const char*>(&*q), sizeof(DataPoint));
+            output.write(reinterpret_cast<const char*>(q->data()), ScalarDataPoint::num_elements * sizeof(double));
             q = rightParser.readNext();
         }
     }
@@ -62,8 +53,6 @@ static void merge_runs(const fs::path& left, const fs::path& right, const fs::pa
     fs::remove(left);
     fs::remove(right);
 }
-
-/* -------------------------------------------------------------------------- */
 
 DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFormat format)
     : capacity(capacity) {
@@ -80,12 +69,12 @@ DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFor
     std::size_t sequence = 0;
     auto next_path = [&] { return *scratch / std::to_string(sequence++); };
     std::vector<fs::path> levels;
-    std::vector<DataPoint> points;
+    std::vector<ScalarDataPoint> points;
     points.reserve(capacity);
-    std::unique_ptr<PointParser> parser;
-    if (format == PointFormat::csv) parser = std::make_unique<CSVParser>(input);
-    else if (format == PointFormat::binary) parser = std::make_unique<BinaryParser>(input);
-    else parser = std::make_unique<WhiteSpaceParser>(input);
+    std::unique_ptr<RecordParser<ScalarDataPoint>> parser;
+    if (format == PointFormat::csv) parser = std::make_unique<CSVParser<ScalarDataPoint>>(input);
+    else if (format == PointFormat::binary) parser = std::make_unique<BinaryParser<ScalarDataPoint>>(input);
+    else parser = std::make_unique<WhiteSpaceParser<ScalarDataPoint>>(input);
     while (auto point = parser->readNext()) {
         points.push_back(*point);
         if (points.size() != capacity) continue;
@@ -121,15 +110,11 @@ DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFor
     }
 }
 
-/* -------------------------------------------------------------------------- */
-
 static std::unique_ptr<RAMDataSet> load_ram(const DiskDataSet& selection) {
     auto points = selection.read_intervals(0, selection.interval_count());
     if (selection.size() == 1) points.push_back(selection.get_point(0));
     return std::make_unique<RAMDataSet>(std::move(points));
 }
-
-/* -------------------------------------------------------------------------- */
 
 std::unique_ptr<RAMDataSet> DataLoader::get_data(Interval range) const {
     DiskDataSet selection(sortedPath.string(), range);
@@ -138,16 +123,10 @@ std::unique_ptr<RAMDataSet> DataLoader::get_data(Interval range) const {
     return load_ram(selection);
 }
 
-/* -------------------------------------------------------------------------- */
-
 std::unique_ptr<DataSet> DataLoader::get_spline_data(Interval range, std::size_t chunkIntervals) const {
     auto selection = std::make_unique<DiskDataSet>(sortedPath.string(), range, chunkIntervals);
     if (selection->size() > capacity) return selection;
     return load_ram(*selection);
 }
 
-/* -------------------------------------------------------------------------- */
-
 const std::filesystem::path& DataLoader::binary_path() const { return sortedPath; }
-
-/* -------------------------------------------------------------------------- */

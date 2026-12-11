@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.10)
 # Exercise the executable with unsorted input and both storage decisions.
 string(RANDOM suffix)
 set(input "${CMAKE_CURRENT_BINARY_DIR}/cli-${suffix}/points.csv")
@@ -38,7 +39,7 @@ foreach(method lagrange barycentric)
 endforeach()
 # Interactive answers go to stdin, and prompts must stay out of the CSV.
 set(answers "${directory}/answers.txt")
-file(WRITE "${answers}" "${input}\n\nunknown\nclamped\n[0, 1]\n0.000000016 GB\ndisk\n1\nvalues\n0.25\n\n")
+file(WRITE "${answers}" "${input}\n\nunknown\nclamped\n[0, 1]\n0.000000032 GB\ndisk\n1\nvalues\n0.25\n\n")
 execute_process(COMMAND "${program}" INPUT_FILE "${answers}"
     RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE prompts)
 file(READ "${directory}/points.values.csv" values)
@@ -171,11 +172,11 @@ foreach(polynomial lagrange barycentric)
         message(FATAL_ERROR "Irrelevant question for single polynomial query: ${prompts}")
     endif()
 endforeach()
-foreach(capacity "0.00000002 GB" "0.00000008gb")
+foreach(capacity "0.000000032 GB" "0.00000012gb")
     file(WRITE "${answers}" "\nlagrange\n[0, 3]\n0\n-2\n1e100\n${capacity}\nvalues\n2\n\n")
     execute_process(COMMAND "${program}" --interactive "${input}" INPUT_FILE "${answers}"
         RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE prompts)
-    if(capacity STREQUAL "0.00000002 GB")
+    if(capacity STREQUAL "0.000000032 GB")
         if(status EQUAL 0 OR NOT prompts MATCHES "exceed RAM capacity")
             message(FATAL_ERROR "GB capacity did not restrict the point count: ${prompts}")
         endif()

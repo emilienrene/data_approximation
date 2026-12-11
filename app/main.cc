@@ -118,7 +118,7 @@ std::size_t capacity_gb(std::string token) {
         (token.back() == 'b' || token.back() == 'B'))
         token.erase(token.size() - 2);
     const double gb = number(token);
-    const long double points = static_cast<long double>(gb) * 1000000000.0L / sizeof(DataPoint);
+    const long double points = static_cast<long double>(gb) * 1000000000.0L / sizeof(ScalarDataPoint);
     if (points < 1 || points >= static_cast<long double>(std::numeric_limits<std::size_t>::max()))
         throw std::invalid_argument("RAM capacity must be positive, fit at least one point, and fit the supported size.");
     return static_cast<std::size_t>(points);

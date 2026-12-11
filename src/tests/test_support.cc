@@ -1,8 +1,4 @@
-/// @file src/tests/test_support.cc
-/* -------------------------------------------------------------------------- */
 #include "tests/test_support.hh"
-
-/* -------------------------------------------------------------------------- */
 
 int TestSupport::run(int argc, char* argv[],
                  const std::vector<std::pair<std::string, void (*)()>>& cases) {
@@ -33,8 +29,6 @@ int TestSupport::run(int argc, char* argv[],
     return failures == 0 ? 0 : 1;
 }
 
-/* -------------------------------------------------------------------------- */
-
 void TestSupport::near(double actual, double expected, double tolerance) {
     bool matches = std::isfinite(actual) && std::isfinite(expected)
         && std::abs(actual - expected) <= tolerance * std::max(1.0, std::abs(expected));
@@ -44,8 +38,6 @@ void TestSupport::near(double actual, double expected, double tolerance) {
     assert(matches);
 }
 
-/* -------------------------------------------------------------------------- */
-
 void TestSupport::vector_near(const std::vector<double>& actual,
                           const std::vector<double>& expected) {
     assert(actual.size() == expected.size());
@@ -53,5 +45,3 @@ void TestSupport::vector_near(const std::vector<double>& actual,
         near(actual[i], expected[i]);
     }
 }
-
-/* -------------------------------------------------------------------------- */

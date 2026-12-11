@@ -1,5 +1,3 @@
-/// @file src/export/visualizer/g_n_u_plot.cc
-/* -------------------------------------------------------------------------- */
 #include "export/visualizer/g_n_u_plot.hh"
 #include "streamable/temporary_directory.hh"
 #include <cerrno>
@@ -46,8 +44,6 @@ namespace
     }
 }
 
-/* -------------------------------------------------------------------------- */
-
 void GNUPlot::write(std::ostream &output) const
 {
     auto work = scratch_files::create_directory(std::filesystem::temp_directory_path());
@@ -60,13 +56,13 @@ void GNUPlot::write(std::ostream &output) const
     commands << std::setprecision(std::numeric_limits<double>::max_digits10)
              << "set terminal svg size 960,540\nset output ARG1\n"
                 "set xlabel 'x'\nset ylabel 'y'\nset grid\nset key outside top center horizontal\n";
-    auto point = [&](DataPoint p)
+    auto point = [&](ScalarDataPoint p)
     { commands << p.x() << ' ' << p.y() << '\n'; };
     commands << "$curve << EOD\n";
     for_each_plot_point(false, point);
     commands << "EOD\n$knots << EOD\n";
     bool hasKnots = false;
-    for_each_plot_point(true, [&](DataPoint p)
+    for_each_plot_point(true, [&](ScalarDataPoint p)
                         { point(p); hasKnots = true; });
     commands << "EOD\nplot $curve using 1:2 with linespoints lw 2 pt 7 ps 0.35 "
                 "lc rgb '#186293' title 'Interpolation'";
@@ -79,5 +75,3 @@ void GNUPlot::write(std::ostream &output) const
     if (!result || !(output << result.rdbuf()) || !output.flush())
         throw std::runtime_error("Could not read or write the rendered SVG");
 }
-
-/* -------------------------------------------------------------------------- */

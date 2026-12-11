@@ -1,6 +1,6 @@
-/// @file include/interpolator/tests/barycentric_test.hh
 #ifndef BARYCENTRICTESTHEADERDEF
 #define BARYCENTRICTESTHEADERDEF
+
 /* -------------------------------------------------------------------------- */
 #include "tests/test_dataset.hh"
 #include "tests/test_support.hh"
@@ -13,9 +13,9 @@
 class BarycentricTest
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
   //! Reproduce a cubic using four nonuniform samples.
@@ -27,5 +27,6 @@ public:
   //! Preserve a constant for repeated queries.
   static void constant_reproduction();
 };
+
 /* -------------------------------------------------------------------------- */
 #endif //BARYCENTRICTESTHEADERDEF

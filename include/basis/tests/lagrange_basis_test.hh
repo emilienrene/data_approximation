@@ -1,6 +1,6 @@
-/// @file include/basis/tests/lagrange_basis_test.hh
 #ifndef LAGRANGEBASISTESTHEADERDEF
 #define LAGRANGEBASISTESTHEADERDEF
+
 /* -------------------------------------------------------------------------- */
 #include "tests/test_dataset.hh"
 #include "tests/test_support.hh"
@@ -13,9 +13,9 @@
 class LagrangeBasisTest
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
   //! Return cardinal values at both sample endpoints.
@@ -27,5 +27,6 @@ public:
   //! Reuse the same basis across nonuniform intervals.
   static void changing_intervals();
 };
+
 /* -------------------------------------------------------------------------- */
 #endif //LAGRANGEBASISTESTHEADERDEF

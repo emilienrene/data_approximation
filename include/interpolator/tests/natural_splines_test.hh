@@ -1,6 +1,6 @@
-/// @file include/interpolator/tests/natural_splines_test.hh
 #ifndef NATURALSPLINESTESTHEADERDEF
 #define NATURALSPLINESTESTHEADERDEF
+
 /* -------------------------------------------------------------------------- */
 #include "tests/test_dataset.hh"
 #include "tests/test_support.hh"
@@ -13,9 +13,9 @@
 class NaturalSplinesTest
 {
 
-    /* ------------------------------------------------------------------------ */
-    /* Methods                                                                  */
-    /* ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------ */
+  /* Methods                                                                  */
+  /* ------------------------------------------------------------------------ */
 
 public:
   //! Refit the entire dataset, including the outer intervals.
@@ -38,6 +38,8 @@ public:
   /// Check that queries outside the selected knot range throw.
   static void query_bounds();
 
+
 };
+
 /* -------------------------------------------------------------------------- */
 #endif //NATURALSPLINESTESTHEADERDEF

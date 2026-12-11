@@ -1,13 +1,8 @@
-/// @file src/tests/test_support_templates.cc
 #ifndef TESTSUPPORTTEMPLATESDEF
 #define TESTSUPPORTTEMPLATESDEF
-/* -------------------------------------------------------------------------- */
 #include "tests/test_support.hh"
 
 template<class Exception, class Operation>
-
-/* -------------------------------------------------------------------------- */
-
 void TestSupport::throws(Operation operation) {
     try {
         operation();
@@ -18,5 +13,3 @@ void TestSupport::throws(Operation operation) {
 }
 
 #endif // TESTSUPPORTTEMPLATESDEF
-
-/* -------------------------------------------------------------------------- */

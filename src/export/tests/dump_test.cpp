@@ -1,9 +1,4 @@
-/// @file src/export/tests/dump_test.cpp
-/* -------------------------------------------------------------------------- */
 #include "export/dump.hh"
-#include "export/c_s_v_dump.hh"
-#include "streamable/temporary_directory.hh"
-#include <fstream>
 #include "tests/test_support.hh"
 #include <iomanip>
 #include <limits>
@@ -14,7 +9,7 @@ class Linear : public Interpolator {
 public:
     void compute_coefficients() override {}
     void write_coefficients(std::ostream&) const override {}
-    DataPoint compute(double x) override { return {x, x / 3.0}; }
+    ScalarDataPoint compute(double x) override { return {x, x / 3.0}; }
 };
 
 class RecordingBuffer : public std::stringbuf {
@@ -37,18 +32,8 @@ protected:
 };
 }
 
-/* -------------------------------------------------------------------------- */
-
 int main() {
     Linear fit;
-    auto temporary = scratch_files::create_directory(std::filesystem::temp_directory_path());
-    auto path = *temporary / "samples.csv";
-    CSVDump csv(fit, {{0, 0}, {3, 0}}, 3);
-    csv.write(path.string());
-    std::ifstream input(path);
-    std::string contents((std::istreambuf_iterator<char>(input)), {});
-    assert(contents == "x,y\n0,0\n3,1\n");
-    TestSupport::throws<std::runtime_error>([&] { csv.write((*temporary / "missing" / "file.csv").string()); });
     Dump dump(fit, {{0, 0}, {2050, 0}}, 1);
     RecordingBuffer buffer;
     std::ostream output(&buffer);
@@ -81,5 +66,3 @@ int main() {
     TestSupport::throws<std::runtime_error>([&] { single.write(destination); });
     assert((unflushable.rowsPerWrite == std::vector<std::size_t>{1}));
 }
-
-/* -------------------------------------------------------------------------- */

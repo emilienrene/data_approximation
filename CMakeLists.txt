@@ -1,9 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 project(data_approximation LANGUAGES CXX)
 
+include_directories("${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/src")
+
 add_executable(main
     app/main.cc
-    src/types/data_point.cc
     src/types/interval.cc
     src/streamable/streamable.cc
     src/streamable/spline_coefficients.cc
@@ -11,16 +12,11 @@ add_executable(main
     src/data_set/data_set.cc
     src/data_set/disk_data_set.cc
     src/data_set/r_a_m_data_set.cc
-    src/point_parser/point_parser.cc
-    src/point_parser/c_s_v_parser.cc
-    src/point_parser/white_space_parser.cc
-    src/point_parser/binary_parser.cc
     src/data_loader.cc
     src/interpolator/interpolator.cc
     src/interpolator/lagrange.cc
     src/interpolator/barycentric.cc
     src/interpolator/cubic_splines/cubic_splines.cc
-    src/interpolator/cubic_splines/streamable_cubic_splines.cc
     src/basis/basis.cc
     src/basis/lagrange_basis.cc
     src/basis/barycentric_basis.cc
@@ -28,12 +24,9 @@ add_executable(main
     src/pipeline.cc
     src/export/export.cc
     src/export/dump.cc
-    src/export/c_s_v_dump.cc
     src/export/visualizer/visualizer.cc
     src/export/visualizer/g_n_u_plot.cc
 )
-
-target_include_directories(main PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 target_compile_features(main PRIVATE cxx_std_17)
 set_target_properties(main PROPERTIES CXX_EXTENSIONS OFF)
@@ -41,18 +34,6 @@ set_target_properties(main PROPERTIES CXX_EXTENSIONS OFF)
 include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(src/tests)
-    get_target_property(application_sources main SOURCES)
-    list(REMOVE_ITEM application_sources app/main.cc)
-    add_executable(spline_selection_test src/tests/spline_selection_test.cpp
-        src/tests/test_support.cc ${application_sources})
-    target_include_directories(spline_selection_test PRIVATE include)
-    target_compile_features(spline_selection_test PRIVATE cxx_std_17)
-    if(MSVC)
-        target_compile_options(spline_selection_test PRIVATE /UNDEBUG)
-    else()
-        target_compile_options(spline_selection_test PRIVATE -UNDEBUG)
-    endif()
-    add_test(NAME spline_selection_test COMMAND spline_selection_test)
     add_test(NAME cli_pipeline COMMAND ${CMAKE_COMMAND}
         -Dprogram=$<TARGET_FILE:main> -P ${CMAKE_CURRENT_SOURCE_DIR}/src/tests/cli_test.cmake)
 endif()
@@ -73,6 +54,6 @@ if(Doxygen_FOUND)
     set(DOXYGEN_QUIET YES)
     set(DOXYGEN_WARN_AS_ERROR YES)
 
-    doxygen_add_docs(docs README.md app src include
+    doxygen_add_docs(docs README.md docs/design-notes.md app include src
         COMMENT "Generating the interpolation API reference")
 endif()

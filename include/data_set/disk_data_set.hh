@@ -53,12 +53,6 @@ public:
     /// @return Number of intervals in the selected knot range.
     std::size_t interval_count() const;
 
-    /// @copydoc DataSet::get_sample_interval
-    Interval<N, M> get_sample_interval(typename DataPoint<N, M>::Input x) const override;
-    /// @copydoc DataSet::sample_indices
-    std::pair<std::size_t, std::size_t> sample_indices(Interval<N, M> range) const override;
-    /// @copydoc DataSet::get_bounds
-    Interval<N, M> get_bounds() const override;
     /// @copydoc Streamable::chunk_streamer
     std::vector<DataPoint<N, M>> chunk_streamer(std::size_t count = 4096) override;
     /// Restart sequential reads at the first interval of the selected view.

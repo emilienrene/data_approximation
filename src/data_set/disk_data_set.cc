@@ -18,7 +18,7 @@ DiskDataSet<N, M>::DiskDataSet(std::unique_ptr<RecordParser<DataPoint<N, M>>> pa
     if (!reader)
         throw std::invalid_argument("Missing dataset parser");
     length = reader->record_count();
-    auto [first, end] = sample_indices(range);
+    auto [first, end] = DataSet<N, M>::sample_indices(range);
     cachedKnots.clear();
     offset = first;
     length = end - first;
@@ -105,24 +105,6 @@ std::size_t DiskDataSet<N, M>::size() const { return length; }
 
 template <std::size_t N, std::size_t M>
 std::size_t DiskDataSet<N, M>::interval_count() const { return length ? length - 1 : 0; }
-
-template <std::size_t N, std::size_t M>
-Interval<N, M> DiskDataSet<N, M>::get_sample_interval(typename DataPoint<N, M>::Input x) const
-{
-    return DataSet<N, M>::get_sample_interval(x);
-}
-
-template <std::size_t N, std::size_t M>
-std::pair<std::size_t, std::size_t> DiskDataSet<N, M>::sample_indices(Interval<N, M> range) const
-{
-    return DataSet<N, M>::sample_indices(range);
-}
-
-template <std::size_t N, std::size_t M>
-Interval<N, M> DiskDataSet<N, M>::get_bounds() const
-{
-    return DataSet<N, M>::get_bounds();
-}
 
 template <std::size_t N, std::size_t M>
 void DiskDataSet<N, M>::rewind() { nextInterval = 0; }

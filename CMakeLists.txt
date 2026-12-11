@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(data_approximation LANGUAGES CXX)
 
-find_package(Eigen3 3.3 REQUIRED NO_MODULE)
+find_package(Eigen3 REQUIRED NO_MODULE)
 include_directories("${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/src")
 
 add_library(approximation STATIC

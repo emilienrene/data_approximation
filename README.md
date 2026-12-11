@@ -125,7 +125,7 @@ Open `build/docs/html/index.html` for the API reference and `build/docs/html/inh
 
 - Generic record parsers and dimension-parameterized points are implemented; the interpolation pipeline remains scalar and file-based. Multidimensional interpolation and a live/network adapter remain future work. A finite input stream must end before spline backward substitution can finalize coefficients.
 - Export is synchronous rather than a live producer-consumer pipeline. Value dumps evaluate samples sequentially and write them to the destination in 1,024-row batches; coefficient dumps write through the fitted method's output stream. SVG plotting also samples sequentially, but writes points to a temporary Gnuplot script and starts rendering only after the script is complete, then copies the finished SVG to the destination. Live or overlapped production and rendering would require multithreaded programming and adequate synchronization primitives to coordinate producers and consumers.
-- Add user-specified clamped slopes to the CLI; periodic boundaries need a different system solver.
+- Periodic approximation algorithms, such as Fourier series approximation, have not been implemented. The modular design of the code would make it easy to do so, as we can just add an Interpolator/ subclass and its corresponding basis/ subclass.
 
 ## AI assistance
 

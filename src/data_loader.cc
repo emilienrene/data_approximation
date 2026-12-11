@@ -54,7 +54,7 @@ static void merge_runs(const fs::path& left, const fs::path& right, const fs::pa
     fs::remove(right);
 }
 
-DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFormat format)
+DataLoader::DataLoader(const std::filesystem::path& inputPath, std::size_t capacity, PointFormat format)
     : capacity(capacity) {
     if (!capacity) throw std::invalid_argument("Capacity must be positive");
     std::ifstream input(inputPath, std::ios::binary);

@@ -35,7 +35,9 @@ public:
 protected:
     /// Concrete constructors call validate() once their record is initialized.
     explicit Record(const Fields& fields) : Fields(fields) {}
+    /// Copy the fields when constructing a concrete record.
     Record(const Record&) = default;
+    /// Copy fields during assignment of a concrete record.
     Record& operator=(const Record&) = default;
 
 };

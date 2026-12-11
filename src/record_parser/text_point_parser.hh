@@ -55,7 +55,9 @@ protected:
      */
     TextPointParser(std::istream& input, Separator separator);
 
+    /// Open a text file and index its records using the supplied delimiter.
     TextPointParser(const std::filesystem::path& path, Separator separator);
+    /// Write a batch of records using the supplied field delimiter.
     static void write_block(std::ostream& output, const Record* records, std::size_t count, char delimiter);
 
 private:

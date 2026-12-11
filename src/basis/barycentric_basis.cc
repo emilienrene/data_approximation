@@ -1,4 +1,4 @@
-#include "barycentric_basis.hh"
+#include "basis/barycentric_basis.hh"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>

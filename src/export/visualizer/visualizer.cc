@@ -1,4 +1,4 @@
-#include "visualizer.hh"
+#include "export/visualizer/visualizer.hh"
 #include <algorithm>
 #include <array>
 #include <cmath>

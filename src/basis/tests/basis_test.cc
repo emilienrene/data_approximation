@@ -1,4 +1,4 @@
-#include "basis_test.hh"
+#include "basis/tests/basis_test.hh"
 
 void BasisTest::reference_and_dispatch() {
     TestDataSet data{{0, 4}, {1, 7}};

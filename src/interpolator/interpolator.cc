@@ -1,4 +1,4 @@
-#include "interpolator.hh"
+#include "interpolator/interpolator.hh"
 
 Interpolator::~Interpolator() = default;
 

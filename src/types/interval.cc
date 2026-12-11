@@ -1,4 +1,4 @@
-#include "interval.hh"
+#include "types/interval.hh"
 #include <stdexcept>
 
 Interval::Interval(ScalarDataPoint left, ScalarDataPoint right) : leftEndpoint(left), rightEndpoint(right) {

@@ -1,4 +1,4 @@
-#include "barycentric_test.hh"
+#include "interpolator/tests/barycentric_test.hh"
 
 void BarycentricTest::polynomial_reproduction() {
     RAMDataSet data({{-1, 2}, {0, 1}, {2, 5}, {4, 57}});

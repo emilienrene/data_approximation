@@ -1,5 +1,5 @@
 #include <ostream>
-#include "barycentric.hh"
+#include "interpolator/barycentric.hh"
 
 static std::vector<double> sample_values(const DataSet& data) {
     std::vector<double> values(data.size());

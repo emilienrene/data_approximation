@@ -1,4 +1,4 @@
-#include "lagrange_basis.hh"
+#include "basis/lagrange_basis.hh"
 #include <stdexcept>
 
 std::vector<double> LagrangeBasis::evaluate_basis(double x) {

@@ -1,4 +1,4 @@
-#include "lagrange_test.hh"
+#include "interpolator/tests/lagrange_test.hh"
 
 void LagrangeTest::linear_reproduction() {
     RAMDataSet data({{0, 1}, {2, 5}, {5, 11}});

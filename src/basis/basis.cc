@@ -1,4 +1,4 @@
-#include "basis.hh"
+#include "basis/basis.hh"
 
 Basis::Basis(DataSet& data)
     : dataSet(data)

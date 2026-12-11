@@ -1,4 +1,4 @@
-#include "lagrange_basis_test.hh"
+#include "basis/tests/lagrange_basis_test.hh"
 
 void LagrangeBasisTest::endpoints() {
     TestDataSet data{{2, 5}, {6, 9}};

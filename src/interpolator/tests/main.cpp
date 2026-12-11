@@ -1,9 +1,9 @@
 /* -------------------------------------------------------------------------- */
-#include "interpolator_test.hh"
-#include "lagrange_test.hh"
-#include "barycentric_test.hh"
-#include "cubic_splines_test.hh"
-#include "natural_splines_test.hh"
+#include "interpolator/tests/interpolator_test.hh"
+#include "interpolator/tests/lagrange_test.hh"
+#include "interpolator/tests/barycentric_test.hh"
+#include "interpolator/tests/cubic_splines_test.hh"
+#include "interpolator/tests/natural_splines_test.hh"
 
 /* -------------------------------------------------------------------------- */
 

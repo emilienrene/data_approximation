@@ -1,4 +1,4 @@
-#include "natural_splines_test.hh"
+#include "interpolator/tests/natural_splines_test.hh"
 
 void NaturalSplinesTest::insufficient_samples() {
     TestDataSet data{{0, 1}};

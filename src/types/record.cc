@@ -1,7 +1,7 @@
 #ifndef RECORDIMPLEMENTATIONDEF
 #define RECORDIMPLEMENTATIONDEF
 
-#include "record.hh"
+#include "types/record.hh"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>

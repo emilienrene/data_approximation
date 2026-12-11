@@ -1,7 +1,7 @@
 #ifndef CSVPARSERIMPLEMENTATIONDEF
 #define CSVPARSERIMPLEMENTATIONDEF
 
-#include "c_s_v_parser.hh"
+#include "record_parser/c_s_v_parser.hh"
 
 template <class Record>
 CSVParser<Record>::CSVParser(std::istream &input)

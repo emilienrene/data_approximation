@@ -1,4 +1,4 @@
-#include "data_set.hh"
+#include "data_set/data_set.hh"
 #include <algorithm>
 #include <stdexcept>
 

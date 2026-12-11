@@ -1,5 +1,5 @@
 #include <ostream>
-#include "lagrange.hh"
+#include "interpolator/lagrange.hh"
 #include <stdexcept>
 
 Lagrange::Lagrange(RAMDataSet& data) : dataSet(data), basis(data) {

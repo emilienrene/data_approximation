@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.10)
 project(data_approximation LANGUAGES CXX)
 
+include_directories("${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/src")
+
 add_executable(main
     app/main.cc
     src/types/interval.cc
@@ -52,6 +54,6 @@ if(Doxygen_FOUND)
     set(DOXYGEN_QUIET YES)
     set(DOXYGEN_WARN_AS_ERROR YES)
 
-    doxygen_add_docs(docs README.md app src
+    doxygen_add_docs(docs README.md app include src
         COMMENT "Generating the interpolation API reference")
 endif()

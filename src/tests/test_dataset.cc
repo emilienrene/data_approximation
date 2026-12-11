@@ -1,4 +1,4 @@
-#include "test_dataset.hh"
+#include "tests/test_dataset.hh"
 
 Interval TestDataSet::get_sample_interval(double x) const {
     if (samples.size() < 2 || x < samples.front().x() || x > samples.back().x()) {

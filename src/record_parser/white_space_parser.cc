@@ -1,7 +1,7 @@
 #ifndef WHITESPACEPARSERIMPLEMENTATIONDEF
 #define WHITESPACEPARSERIMPLEMENTATIONDEF
 
-#include "white_space_parser.hh"
+#include "record_parser/white_space_parser.hh"
 
 template <class Record>
 WhiteSpaceParser<Record>::WhiteSpaceParser(std::istream& input)

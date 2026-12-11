@@ -1,8 +1,8 @@
 /* -------------------------------------------------------------------------- */
-#include "basis_test.hh"
-#include "lagrange_basis_test.hh"
-#include "barycentric_basis_test.hh"
-#include "cubic_splines_basis_test.hh"
+#include "basis/tests/basis_test.hh"
+#include "basis/tests/lagrange_basis_test.hh"
+#include "basis/tests/barycentric_basis_test.hh"
+#include "basis/tests/cubic_splines_basis_test.hh"
 
 /* -------------------------------------------------------------------------- */
 

@@ -1,6 +1,6 @@
-#include "disk_data_set.hh"
+#include "data_set/disk_data_set.hh"
 #include <algorithm>
-#include "../record_parser/binary_parser.hh"
+#include "record_parser/binary_parser.hh"
 
 DiskDataSet::DiskDataSet(const std::string &filePath, Interval range, std::size_t chunkIntervals)
     : DiskDataSet(std::make_unique<BinaryParser<ScalarDataPoint>>(filePath), range, chunkIntervals) {}

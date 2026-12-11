@@ -1,7 +1,7 @@
 #ifndef DATAPOINTIMPLEMENTATIONDEF
 #define DATAPOINTIMPLEMENTATIONDEF
 
-#include "data_point.hh"
+#include "types/data_point.hh"
 #include <stdexcept>
 
 template<std::size_t N, std::size_t M>

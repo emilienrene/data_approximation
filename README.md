@@ -28,7 +28,7 @@ input=build/report/samples.csv
 "$app" "$input" --method natural --capacity 2 --chunk 1 --step 0.05 --plot --output-file build/report/curve.svg
 ```
 
-The first command prints x = 1.5 and y ≈ 2.2. The coefficient CSV has three data rows. Each row contains the interval endpoints and coefficients of `a + b*t + c*t² + d*t³`, where `t = x - x_left`. Open the SVG in a browser to see the curve and knots. For sampled CSV values, use `--output values --step 0.05`. Run `"$app" --help` for all flags or `"$app" --interactive "$input"` for guided setup.
+The first command prints x = 1.5 and y ≈ 2.2. The coefficient CSV has three data rows. Each row contains the interval endpoints and coefficients of `a + b*t + c*t² + d*t³`, where `t = x - x_left`. Open the SVG in a browser to see the curve and knots. Use `--query-range 1 2` to sample a subrange of the fitted curve, or `--storage disk` to select disk storage explicitly. For sampled CSV values, use `--output values --step 0.05`. Run `"$app" --help` for all flags or `"$app" --interactive "$input"` for guided setup.
 
 ## Features and tests
 

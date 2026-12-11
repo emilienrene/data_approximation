@@ -1,7 +1,7 @@
 #ifndef TEXTPOINTPARSERIMPLEMENTATIONDEF
 #define TEXTPOINTPARSERIMPLEMENTATIONDEF
 
-#include "text_point_parser.hh"
+#include "record_parser/text_point_parser.hh"
 #include <cctype>
 #include <iomanip>
 #include <limits>

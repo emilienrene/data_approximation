@@ -1,5 +1,5 @@
-#include "g_n_u_plot.hh"
-#include "../../streamable/temporary_directory.hh"
+#include "export/visualizer/g_n_u_plot.hh"
+#include "streamable/temporary_directory.hh"
 #include <cerrno>
 #include <fstream>
 #include <iomanip>

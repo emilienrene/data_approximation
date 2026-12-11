@@ -1,7 +1,7 @@
 #ifndef BINARYPARSERIMPLEMENTATIONDEF
 #define BINARYPARSERIMPLEMENTATIONDEF
 
-#include "binary_parser.hh"
+#include "record_parser/binary_parser.hh"
 #include <algorithm>
 #include <array>
 #include <limits>

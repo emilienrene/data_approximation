@@ -1,4 +1,4 @@
-#include "interpolator_test.hh"
+#include "interpolator/tests/interpolator_test.hh"
 
 void InterpolatorTest::reference_and_dispatch() {
     static_assert(std::is_abstract<Interpolator>::value, "Interpolator must be abstract");

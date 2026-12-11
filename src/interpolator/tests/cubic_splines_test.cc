@@ -1,4 +1,4 @@
-#include "cubic_splines_test.hh"
+#include "interpolator/tests/cubic_splines_test.hh"
 
 void CubicSplinesTest::boundary_dispatch_and_quadratic() {
     TestDataSet data{{0, 0}, {1, 1}, {3, 9}, {4, 16}};

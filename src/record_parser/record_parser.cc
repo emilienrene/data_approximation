@@ -1,7 +1,7 @@
 #ifndef RECORDPARSERIMPLEMENTATIONDEF
 #define RECORDPARSERIMPLEMENTATIONDEF
 
-#include "record_parser.hh"
+#include "record_parser/record_parser.hh"
 
 template <class Record>
 RecordParser<Record>::~RecordParser() = default;

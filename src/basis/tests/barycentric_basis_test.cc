@@ -1,4 +1,4 @@
-#include "barycentric_basis_test.hh"
+#include "basis/tests/barycentric_basis_test.hh"
 
 void BarycentricBasisTest::cardinal_nodes() {
     TestDataSet data{{0, 0}, {1, 1}, {3, 9}};

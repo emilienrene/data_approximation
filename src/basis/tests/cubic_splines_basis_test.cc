@@ -1,4 +1,4 @@
-#include "cubic_splines_basis_test.hh"
+#include "basis/tests/cubic_splines_basis_test.hh"
 
 void CubicSplinesBasisTest::shifted_powers() {
     TestDataSet data{{2, 0}, {5, 1}};

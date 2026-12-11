@@ -1,4 +1,4 @@
-#include "spline_coefficients.hh"
+#include "streamable/spline_coefficients.hh"
 #include <utility>
 #include <algorithm>
 #include <stdexcept>

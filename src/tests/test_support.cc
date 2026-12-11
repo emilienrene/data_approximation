@@ -1,4 +1,4 @@
-#include "test_support.hh"
+#include "tests/test_support.hh"
 
 int TestSupport::run(int argc, char* argv[],
                  const std::vector<std::pair<std::string, void (*)()>>& cases) {

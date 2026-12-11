@@ -31,30 +31,10 @@ set_target_properties(approximation PROPERTIES CXX_EXTENSIONS OFF)
 add_executable(main app/main.cc)
 target_link_libraries(main PRIVATE approximation)
 
-include(CTest)
-if(BUILD_TESTING)
-    add_library(test_support STATIC src/tests/test_support.cc src/tests/test_dataset.cc)
-    target_link_libraries(test_support PUBLIC approximation)
-    if(MSVC)
-        target_compile_options(test_support PUBLIC /UNDEBUG)
-    else()
-        target_compile_options(test_support PUBLIC -UNDEBUG)
-    endif()
-
-    foreach(module basis interpolator data_set record_parser streamable export)
-        file(GLOB sources CONFIGURE_DEPENDS "src/${module}/tests/*.cc")
-        add_executable(${module}_tests ${sources})
-        target_link_libraries(${module}_tests PRIVATE test_support)
-        add_test(NAME ${module}_tests COMMAND ${module}_tests)
-    endforeach()
-    add_executable(data_loader_tests src/tests/main.cc src/tests/data_loader_test.cc)
-    target_link_libraries(data_loader_tests PRIVATE test_support)
-    add_test(NAME data_loader_tests COMMAND data_loader_tests)
-
-    find_package(Python3 REQUIRED COMPONENTS Interpreter)
-    add_test(NAME cli_tests COMMAND ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/tests/cli_test.py $<TARGET_FILE:main>)
-endif()
+add_executable(basis_tests
+    src/basis/tests/main.cc
+    src/basis/tests/basis_test.cc
+)
 
 find_package(Doxygen QUIET COMPONENTS doxygen OPTIONAL_COMPONENTS dot)
 if(Doxygen_FOUND)

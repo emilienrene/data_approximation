@@ -25,13 +25,13 @@ public:
     /**
      * Evaluate the interpolant at x.
      *
-     * @param x Query coordinate within the fitted knot range.
-     * @return The query coordinate paired with its interpolated ordinate.
+     * @param x Finite query coordinate; outside the knots, evaluate the polynomial extension.
+     * @return The query coordinate paired with its interpolated or extrapolated ordinate.
      */
     virtual ScalarDataPoint compute(double x) = 0;
 
     /// Start an ordered traversal. The fit must outlive the returned callable.
-    /// @param firstX First sample coordinate in the fitted domain.
+    /// @param firstX First finite sample coordinate, possibly outside the fitted domain.
     /// @return Evaluator for nondecreasing coordinates starting at firstX.
     virtual std::function<ScalarDataPoint(double)> ordered_evaluator(double firstX);
 };

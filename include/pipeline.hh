@@ -34,7 +34,8 @@ struct PipelineOptions {
                    { std::numeric_limits<double>::max(), 0}};
     /// When set, sample at this single x coordinate.
     std::optional<double> query;
-    /// Optional sampling subrange within the fitted domain.
+    /// Optional output range; plots allow extrapolation and default to the full input domain.
+    /// CSV output defaults to the fitted domain and rejects extrapolation.
     std::optional<Interval> queryRange;
     /// Storage backend for spline knots.
     StorageMode storage = StorageMode::automatic;

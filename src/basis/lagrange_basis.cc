@@ -1,10 +1,8 @@
 #include "basis/lagrange_basis.hh"
 #include <stdexcept>
+#include <cmath>
 
 std::vector<double> LagrangeBasis::evaluate_basis(double x) {
-    const auto bounds = dataSet.get_bounds();
-    if (!(bounds.leftBound().x() <= x && x <= bounds.rightBound().x()))
-        throw std::out_of_range("Query outside selected knots");
 
     const auto n = dataSet.size();
     std::vector<double> values(n);

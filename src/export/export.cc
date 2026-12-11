@@ -8,15 +8,17 @@ Export::Export(Interpolator& interpolator, Interval bounds, double step)
         throw std::invalid_argument("Sampling step must be finite and positive");
 }
 
-void Export::for_each_sample(const std::function<void(ScalarDataPoint)>& consume) const {
-    auto evaluate = interpolator.ordered_evaluator(bounds.leftBound().x());
-    for (double x = bounds.leftBound().x(); x < bounds.rightBound().x(); ) {
+void Export::for_each_sample(const std::function<void(ScalarDataPoint)>& consume,
+                             std::optional<Interval> selection) const {
+    const auto range = selection.value_or(bounds);
+    auto evaluate = interpolator.ordered_evaluator(range.leftBound().x());
+    for (double x = range.leftBound().x(); x < range.rightBound().x(); ) {
         consume(evaluate(x));
         double next = x + step;
         if (next == x) throw std::invalid_argument("Step too small to advance at this x");
         x = next;
     }
-    consume(evaluate(bounds.rightBound().x()));
+    consume(evaluate(range.rightBound().x()));
 }
 
 Export::~Export() = default;

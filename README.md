@@ -31,7 +31,7 @@ printf '2,4\n0,0\n3,9\n1,1\n' > build/demo/points.csv
 Choose the format, method, fitting range, capacity, storage mode, and output. Enter accepts the displayed default.
 
 - **Fitting range:** `[left, right]`, or Enter for all knots. Only selected knots build the interpolator; its domain runs from the first to the last selected knot.
-- **Output query:** one x, `[left, right]`, or Enter for the whole fitted domain. A range asks for a positive sampling step and includes both endpoints. Queries must stay inside the fitted domain.
+- **Output query:** one x, `[left, right]`, or Enter for the full input dataset range when plotting (the fitted domain for CSV). A range asks for a positive sampling step and includes both endpoints. CSV queries must stay inside the fitted domain. Plots retain out-of-domain requests and warn: blue denotes interpolation, orange denotes extrapolation. Splines extend the endpoint cubics; polynomial methods extend their fitted polynomial.
 - **Capacity:** interactive input accepts decimal GB, e.g. `0.5 GB` (default 8 GB), converted using `GB × 10⁹ / sizeof(ScalarDataPoint)`. Points contain two FP64 values. This budgets point storage, not total process memory. The command-line `--capacity` instead takes **points** (default 65536).
 - Storage is asked only for splines; chunk size only for explicit disk mode. Automatic mode uses 4096 intervals per chunk. Coefficient exports skip query/step questions; single queries skip step size.
 

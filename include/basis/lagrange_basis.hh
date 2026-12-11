@@ -16,7 +16,7 @@ public:
   /**
    * Evaluate the basis at a selected coordinate.
    *
-   * @param x Coordinate within the sampled domain.
+   * @param x Finite coordinate, including outside the sampled domain for extrapolation.
    * @return One Lagrange cardinal weight per knot, in dataset order.
    */
   std::vector<double> evaluate_basis(double x) override;

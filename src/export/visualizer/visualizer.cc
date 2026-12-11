@@ -5,7 +5,8 @@
 
 // Retain each occupied horizontal pixel's first, lowest, highest and last point.
 // Emit them in x order so a narrow peak or trough survives downsampling.
-void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit) const
+void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit,
+                                     std::optional<Interval> selection) const
 {
     const long double left = domain.leftBound().x();
     const long double width = static_cast<long double>(domain.rightBound().x()) - left;
@@ -64,7 +65,7 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Sc
     }
     else
     {
-        for_each_sample(consume);
+        for_each_sample(consume, selection);
     }
     flush();
 }

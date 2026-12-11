@@ -6,7 +6,7 @@ void BarycentricBasisTest::cardinal_nodes() {
     TestSupport::vector_near(basis.evaluate_basis(0), {1, 0, 0});
     TestSupport::vector_near(basis.evaluate_basis(1), {0, 1, 0});
     TestSupport::vector_near(basis.evaluate_basis(3), {0, 0, 1});
-    TestSupport::throws<std::out_of_range>([&] { basis.evaluate_basis(4); });
+    TestSupport::vector_near(basis.evaluate_basis(4), {1, -2, 2});
 }
 
 void BarycentricBasisTest::nonuniform_weights() {

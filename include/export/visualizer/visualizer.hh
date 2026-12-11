@@ -19,10 +19,15 @@ public:
 
 protected:
   /// Emit original knots when drawKnots is true, otherwise emit fitted samples.
-  void for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit) const;
+  /// @param drawKnots Select original knots instead of fitted curve samples.
+  /// @param emit Callback receiving the points retained for display.
+  /// @param selection Optional curve segment within the displayed range.
+  void for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit,
+                           std::optional<Interval> selection = std::nullopt) const;
 
-private:
+  /// Borrowed original knots defining the fitted domain and sample markers.
   const DataSet &knots;
+  /// Requested display range, including any extrapolation.
   Interval domain;
 };
 

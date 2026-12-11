@@ -1,6 +1,8 @@
 #include "export/visualizer/g_n_u_plot.hh"
 #include "streamable/temporary_directory.hh"
 #include <cerrno>
+#include <algorithm>
+#include <vector>
 #include <fstream>
 #include <iomanip>
 #include <limits>
@@ -54,18 +56,44 @@ void GNUPlot::write(std::ostream &output) const
     commands.open(script);
     commands.imbue(std::locale::classic());
     commands << std::setprecision(std::numeric_limits<double>::max_digits10)
-             << "set terminal svg size 960,540\nset output ARG1\n"
-                "set xlabel 'x'\nset ylabel 'y'\nset grid\nset key outside top center horizontal\n";
-    auto point = [&](ScalarDataPoint p)
+            << "set terminal svg size 960,540 background rgb '#ffffff'\n"
+                "set output ARG1\n"
+                "set border lc rgb '#000000'\n"
+                "set tics textcolor rgb '#000000'\n"
+                "set xlabel 'x' textcolor rgb '#000000'\n"
+                "set ylabel 'y' textcolor rgb '#000000'\n"
+                "set grid lc rgb '#cccccc'\n"
+                "set key outside top center horizontal textcolor rgb '#000000'\n";    auto point = [&](ScalarDataPoint p)
     { commands << p.x() << ' ' << p.y() << '\n'; };
-    commands << "$curve << EOD\n";
-    for_each_plot_point(false, point);
-    commands << "EOD\n$knots << EOD\n";
+    const auto fitted = knots.get_bounds();
+    const double lo = domain.leftBound().x(), hi = domain.rightBound().x();
+    const double first = fitted.leftBound().x(), last = fitted.rightBound().x();
+    std::vector<bool> extrapolated;
+    auto segment = [&](double left, double right, bool outside) {
+        commands << "$curve" << extrapolated.size() << " << EOD\n";
+        for_each_plot_point(false, point, Interval{{left, 0}, {right, 0}});
+        commands << "EOD\n";
+        extrapolated.push_back(outside);
+    };
+    if (lo < first) segment(lo, std::min(hi, first), true);
+    if (hi >= first && lo <= last) segment(std::max(lo, first), std::min(hi, last), false);
+    if (hi > last) segment(std::max(lo, last), hi, true);
+    commands << "$knots << EOD\n";
     bool hasKnots = false;
     for_each_plot_point(true, [&](ScalarDataPoint p)
                         { point(p); hasKnots = true; });
-    commands << "EOD\nplot $curve using 1:2 with linespoints lw 2 pt 7 ps 0.35 "
-                "lc rgb '#186293' title 'Interpolation'";
+    commands << "EOD\nplot ";
+    bool labelledExtrapolation = false;
+    for (std::size_t i = 0; i < extrapolated.size(); ++i) {
+        if (i) commands << ", ";
+        commands << "$curve" << i << " using 1:2 with linespoints lw 2 pt 7 ps 0.35 lc rgb '"
+                 << (extrapolated[i] ? "#e67e22" : "#186293") << "' ";
+        if (!extrapolated[i]) commands << "title 'Interpolation'";
+        else if (!labelledExtrapolation) {
+            commands << "title 'Extrapolation'";
+            labelledExtrapolation = true;
+        } else commands << "notitle";
+    }
     if (hasKnots)
         commands << ", $knots using 1:2 with points pt 6 ps 1.2 lw 2 lc rgb '#aa5030' title 'Samples'";
     commands << "\nunset output\n";

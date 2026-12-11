@@ -349,7 +349,8 @@ void CubicSplines::compute_coefficients() {
 
 ScalarDataPoint CubicSplines::compute(double x) {
     const auto lastKnot = dataSet.size() - 1;
-    const auto left = dataSet.interval_index(x);
+    const auto domain = dataSet.get_bounds();
+    const auto left = dataSet.interval_index(std::clamp(x, domain.leftBound().x(), domain.rightBound().x()));
     const auto knot = dataSet.get_point(left);
     if (x == knot.x()) return knot;
     if (left + 1 == lastKnot) {
@@ -360,16 +361,17 @@ ScalarDataPoint CubicSplines::compute(double x) {
 }
 
 std::function<ScalarDataPoint(double)> CubicSplines::ordered_evaluator(double firstX) {
-    const auto index = dataSet.interval_index(firstX);
+    const auto domain = dataSet.get_bounds();
+    const auto index = dataSet.interval_index(std::clamp(firstX, domain.leftBound().x(), domain.rightBound().x()));
     return [this, index = index, last = dataSet.size() - 1, left = dataSet.get_point(index),
-            right = dataSet.get_point(index + 1)](double x) mutable -> ScalarDataPoint {
+            right = dataSet.get_point(index + 1), previous = firstX](double x) mutable -> ScalarDataPoint {
+        if (!std::isfinite(x) || x < previous)
+        previous = x;
         while (x > right.x() && index + 1 < last) {
             ++index;
             left = right;
             right = dataSet.get_point(index + 1);
         }
-        if (!(left.x() <= x && x <= right.x()))
-            throw std::out_of_range("Ordered query outside current spline interval");
         if (x == left.x()) return left;
         if (x == right.x()) return right;
         return evaluate_interval(x, index, left);

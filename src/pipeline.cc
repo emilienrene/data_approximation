@@ -99,16 +99,32 @@ void Pipeline::execute(std::ostream& output, const DataLoader& broker) const {
         return;
     }
     Interval bounds = data->get_bounds();
-    if (options.queryRange) {
-        const auto& requested = *options.queryRange;
-        if (requested.leftBound().x() < bounds.leftBound().x() || requested.rightBound().x() > bounds.rightBound().x())
-            throw std::out_of_range("Output interval outside selected knots");
+    auto queryRange = options.queryRange;
+    if (options.outputFormat == OutputFormat::svg && !options.query && !queryRange) {
+        DiskDataSet original(broker.binary_path().string(), PipelineOptions{}.range);
+        queryRange = original.get_bounds();
+    }
+    if (queryRange) {
+        const auto& requested = *queryRange;
+        if (requested.leftBound().x() < bounds.leftBound().x() || requested.rightBound().x() > bounds.rightBound().x()) {
+            if (options.outputFormat != OutputFormat::svg)
+                throw std::out_of_range("Output interval outside selected knots");
+            std::cerr << "Warning: requested plot range [" << requested.leftBound().x() << ", "
+                      << requested.rightBound().x() << "] exceeds the interpolator's domain. "
+                      << "Values outside [" << bounds.leftBound().x() << ", "
+                      << bounds.rightBound().x() << "] will be extrapolated and shown in orange.\n";
+        }
         bounds = requested;
     }
     if (options.query) {
         double x = *options.query;
-        if (!(bounds.leftBound().x() <= x && x <= bounds.rightBound().x()))
-            throw std::out_of_range("Query outside selected knots");
+        if (!(bounds.leftBound().x() <= x && x <= bounds.rightBound().x())) {
+            if (options.outputFormat != OutputFormat::svg)
+                throw std::out_of_range("Query outside selected knots");
+            std::cerr << "Warning: plot query " << x << " is outside the interpolator's domain ["
+                      << bounds.leftBound().x() << ", " << bounds.rightBound().x()
+                      << "]. Its value will be extrapolated and shown in orange.\n";
+        }
         bounds = {{x, 0}, {x, 0}};
     }
     std::unique_ptr<Export> exporter;

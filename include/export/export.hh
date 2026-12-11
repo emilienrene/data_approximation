@@ -4,6 +4,7 @@
 #include "types/interval.hh"
 #include <functional>
 #include <iosfwd>
+#include <optional>
 
 /// Drives sampling while each output implementation consumes one point at a time.
 class Export {
@@ -26,7 +27,10 @@ public:
     virtual void write(std::ostream& output) const = 0;
 protected:
     /// Evaluate the fit on the grid, including the right endpoint.
-    void for_each_sample(const std::function<void(ScalarDataPoint)>& consume) const;
+    /// @param consume Callback receiving each evaluated point.
+    /// @param selection Optional subrange used when splitting a plot at the fitted endpoints.
+    void for_each_sample(const std::function<void(ScalarDataPoint)>& consume,
+                         std::optional<Interval> selection = std::nullopt) const;
 private:
     Interpolator& interpolator;
     Interval bounds;

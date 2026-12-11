@@ -200,7 +200,13 @@ int main() {
     auto ordered = natural.ordered_evaluator(0.25);
     for (double x : {0.25, 0.5, 1.0, 1.0, 2.75, 3.0})
         TestSupport::near(ordered(x).y(), reference.compute(x).y());
-    TestSupport::throws<std::out_of_range>([&] { ordered(3.5); });
+    TestSupport::near(ordered(3.5).y(), reference.compute(3.5).y());
+    auto extended = natural.ordered_evaluator(-1);
+    for (double x : {-1.0, -0.5, 0.0, 1.5, 3.0, 3.5, 4.0})
+        TestSupport::near(extended(x).y(), reference.compute(x).y());
+    TestSupport::near(natural.compute(-0.5).y(), -0.35);
+    TestSupport::near(natural.compute(3.5).y(), 11.65);
+    TestSupport::throws<std::invalid_argument>([&] { extended(3.0); });
     std::ostringstream repeated;
     natural.write_coefficients(repeated);
     assert(repeated.str() == expected.str());

@@ -232,7 +232,10 @@ Pipeline interactive(std::filesystem::path path) {
         return s.empty() ? options.outputFormat : output_format(s);
     });
     if (options.outputFormat != OutputFormat::coefficients) {
-        ask("Query x or interval [left, right] [Enter for the whole range]", [&](const auto& s) {
+        const auto queryPrompt = options.outputFormat == OutputFormat::svg
+            ? "Query x or interval [left, right] [Enter for the full input dataset range]"
+            : "Query x or interval [left, right] [Enter for the fitted range]";
+        ask(queryPrompt, [&](const auto& s) {
             if (s.find_first_not_of(" \t") == std::string::npos) return true;
             std::string value = s;
             if (value.find_first_of("[],") != std::string::npos) {

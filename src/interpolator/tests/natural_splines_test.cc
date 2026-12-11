@@ -33,13 +33,7 @@ void NaturalSplinesTest::query_bounds() {
     TestDataSet data{{0, 0}, {1, 1}, {2, 0}};
     CubicSplines spline(data, CubicSplines::BoundaryConditions::natural());
     for (double x : {-0.5, 2.5}) {
-        bool caught = false;
-        try {
-            spline.compute(x);
-        } catch (const std::out_of_range&) {
-            caught = true;
-        }
-        assert(caught);
+        TestSupport::near(spline.compute(x).y(), -0.6875);
     }
     TestSupport::near(spline.compute(0.5).y(), 0.6875);
 }

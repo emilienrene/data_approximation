@@ -9,9 +9,7 @@
 #include <stdexcept>
 #include <utility>
 
-/// Endpoint equation type used by the spline solver.
 using BoundaryEquation = CubicSplines::BoundaryEquation;
-/// Identifies the endpoint at which a boundary rule is applied.
 using End = CubicSplines::End;
 
 namespace {
@@ -31,7 +29,6 @@ static double checked_slope(ScalarDataPoint left, ScalarDataPoint right, double 
     return slope;
 }
 
-// Number of intervals needed before a built-in left equation is determined.
 namespace {
 struct LocalBoundaryRule {
     std::size_t startupIntervals;
@@ -78,12 +75,9 @@ static SplineRow first_row(ScalarDataPoint first, ScalarDataPoint second, const 
             boundary.next / boundary.endpoint, first.y(), width, checked_slope(first, second, width)}};
 }
 
-// Adjacent knots describe this interval, even when more knots are still arriving.
 static SplineRow forward_step(ScalarDataPoint knot, ScalarDataPoint nextKnot, const SplineRow& previous) {
     const double width = checked_width(knot, nextKnot);
     const double slope = checked_slope(knot, nextKnot, width);
-    // Equal slopes across the interior knot give a tridiagonal equation.
-    // Substituting the first boundary row may also change the upper diagonal.
     const double diagonal = checked_pivot(2 * (previous.data()[intervalWidth] + width) - previous.data()[intervalWidth] * previous.data()[factor]);
     const double upper = width - previous.data()[intervalWidth] * previous.data()[secondFactor];
     const double rhs = 6 * (slope - previous.data()[secantSlope]) - previous.data()[intervalWidth] * previous.data()[constant];
@@ -92,7 +86,6 @@ static SplineRow forward_step(ScalarDataPoint knot, ScalarDataPoint nextKnot, co
 
 static double final_curvature(const SplineRow& last, const SplineRow& beforeLast,
                               const BoundaryEquation& boundary) {
-    // Substitute the last two reduced rows into the right boundary equation.
     const double nextConstant = beforeLast.data()[constant] - beforeLast.data()[factor] * last.data()[constant];
     const double nextFactor = beforeLast.data()[secondFactor] - beforeLast.data()[factor] * last.data()[factor];
     const double pivot = checked_pivot(boundary.endpoint - boundary.neighbor * last.data()[factor]
@@ -100,8 +93,6 @@ static double final_curvature(const SplineRow& last, const SplineRow& beforeLast
     return (boundary.rhs - boundary.neighbor * last.data()[constant] - boundary.next * nextConstant) / pivot;
 }
 
-// With the right curvature known, the saved equation determines the left one.
-// Carry that curvature to the next interval as we move backwards.
 static SplinePolynomial backward_step(const SplineRow& row, double& rightCurvature, double& nextCurvature) {
     const double leftCurvature = row.data()[constant] - row.data()[factor] * rightCurvature
                                 - row.data()[secondFactor] * nextCurvature;
@@ -123,7 +114,6 @@ static std::ofstream open_output(const std::filesystem::path& path) {
     return output;
 }
 
-// Read from the current stream position. An empty block is the EOF signal.
 static std::vector<ScalarDataPoint> next_knots(Streamable<ScalarDataPoint>& stream, std::size_t limit,
                                          const ScalarDataPoint* previousEnd) {
     auto block = stream.chunk_streamer(limit);
@@ -135,8 +125,6 @@ static std::vector<ScalarDataPoint> next_knots(Streamable<ScalarDataPoint>& stre
     return block;
 }
 
-// An arbitrary left boundary rule can depend on the final interval count.
-// For that case, replay the input from a temporary file after EOF.
 static std::size_t spool_knots(Streamable<ScalarDataPoint>& data, std::size_t chunkSize,
                                const std::filesystem::path& path) {
     auto output = open_output(path);
@@ -209,8 +197,6 @@ static void fit_on_disk(Streamable<ScalarDataPoint>& data, std::size_t chunkSize
         return block;
     };
 
-    // Natural and clamped rules start with one interval. A not-a-knot
-    // rule can require a neighboring width or the three-knot special case.
     const auto startup = local ? local->startupIntervals : std::min<std::size_t>(2, total);
     auto knots = read(std::min(chunkSize, std::max<std::size_t>(1, startup)));
     if (knots.empty()) throw std::invalid_argument("Cubic splines require at least two selected knots");
@@ -310,7 +296,6 @@ CubicSplines::BoundaryConditions CubicSplines::BoundaryConditions::clamped(doubl
 CubicSplines::BoundaryConditions CubicSplines::BoundaryConditions::not_a_knot() {
     auto rule = [local = CubicSplines::not_a_knot()](const BoundaryContext& geometry) -> BoundaryEquation {
         if (geometry.intervals == 1) return {1, 0, 0, 0};
-        // With three knots the two not-a-knot equations coincide. Use a single parabola.
         if (geometry.intervals == 2) return {1, -1, 0, 0};
         return local(geometry);
     };

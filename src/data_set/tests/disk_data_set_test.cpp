@@ -5,7 +5,6 @@
 #include "streamable/temporary_directory.hh"
 #include "tests/test_support.hh"
 
-// Observe actual bulk reads while exercising the public dataset and stream interfaces.
 class CountingDiskDataSet : public DiskDataSet {
 public:
     using DiskDataSet::DiskDataSet;

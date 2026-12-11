@@ -90,7 +90,6 @@ void BinaryParser<Record>::read_records(std::size_t first, std::size_t count, Re
     static_assert(sizeof(typename Record::Fields) == width, "Block reads require densely packed fields");
     seek_records(first, count, width);
 
-    // Read contiguous batches and construct each record before assigning it.
     constexpr auto capacity = std::max<std::size_t>(1, 4096 / width);
     std::array<typename Record::Fields, capacity> buffer;
     while (count) {

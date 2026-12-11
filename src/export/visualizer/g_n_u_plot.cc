@@ -13,7 +13,6 @@
 #else
 #include <spawn.h>
 #include <sys/wait.h>
-/// Process environment inherited by the spawned Gnuplot process.
 extern char **environ;
 #endif
 

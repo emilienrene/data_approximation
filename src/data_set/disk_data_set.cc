@@ -14,7 +14,6 @@ DiskDataSet::DiskDataSet(std::unique_ptr<RecordParser<ScalarDataPoint>> parser, 
     if (!reader) throw std::invalid_argument("Missing dataset parser");
     length = reader->record_count();
     auto [first, end] = sample_indices(range);
-    // sample_indices searched the whole file. Cached indices now refer to the selected view.
     cachedKnots.clear();
     offset = first;
     length = end - first;
@@ -36,7 +35,6 @@ ScalarDataPoint DiskDataSet::get_point(std::size_t index) const
     }
     else
     {
-        // The final knot belongs to the last interval, even at an exact block boundary.
         const auto interval = std::min(index, length - 2);
         const auto first = interval - interval % chunkIntervals;
         cachedKnots = read_intervals(first, chunkIntervals);
@@ -66,8 +64,6 @@ std::vector<ScalarDataPoint> DiskDataSet::read_intervals(std::size_t first, std:
     count = std::min(count, intervals - first);
     if (!count)
         return {};
-    // A block read transfers the lookup buffer to its caller. This leaves no
-    // second knot vector resident while a sequential consumer processes the block.
     std::vector<ScalarDataPoint> knots;
     knots.swap(cachedKnots);
     if (first >= cachedFirst && first - cachedFirst < knots.size())

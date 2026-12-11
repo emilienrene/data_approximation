@@ -3,8 +3,6 @@
 #include <array>
 #include <cmath>
 
-// Retain each occupied horizontal pixel's first, lowest, highest and last point.
-// Emit them in x order so a narrow peak or trough survives downsampling.
 void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit,
                                      std::optional<Interval> selection) const
 {
@@ -25,7 +23,6 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Sc
     };
     auto consume = [&](ScalarDataPoint p)
     {
-        // Scale before subtraction on platforms where long double is just double.
         long double position = 0;
         if (width > 0)
         {

@@ -255,6 +255,10 @@ Pipeline interactive(std::filesystem::path path) {
 
 /* -------------------------------------------------------------------------- */
 
+/// Run the interactive or command-line interpolation pipeline and report errors.
+/// @param argc Number of command-line arguments, including the executable name.
+/// @param argv Command-line arguments, starting with the executable name.
+/// @return Zero on success or help display; one if configuration or execution fails.
 int main(int argc, char** argv) {
 #ifdef SIGPIPE
     // Let stream writes report a closed pipe so scoped resources can be released.

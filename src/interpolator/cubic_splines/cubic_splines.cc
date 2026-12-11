@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+/// Endpoint equation type used by the spline solver.
 using BoundaryEquation = CubicSplines::BoundaryEquation;
+/// Identifies the endpoint at which a boundary rule is applied.
 using End = CubicSplines::End;
 
 /* -------------------------------------------------------------------------- */

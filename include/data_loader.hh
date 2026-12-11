@@ -22,15 +22,25 @@ public:
 
     /**
      * Parse and externally sort the input, preserving the original file.
-     * Publish a new binary file beside the input. Dataset views may open
-     * that file independently of the loader's lifetime.
+     * Create a temporary sorted binary file beside the input, which is
+     * automatically deleted upon destruction of the loader.
+     * Dataset views relying on this file must not outlive the loader.
      *
      * @param input Path to the source sample file.
      * @param capacity Maximum number of points in a sorting run or RAM dataset.
      * @param format Input format, or automatic to select by file extension.
      */
-    explicit DataLoader(const std::filesystem::path& input, std::size_t capacity = 65536,
+    explicit DataLoader(const std::filesystem::path& input,
+                        std::size_t capacity = 65536,
                         PointFormat format = PointFormat::automatic);
+
+    /**
+     * Remove the temporary sorted binary file.
+     */
+    ~DataLoader() noexcept;
+
+    DataLoader(const DataLoader&) = delete;
+    DataLoader& operator=(const DataLoader&) = delete;
 
     /* ------------------------------------------------------------------------ */
     /* Methods                                                                  */

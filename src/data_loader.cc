@@ -98,7 +98,6 @@ DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFor
         merge_runs(run, result, merged);
         result = merged;
     }
-    // A hard link publishes the complete file without overwriting the user's source.
     for (std::size_t suffix = 0;; ++suffix) {
         auto path = fs::path(base.string() + ".sorted" +
                              (suffix ? "." + std::to_string(suffix) : "") + ".bin");
@@ -107,6 +106,13 @@ DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFor
         if (!error) { sortedPath = std::move(path); break; }
         if (error != std::errc::file_exists)
             throw fs::filesystem_error("Publish sorted data", path, error);
+    }
+}
+
+DataLoader::~DataLoader() noexcept {
+    if (!sortedPath.empty()) {
+        std::error_code error;
+        fs::remove(sortedPath, error);
     }
 }
 

@@ -1,6 +1,6 @@
 #ifndef BINARYPARSERHEADERDEF
 #define BINARYPARSERHEADERDEF
-#include "point_parser.hh"
+#include "record_parser.hh"
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
@@ -12,9 +12,11 @@
  * @tparam Record ScalarDataPoint, SplinePolynomial, or an internal Thomas equation row.
  */
 template <class Record>
-class BinaryParser : public PointParser<Record>
+class BinaryParser : public RecordParser<Record>
 {
 public:
+    using RecordParser<Record>::read_records;
+
     /* ------------------------------------------------------------------------ */
     /* Constructors/Destructors                                                 */
     /* ------------------------------------------------------------------------ */
@@ -62,7 +64,9 @@ public:
      * @return Number of complete fixed-width records in the owned file.
      * @throws std::logic_error If the parser is borrowing a stream.
      */
-    std::size_t record_count() const;
+    std::size_t record_count() const override;
+    /// @copydoc RecordParser::seek_records
+    void seek_records(std::size_t index) override;
 
     /**
      * Read from the owned file without advancing sequential sample traversal.
@@ -75,7 +79,7 @@ public:
      * @throws std::out_of_range If the requested block extends past the file.
      * @throws std::invalid_argument If the record width differs or a record is invalid.
      */
-    void read_records(std::size_t first, std::size_t count, Record *dest) const;
+    void read_records(std::size_t first, std::size_t count, Record *dest) const override;
 
     /**
      * Write consecutive records in bounded batches of native doubles.
@@ -87,6 +91,7 @@ public:
     static void write_records(std::ostream& output, const Record* records, std::size_t count);
 
 private:
+    void encode(std::ostream& output, const Record* records, std::size_t count) const override;
     /**
      * Check the requested range and seek the owned input file to first * elementBytes.
      * An empty range is validated without moving the file position.

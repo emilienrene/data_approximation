@@ -2,7 +2,7 @@
 #include "cubic_splines.hh"
 #include "../../types/spline_row.hh"
 #include "../../data_set/disk_data_set.hh"
-#include "../../point_parser/binary_parser.hh"
+#include "../../record_parser/binary_parser.hh"
 #include <algorithm>
 #include <cmath>
 #include <fstream>

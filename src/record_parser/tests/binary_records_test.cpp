@@ -1,4 +1,4 @@
-#include "point_parser/binary_parser.hh"
+#include "record_parser/binary_parser.hh"
 #include "streamable/temporary_directory.hh"
 #include "tests/test_support.hh"
 #include <limits>

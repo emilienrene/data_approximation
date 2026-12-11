@@ -179,7 +179,7 @@ the PDF pages unless marked as printed pages.
 | Code | Course concept |
 | --- | --- |
 | [DataPoint and Interval](src/types) | Week 5, `struct-classes.pdf`. Constructors enforce finite coordinates and ordered endpoints. Parsed points are validated after their contiguous buffer is filled. |
-| [DataSet](src/data_set/data_set.hh), [Interpolator](src/interpolator/interpolator.hh), [PointParser](src/point_parser/point_parser.hh), and [Export](src/export/export.hh) | Week 5, `inheritance-classes.pdf`, pp. 30–32. Pure virtual methods let callers work through a contract. Concrete storage, parsers, fits and exporters supply the operations. TextPointParser and Export share state and behavior across their derived classes. |
+| [DataSet](src/data_set/data_set.hh), [Interpolator](src/interpolator/interpolator.hh), [RecordParser](src/record_parser/record_parser.hh), and [Export](src/export/export.hh) | Week 5, `inheritance-classes.pdf`, pp. 30–32. Pure virtual methods let callers work through a contract. Concrete storage, parsers, fits and exporters supply the operations. TextPointParser and Export share state and behavior across their derived classes. |
 | [Streamable](src/streamable/streamable.hh) and [explicit instantiations](src/streamable/streamable.cc) | Week 6, `template.pdf`, pp. 19–29. One class template expresses block access for both knots and polynomial records. The course textbook's explicit-instantiation example uses the same strategy of compiling a known set of specializations. |
 | [CLI](app/main.cc), [Pipeline](src/pipeline.cc), [loader](src/data_loader.cc) and [export](src/export) | Week 2, `file-io.pdf`, pp. 2–6 and 25–28, and week 9, `design.pdf`, pp. 12–14. Input, fitting and output have separate responsibilities. |
 | [Pipeline owners](src/pipeline.cc) and [scratch owner](src/streamable/temporary_directory.hh) | Week 7, `advanced_features.pdf`, smart pointers, pp. 19–24, and `exceptions.pdf`. Automatic object destruction releases owned resources on scope exit and during exception unwinding. |
@@ -195,7 +195,7 @@ design decisions.
 
 1. The CLI gives the pipeline its input path and options by value. During
    preprocessing, the loader owns the source stream and the parser through
-   `std::unique_ptr<PointParser>`. The parser borrows the source stream. A
+   `std::unique_ptr<RecordParser>`. The parser borrows the source stream. A
    scoped scratch-directory owner removes intermediate sorting runs. Once the
    sort succeeds, a hard link publishes the sorted sidecar beside the input.
 2. The loader returns a `std::unique_ptr` to the selected dataset. The
@@ -315,3 +315,21 @@ corresponding commit messages as well. Codex also assisted with boundary-rule
 extensibility, the ownership review, cleanup fixes, regression checks, and the
 course references above. Codex also assisted with the generic parsers,
 dimensioned DataPoint, record validation, tests, and stream schema notes.
+
+
+### Constructing datasets in library code
+
+For a stable file sorted by strictly increasing x, pass its native parser
+directly to the dataset. Disk storage takes ownership of the parser and reads
+the selected range by index. RAM storage consumes a borrowed parser and
+checks ordering while constructing the dataset.
+
+```cpp
+auto csv = std::make_unique<CSVParser<ScalarDataPoint>>("sorted.csv");
+DiskDataSet disk(std::move(csv), {{0, 0}, {100, 0}});
+WhiteSpaceParser<ScalarDataPoint> text(input);
+RAMDataSet ram(text);
+```
+
+Use `DataLoader` when the input needs sorting. For a custom one-pass source,
+interpolators can accept `Streamable<ScalarDataPoint>&` directly.

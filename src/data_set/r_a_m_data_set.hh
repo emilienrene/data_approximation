@@ -2,6 +2,7 @@
 #define RAMDATASETHEADERDEF
 #include "data_set.hh"
 #include <vector>
+#include "../record_parser/record_parser.hh"
 
 /**
  * Store the selected range of sorted samples in memory.
@@ -19,6 +20,9 @@ public:
      * @param points Finite samples in strictly increasing x order.
      */
     explicit RAMDataSet(std::vector<ScalarDataPoint> points);
+    /// Consume ordered points from the parser's current position into RAM.
+    /// @param parser Borrowed decoder. Construction consumes it through EOF.
+    explicit RAMDataSet(RecordParser<ScalarDataPoint>& parser);
 
     /* ------------------------------------------------------------------------ */
     /* Methods                                                                  */

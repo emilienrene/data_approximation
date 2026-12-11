@@ -1,11 +1,18 @@
 #include "disk_data_set.hh"
 #include <algorithm>
+#include "../record_parser/binary_parser.hh"
 
 DiskDataSet::DiskDataSet(const std::string &filePath, Interval range, std::size_t chunkIntervals)
-    : reader(filePath), length(reader.record_count()), chunkIntervals(chunkIntervals)
+    : DiskDataSet(std::make_unique<BinaryParser<ScalarDataPoint>>(filePath), range, chunkIntervals) {}
+
+DiskDataSet::DiskDataSet(std::unique_ptr<RecordParser<ScalarDataPoint>> parser, Interval range,
+                         std::size_t chunkIntervals)
+    : reader(std::move(parser)), length(0), chunkIntervals(chunkIntervals)
 {
     if (!chunkIntervals)
         throw std::invalid_argument("Disk chunk size must be positive");
+    if (!reader) throw std::invalid_argument("Missing dataset parser");
+    length = reader->record_count();
     auto [first, end] = sample_indices(range);
     // sample_indices searched the whole file. Cached indices now refer to the selected view.
     cachedKnots.clear();
@@ -23,7 +30,7 @@ ScalarDataPoint DiskDataSet::get_point(std::size_t index) const
     if (length == 1)
     {
         ScalarDataPoint singleton;
-        reader.read_records(offset, 1, &singleton);
+        reader->read_records(offset, 1, &singleton);
         cachedKnots = {singleton};
         cachedFirst = 0;
     }
@@ -74,7 +81,7 @@ std::vector<ScalarDataPoint> DiskDataSet::read_intervals(std::size_t first, std:
         }
     }
     knots.resize(count + 1);
-    reader.read_records(offset + first, knots.size(), knots.data());
+    reader->read_records(offset + first, knots.size(), knots.data());
     return knots;
 }
 

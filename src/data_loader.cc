@@ -1,8 +1,8 @@
 #include "data_loader.hh"
 #include "data_set/disk_data_set.hh"
-#include "point_parser/binary_parser.hh"
-#include "point_parser/c_s_v_parser.hh"
-#include "point_parser/white_space_parser.hh"
+#include "record_parser/binary_parser.hh"
+#include "record_parser/c_s_v_parser.hh"
+#include "record_parser/white_space_parser.hh"
 #include "streamable/temporary_directory.hh"
 #include <algorithm>
 #include <fstream>
@@ -71,7 +71,7 @@ DataLoader::DataLoader(const fs::path& inputPath, std::size_t capacity, PointFor
     std::vector<fs::path> levels;
     std::vector<ScalarDataPoint> points;
     points.reserve(capacity);
-    std::unique_ptr<PointParser<ScalarDataPoint>> parser;
+    std::unique_ptr<RecordParser<ScalarDataPoint>> parser;
     if (format == PointFormat::csv) parser = std::make_unique<CSVParser<ScalarDataPoint>>(input);
     else if (format == PointFormat::binary) parser = std::make_unique<BinaryParser<ScalarDataPoint>>(input);
     else parser = std::make_unique<WhiteSpaceParser<ScalarDataPoint>>(input);

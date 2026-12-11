@@ -1,4 +1,7 @@
 #include "data_set/disk_data_set.hh"
+#include "data_set/r_a_m_data_set.hh"
+#include "record_parser/c_s_v_parser.hh"
+#include "record_parser/white_space_parser.hh"
 #include "streamable/temporary_directory.hh"
 #include "tests/test_support.hh"
 
@@ -20,6 +23,23 @@ public:
 
 int main() {
     auto tmp = scratch_files::create_directory(std::filesystem::temp_directory_path());
+    auto csv = *tmp / "sorted.csv";
+    std::ofstream(csv) << "0,0\n\n1,1\n2,4\n3,9\n";
+    auto parser = std::make_unique<CSVParser<ScalarDataPoint>>(csv);
+    RecordParser<ScalarDataPoint>& records = *parser;
+    const ScalarDataPoint sample{1, 4};
+    std::ostringstream encoded;
+    records.write_records(encoded, &sample, 1);
+    assert(encoded.str() == "1,4\n");
+    records.seek_records(2);
+    assert(records.readNext()->x() == 2);
+    DiskDataSet native(std::move(parser), {{1,0},{3,0}}, 1);
+    assert(native.size() == 3 && native.get_point(1).y() == 4);
+    assert(native.chunk_streamer(1).back().x() == 2);
+    std::istringstream source("1 1\n2 4");
+    WhiteSpaceParser<ScalarDataPoint> spaces(source);
+    RAMDataSet memory(spaces);
+    assert(memory.size() == 2 && memory.get_point(1).y() == 4);
     auto path = *tmp / "points.bin";
     double points[][2] = {{0,0},{1,1},{2,4},{3,9},{4,16}};
     std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(points), sizeof(points));

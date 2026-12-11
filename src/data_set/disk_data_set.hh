@@ -1,7 +1,8 @@
 #ifndef DISKDATASETHEADERDEF
 #define DISKDATASETHEADERDEF
 #include "data_set.hh"
-#include "../point_parser/binary_parser.hh"
+#include "../record_parser/record_parser.hh"
+#include <memory>
 #include <string>
 #include "../streamable/streamable.hh"
 
@@ -24,6 +25,13 @@ public:
      * @param chunkIntervals Positive maximum number of intervals per lookup block.
      */
     DiskDataSet(const std::string& filePath, Interval range, std::size_t chunkIntervals = 4096);
+
+    /// Open a range of a stable file already sorted by strictly increasing x.
+    /// @param parser Owned native-format parser with indexed access.
+    /// @param range Inclusive x bounds.
+    /// @param chunkIntervals Positive number of intervals per lookup block.
+    DiskDataSet(std::unique_ptr<RecordParser<ScalarDataPoint>> parser, Interval range,
+                std::size_t chunkIntervals = 4096);
 
     /* ------------------------------------------------------------------------ */
     /* Methods                                                                  */
@@ -62,7 +70,7 @@ private:
     /* ------------------------------------------------------------------------ */
 
     //! File reader for sorted sample records.
-    BinaryParser<ScalarDataPoint> reader;
+    std::unique_ptr<RecordParser<ScalarDataPoint>> reader;
     //! First file record, and selected record count.
     std::size_t offset{}, length;
     std::size_t chunkIntervals;

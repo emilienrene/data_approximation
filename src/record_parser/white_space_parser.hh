@@ -20,6 +20,15 @@ public:
      * @param input Stream supplying the sample records. It must outlive reads from it.
      */
     explicit WhiteSpaceParser(std::istream& input);
+    /// Open and index a stable text file for block reads.
+    /// @param path File containing one record per nonblank line.
+    explicit WhiteSpaceParser(const std::filesystem::path& path);
+
+    /// Encode consecutive records in this parser's text format.
+    /// @param output Destination stream.
+    /// @param records Start of the record array.
+    /// @param count Number of records to encode.
+    static void write_records(std::ostream& output, const Record* records, std::size_t count);
 };
 
 #include "white_space_parser.cc"

@@ -33,10 +33,10 @@ foreach(source IN ITEMS
     export/tests/dump_test.cpp
     data_set/tests/ram_data_set_test.cpp
     data_set/tests/disk_data_set_test.cpp
-    point_parser/tests/binary_parser_test.cpp
-    point_parser/tests/c_s_v_parser_test.cpp
-    point_parser/tests/white_space_parser_test.cpp
-    point_parser/tests/binary_records_test.cpp
+    record_parser/tests/binary_parser_test.cpp
+    record_parser/tests/c_s_v_parser_test.cpp
+    record_parser/tests/white_space_parser_test.cpp
+    record_parser/tests/binary_records_test.cpp
     streamable/tests/spline_coefficients_test.cpp
     interpolator/tests/barycentric_ram_test.cpp
     interpolator/tests/lagrange_ram_test.cpp

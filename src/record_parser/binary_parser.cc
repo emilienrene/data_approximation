@@ -59,6 +59,12 @@ std::optional<Record> BinaryParser<Record>::readNext()
 }
 
 template <class Record>
+void BinaryParser<Record>::seek_records(std::size_t index) {
+    if (index > record_count()) throw std::out_of_range("Record position");
+    nextSample = index;
+}
+
+template <class Record>
 void BinaryParser<Record>::seek_records(std::size_t first, std::size_t count, std::size_t elementBytes) const
 {
     const auto length = record_count();
@@ -118,5 +124,10 @@ void BinaryParser<Record>::write_records(std::ostream& output, const Record* rec
 template <class Record>
 BinaryParser<Record>::BinaryParser(std::istream &input)
     : source(&input) {}
+
+template <class Record>
+void BinaryParser<Record>::encode(std::ostream& output, const Record* records, std::size_t count) const {
+    write_records(output, records, count);
+}
 
 #endif // BINARYPARSERIMPLEMENTATIONDEF

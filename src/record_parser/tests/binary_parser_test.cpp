@@ -1,9 +1,9 @@
-#include "point_parser/binary_parser.hh"
+#include "record_parser/binary_parser.hh"
 #include "tests/test_support.hh"
 #include "types/spline_polynomial.hh"
 #include "types/spline_row.hh"
-#include "point_parser/c_s_v_parser.hh"
-#include "point_parser/white_space_parser.hh"
+#include "record_parser/c_s_v_parser.hh"
+#include "record_parser/white_space_parser.hh"
 #include <sstream>
 #include <limits>
 #include <type_traits>

@@ -9,6 +9,14 @@ RAMDataSet::RAMDataSet(std::vector<ScalarDataPoint> points) : data(std::move(poi
     }
 }
 
+static std::vector<ScalarDataPoint> load_points(RecordParser<ScalarDataPoint>& parser) {
+    std::vector<ScalarDataPoint> points;
+    while (auto point = parser.readNext()) points.push_back(*point);
+    return points;
+}
+
+RAMDataSet::RAMDataSet(RecordParser<ScalarDataPoint>& parser) : RAMDataSet(load_points(parser)) {}
+
 std::size_t RAMDataSet::size() const { return data.size(); }
 
 ScalarDataPoint RAMDataSet::get_point(std::size_t index) const { return data.at(index); }

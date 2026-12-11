@@ -1,7 +1,7 @@
 /// @file spline_coefficients.hh
 #ifndef SPLINECOEFFICIENTSHEADERDEF
 #define SPLINECOEFFICIENTSHEADERDEF
-#include "../point_parser/binary_parser.hh"
+#include "../record_parser/binary_parser.hh"
 #include "streamable.hh"
 #include "temporary_directory.hh"
 #include "../types/spline_polynomial.hh"

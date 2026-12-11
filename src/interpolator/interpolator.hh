@@ -2,6 +2,7 @@
 #define INTERPOLATORHEADERDEF
 
 #include <iosfwd>
+#include <functional>
 #include "../types/data_point.hh"
 
 /** Interface for computing interpolation coefficients and evaluating an interpolant. */
@@ -28,6 +29,11 @@ public:
      * @return The query coordinate paired with its interpolated ordinate.
      */
     virtual ScalarDataPoint compute(double x) = 0;
+
+    /// Start an ordered traversal. The fit must outlive the returned callable.
+    /// @param firstX First sample coordinate in the fitted domain.
+    /// @return Evaluator for nondecreasing coordinates starting at firstX.
+    virtual std::function<ScalarDataPoint(double)> ordered_evaluator(double firstX);
 };
 
 #endif // INTERPOLATORHEADERDEF

@@ -4,6 +4,7 @@
 #include "interpolator/tests/cubic_splines_test.hh"
 #include "streamable/temporary_directory.hh"
 #include <fstream>
+#include <sstream>
 #include <utility>
 
 using Conditions = CubicSplines::BoundaryConditions;
@@ -186,6 +187,23 @@ int main() {
     CubicSplines natural(*four, Conditions::natural(), 2);
     assert(stream.chunk_streamer(1).empty());
     TestSupport::near(natural.compute(1.5).y(), 2.2);
+    // Exercise repeated samples per coefficient, the short final block, and
+    // restarting export while an evaluation block is cached.
+    RAMDataSet ram({{0,0},{1,1},{2,4},{3,9}});
+    CubicSplines reference(ram, Conditions::natural());
+    std::ostringstream exported, expected;
+    natural.write_coefficients(exported);
+    reference.write_coefficients(expected);
+    assert(exported.str() == expected.str());
+    for (double x : {0.25, 0.5, 1.25, 2.25, 2.75, 0.75})
+        TestSupport::near(natural.compute(x).y(), reference.compute(x).y());
+    auto ordered = natural.ordered_evaluator(0.25);
+    for (double x : {0.25, 0.5, 1.0, 1.0, 2.75, 3.0})
+        TestSupport::near(ordered(x).y(), reference.compute(x).y());
+    TestSupport::throws<std::out_of_range>([&] { ordered(3.5); });
+    std::ostringstream repeated;
+    natural.write_coefficients(repeated);
+    assert(repeated.str() == expected.str());
     natural.compute_coefficients();
     assert(stream.chunk_streamer(1).empty());
     TestSupport::near(natural.compute(1.5).y(), 2.2);

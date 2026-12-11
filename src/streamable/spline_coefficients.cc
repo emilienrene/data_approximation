@@ -31,4 +31,9 @@ std::size_t SplineCoefficients::size() const { return reader.record_count(); }
 
 std::size_t SplineCoefficients::interval_count() const { return size(); }
 
+void SplineCoefficients::seek_interval(std::size_t first) {
+    if (first > size()) throw std::out_of_range("Polynomial interval index");
+    nextInterval = first;
+}
+
 void SplineCoefficients::rewind() { nextInterval = 0; }

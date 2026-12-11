@@ -58,6 +58,10 @@ public:
 
     /// @copydoc Streamable::chunk_streamer
     std::vector<SplinePolynomial> chunk_streamer(std::size_t count = 4096) override;
+    /// Set the starting interval for the next chunk read.
+    /// @param first Zero-based interval, or size() for end of stream.
+    /// @throws std::out_of_range If first exceeds size().
+    void seek_interval(std::size_t first);
     /// Restart sequential reads at the first stored polynomial.
     void rewind();
 

@@ -319,6 +319,7 @@ void CubicSplines::compute_coefficients() {
     if (auto stream = dynamic_cast<Streamable<ScalarDataPoint>*>(&dataSet)) {
         if (auto disk = dynamic_cast<DiskDataSet*>(&dataSet)) disk->rewind();
         file = fit_stream(*stream, boundaries, chunkIntervals);
+        polynomials.clear();
     } else {
         const auto knots = dataSet.size();
         if (knots < 2) throw std::invalid_argument("Cubic splines require at least two selected knots");
@@ -353,7 +354,34 @@ ScalarDataPoint CubicSplines::compute(double x) {
         auto last = dataSet.get_point(lastKnot);
         if (x == last.x()) return last;
     }
-    const auto p = file ? file->at(left) : polynomials.at(left);
+    return evaluate_interval(x, left, knot);
+}
+
+std::function<ScalarDataPoint(double)> CubicSplines::ordered_evaluator(double firstX) {
+    const auto index = dataSet.interval_index(firstX);
+    return [this, index = index, last = dataSet.size() - 1, left = dataSet.get_point(index),
+            right = dataSet.get_point(index + 1)](double x) mutable -> ScalarDataPoint {
+        while (x > right.x() && index + 1 < last) {
+            ++index;
+            left = right;
+            right = dataSet.get_point(index + 1);
+        }
+        if (!(left.x() <= x && x <= right.x()))
+            throw std::out_of_range("Ordered query outside current spline interval");
+        if (x == left.x()) return left;
+        if (x == right.x()) return right;
+        return evaluate_interval(x, index, left);
+    };
+}
+
+ScalarDataPoint CubicSplines::evaluate_interval(double x, std::size_t left, ScalarDataPoint knot) {
+    if (file && (left < firstPolynomial || left - firstPolynomial >= polynomials.size())) {
+        const auto first = left - left % chunkIntervals;
+        file->seek_interval(first);
+        polynomials = file->chunk_streamer(chunkIntervals);
+        firstPolynomial = first;
+    }
+    const auto& p = polynomials.at(left - firstPolynomial);
     const double t = x - knot.x();
     return {x, ((p.data()[3]*t + p.data()[2])*t + p.data()[1])*t + p.data()[0]};
 }
@@ -369,8 +397,9 @@ void CubicSplines::write_coefficients(std::ostream& output) const {
         left = right;
     };
     if (file) {
+        file->rewind();
         for (std::size_t first = 0; first < file->size(); ) {
-            auto block = file->read_intervals(first, chunkIntervals);
+            auto block = file->chunk_streamer(chunkIntervals);
             for (const auto& p : block) row(first++, p);
         }
     } else {

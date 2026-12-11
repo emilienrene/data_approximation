@@ -105,6 +105,8 @@ public:
 
     /// @copydoc Interpolator::compute
     ScalarDataPoint compute(double x) override;
+    /// @copydoc Interpolator::ordered_evaluator
+    std::function<ScalarDataPoint(double)> ordered_evaluator(double firstX) override;
     //! Refit using every knot. Each successful disk fit leaves the sequential cursor at the end.
     void compute_coefficients() override;
     /// @copydoc Interpolator::write_coefficients
@@ -130,11 +132,15 @@ public:
     static BoundaryRule not_a_knot();
 
 private:
+    ScalarDataPoint evaluate_interval(double x, std::size_t left, ScalarDataPoint knot);
+
     /* Members */
     DataSet& dataSet;
     BoundaryConditions boundaries;
     std::size_t chunkIntervals;
+    // All intervals for a RAM fit, or one aligned coefficient block for a disk fit.
     std::vector<SplinePolynomial> polynomials;
+    std::size_t firstPolynomial{};
     std::unique_ptr<SplineCoefficients> file;
 };
 

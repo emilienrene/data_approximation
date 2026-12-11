@@ -20,6 +20,26 @@ cmake --build build --parallel 4
 
 The loader parses the input, sorts samples by x, and creates a temporary binary sidecar that is removed when the loader is destroyed. The pipeline selects the input knots, constructs the fit in RAM or using disk chunks, then evaluates and exports the requested output. Headers are in `include/`, implementations in `src/`, and the CLI in `app/main.cc`.
 
+## Library use
+
+The project is also designed to be used as a C++ library. CMake builds the core as the static `approximation` target; the `main` executable is a separate CLI frontend. A client can use `Pipeline` for a complete load-fit-export run, or compose lower-level components such as `DataLoader`, `DataSet`, `Interpolator`, and `Export`. Their separate interfaces and explicit ownership/lifetime contracts support using or replacing individual stages without depending on the CLI.
+
+For example, a client can run the pipeline and direct values to its own stream:
+
+```cpp
+#include "pipeline.hh"
+#include <iostream>
+
+int main() {
+    PipelineOptions options;
+    options.method = Method::natural;
+    Pipeline run("samples.csv", options);
+    run.execute(std::cout);
+}
+```
+
+The current CMake project does not install or export a package configuration. An embedding project should add this repository to its build, link `approximation`, and make the project's `include/` and `src/` directories available to the compiler; Eigen3 is a required dependency.
+
 Create a small, deliberately unsorted quadratic dataset:
 
 ```sh
@@ -70,15 +90,21 @@ Outputs are `build/demo/points.coefficients.csv` and `build/demo/points.svg`; op
 
 | Feature | Behavior / test coverage |
 |---|---|
-| Input and datasets | Headerless CSV `x,y`, whitespace pairs, and native binary point records; sorting, duplicate rejection, range selection, RAM/disk reads. |
-| Polynomial interpolation | Global Lagrange and barycentric formulas; cardinal basis values and polynomial reproduction. Both require RAM. |
-| Cubic splines | Natural, clamped (CLI: zero endpoint slopes), and not-a-knot conditions stored as structs; interpolation, endpoint conditions, and C² continuity. |
-| Streaming | RAM solver versus global disk forward/backward passes; agreement across chunk sizes and boundary conditions. Chunks do not introduce new end conditions. |
-| Export and CLI | Values CSV, coefficient CSV, SVG; prompt conditions, GB conversion, query ranges, invalid inputs, and preservation of existing output on failure. SVG checks run only when Gnuplot is available. |
+| Input formats | Headerless CSV `x,y`, whitespace-separated pairs, and native binary double records. Format can be selected with `--format` or inferred from the file extension. Inputs are checked for finite values. |
+| Sorting and selection | Unsorted inputs are externally sorted in bounded runs; duplicate x-coordinates are rejected. `--range` selects an inclusive knot range without changing the source file. |
+| Dataset storage | RAM datasets provide direct vector access. Disk datasets use indexed reads with a reusable chunk cache and sequential interval streaming. `--capacity` limits sort runs and RAM datasets; automatic spline storage selects RAM or disk based on the selected knot count. |
+| Polynomial interpolation | Lagrange evaluates the global polynomial using cardinal basis functions. Barycentric interpolation uses the same global polynomial with logarithmic weights. Both depend on the complete knot set and are supported only when the selected dataset fits in RAM. |
+| Cubic splines | Natural, clamped, and not-a-knot boundary conditions are supported. The CLI's clamped option uses zero endpoint slopes; the C++ API also accepts custom boundary rules. Tests cover endpoint behavior, polynomial reproduction, and C² continuity. |
+| Disk-backed fitting | Cubic splines solve their tridiagonal curvature system with the Thomas algorithm, performing forward elimination and backward substitution in interval chunks and storing intermediate equations and coefficients on disk. Adjacent knot chunks share an endpoint; chunk size does not change the spline's boundary conditions. |
+| Sampling and export | `--at` evaluates one coordinate; `--query-range` samples an interval at `--step` spacing, including its endpoint. Values CSV stays within the fitted range, while SVG plots may extrapolate and distinguish extrapolated segments. Coefficient CSV uses the fitted method's schema. |
+| SVG plots | Gnuplot renders interpolation curves and sample markers. Dense curve samples are reduced to display resolution while retaining each screen column's local extrema. Gnuplot is required only for SVG output. |
+| Automated tests | Seven C++ module suites cover datasets, parsers, bases, interpolators, exports, streaming, and loaders; the Python CLI suite checks end-to-end behavior and failure handling. |
 
-`CubicSplines` now handles both storage modes: `--storage ram` keeps knots and coefficients in memory; `disk` uses streamed forward/backward passes with disk-backed coefficients. `auto` chooses dataset storage by point capacity. A chunk of K intervals spans K+1 knots.
+The loader makes a sorted binary sidecar for downstream access and removes it when the run finishes. `--storage ram` keeps knots and coefficients in memory; `--storage disk` uses chunked passes and disk-backed coefficients; `auto` chooses based on the selected data size. Use `--chunk K` to set the maximum number of intervals processed per block; a block of K intervals contains K+1 knots.
 
-Spline coefficient rows are `x_left,x_right,a,b,c,d`, representing `a + b*t + c*t² + d*t³`, with `t = x - x_left`. CSV preserves every evaluation; plotting reduces dense samples for display resolution before Gnuplot renders the SVG.
+Cubic spline fitting lends itself to streaming because its interpolation conditions reduce to a tridiagonal system: the Thomas algorithm can carry a small elimination state forward through the knots, then substitute backward once the end condition is known. Lagrange and barycentric interpolation instead define one global polynomial, so their weights or basis depend on the full selected knot set. Implementing these methods with on-disk streaming would trade storage for O(n²) time through repeated passes over the data. This project deliberately chooses the simpler RAM-based implementations and accepts those methods only when the selected knots fit within the configured capacity.
+
+Spline coefficient rows are `x_left,x_right,a,b,c,d`, representing `a + b*t + c*t² + d*t³`, with `t = x - x_left`. Values CSV preserves every requested evaluation. SVG output samples the curve at the requested step, reduces dense samples for display resolution, and can display extrapolation outside the fitted knots.
 
 CTest runs seven C++ module suites and the Python CLI suite. To reproduce all checks or isolate the disk-spline case:
 

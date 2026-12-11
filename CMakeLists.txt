@@ -56,7 +56,6 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/tests/cli_test.py $<TARGET_FILE:main>)
 endif()
 
-# Build the oral-exam reference independently of the executable and tests.
 find_package(Doxygen QUIET COMPONENTS doxygen OPTIONAL_COMPONENTS dot)
 if(Doxygen_FOUND)
     set(DOXYGEN_PROJECT_NAME "Data approximation")

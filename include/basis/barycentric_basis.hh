@@ -11,7 +11,7 @@
  * This file contains the basis function for a Barycentric interpolator. The Interpolator will call Barycentric, which will use coefficients to weight at sum of basis functions, herein defined and computed for specific instances.
  */
 
-class BarycentricBasis : public Basis
+class BarycentricBasis : public Basis<>
 {
 
   /* ------------------------------------------------------------------------ */
@@ -24,7 +24,7 @@ public:
    *
    * @param data Borrowed dataset that must outlive the basis.
    */
-  explicit BarycentricBasis(DataSet& data);
+  explicit BarycentricBasis(DataSet<>& data);
 
   //! Recompute the weights from all sample coordinates.
   void compute_weights();

@@ -1,14 +1,14 @@
 #include <ostream>
 #include "interpolator/barycentric.hh"
 
-static std::vector<double> sample_values(const DataSet& data) {
+static std::vector<double> sample_values(const DataSet<>& data) {
     std::vector<double> values(data.size());
     for (std::size_t i = 0; i < values.size(); ++i)
         values[i] = data.get_point(i).y();
     return values;
 }
 
-Barycentric::Barycentric(RAMDataSet& data)
+Barycentric::Barycentric(RAMDataSet<>& data)
     : dataSet(data), basis(data), coefficients(sample_values(data)) {}
 
 void Barycentric::compute_coefficients() {

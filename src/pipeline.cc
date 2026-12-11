@@ -72,11 +72,11 @@ void Pipeline::execute(std::ostream& output, const DataLoader& broker) const {
         throw std::invalid_argument("Sampling options apply only to values or SVG output");
     const bool spline = options.method == Method::natural || options.method == Method::clamped ||
                         options.method == Method::not_a_knot;
-    std::unique_ptr<DataSet> data;
-    std::unique_ptr<Interpolator> fit;
+    std::unique_ptr<DataSet<>> data;
+    std::unique_ptr<Interpolator<>> fit;
     if (spline) {
         if (options.storage == StorageMode::disk)
-            data = std::make_unique<DiskDataSet>(broker.binary_path().string(), options.range, options.chunkIntervals);
+            data = std::make_unique<DiskDataSet<>>(broker.binary_path().string(), options.range, options.chunkIntervals);
         else if (options.storage == StorageMode::ram)
             data = broker.get_data(options.range);
         else data = broker.get_spline_data(options.range, options.chunkIntervals);
@@ -98,10 +98,10 @@ void Pipeline::execute(std::ostream& output, const DataLoader& broker) const {
         Dump::write_coefficients(*fit, output);
         return;
     }
-    Interval bounds = data->get_bounds();
+    Interval<> bounds = data->get_bounds();
     auto queryRange = options.queryRange;
     if (options.outputFormat == OutputFormat::svg && !options.query && !queryRange) {
-        DiskDataSet original(broker.binary_path().string(), PipelineOptions{}.range);
+        DiskDataSet<> original(broker.binary_path().string(), PipelineOptions{}.range);
         queryRange = original.get_bounds();
     }
     if (queryRange) {

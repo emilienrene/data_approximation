@@ -17,7 +17,7 @@ public:
      * @param bounds Inclusive x range to sample.
      * @param step Positive spacing between successive sample coordinates.
      */
-    Export(Interpolator& interpolator, Interval bounds, double step);
+    Export(Interpolator<>& interpolator, Interval<> bounds, double step);
     /// Destroy the exporter through its base interface.
     virtual ~Export();
     /**
@@ -31,12 +31,12 @@ protected:
     /// @param consume Callback receiving each evaluated point.
     /// @param selection Optional subrange used when splitting a plot at the fitted endpoints.
     void for_each_sample(const std::function<void(ScalarDataPoint)>& consume,
-                         std::optional<Interval> selection = std::nullopt) const;
+                         std::optional<Interval<>> selection = std::nullopt) const;
 private:
     /// Borrowed fit evaluated during export.
-    Interpolator& interpolator;
+    Interpolator<>& interpolator;
     /// Inclusive output sampling range.
-    Interval bounds;
+    Interval<> bounds;
     /// Positive spacing between output samples.
     double step;
 };

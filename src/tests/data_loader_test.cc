@@ -16,12 +16,12 @@ void DataLoaderTest::run() {
     std::ifstream input(csv);
     assert(std::string(std::istreambuf_iterator<char>(input), {}) == original);
 
-    Interval all{{0,0},{3,0}};
+    Interval<> all{{0,0},{3,0}};
     auto disk = loader.get_spline_data(all);
-    assert(dynamic_cast<DiskDataSet*>(disk.get()));
+    assert(dynamic_cast<DiskDataSet<>*>(disk.get()));
     for (std::size_t i = 0; i < 4; ++i) assert(disk->get_point(i).x() == i);
     auto ram = again.get_spline_data(all);
-    assert(dynamic_cast<RAMDataSet*>(ram.get()));
+    assert(dynamic_cast<RAMDataSet<>*>(ram.get()));
     TestSupport::throws<std::length_error>([&] { loader.get_data(all); });
     auto slice = loader.get_spline_data({{0.5,0},{2.5,0}});
     assert(slice->size() == 2 && slice->get_bounds().rightBound().x() == 2);

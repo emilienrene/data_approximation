@@ -14,7 +14,7 @@
  * RAM fits retain coefficients in memory. Streamed fits store them in a
  * temporary binary file.
  */
-class CubicSplines : public Interpolator {
+class CubicSplines : public Interpolator<> {
 public:
     /// Endpoint at which to impose a boundary rule.
     enum class End { left, right };
@@ -77,7 +77,7 @@ public:
      * @throws std::invalid_argument If either endpoint rule is missing, the
      *     chunk size is zero, or fewer than two knots are available.
      */
-    CubicSplines(DataSet& data, BoundaryConditions boundaries, std::size_t chunkIntervals = 4096);
+    CubicSplines(DataSet<>& data, BoundaryConditions boundaries, std::size_t chunkIntervals = 4096);
     /// Release the fitted coefficients and any temporary solver files.
     ~CubicSplines() override;
 
@@ -142,7 +142,7 @@ private:
 
     /* Members */
     /// Borrowed dataset supplying the fitted knots.
-    DataSet& dataSet;
+    DataSet<>& dataSet;
     /// Endpoint rules used to assemble the spline system.
     BoundaryConditions boundaries;
     /// Maximum interval count per cached or streamed block.

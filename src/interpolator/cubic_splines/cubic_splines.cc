@@ -49,7 +49,7 @@ static BoundaryEquation checked_boundary(const CubicSplines::BoundaryContext& ge
     return equation;
 }
 
-static BoundaryEquation boundary_equation(const DataSet& data, std::size_t intervals,
+static BoundaryEquation boundary_equation(const DataSet<>& data, std::size_t intervals,
                                           End end, const CubicSplines::BoundaryRule& rule) {
     const bool leftEnd = end == End::left;
     const auto first = leftEnd ? 0 : intervals - 1;
@@ -259,7 +259,7 @@ std::unique_ptr<SplineCoefficients> CubicSplines::fit_stream(Streamable<ScalarDa
     return std::make_unique<SplineCoefficients>(path, std::move(work));
 }
 
-CubicSplines::CubicSplines(DataSet& data, BoundaryConditions boundaries, std::size_t chunkIntervals)
+CubicSplines::CubicSplines(DataSet<>& data, BoundaryConditions boundaries, std::size_t chunkIntervals)
     : dataSet(data), boundaries(std::move(boundaries)), chunkIntervals(chunkIntervals) {
     validate_fit(this->boundaries, chunkIntervals);
     compute_coefficients();
@@ -304,7 +304,7 @@ CubicSplines::BoundaryConditions CubicSplines::BoundaryConditions::not_a_knot() 
 
 void CubicSplines::compute_coefficients() {
     if (auto stream = dynamic_cast<Streamable<ScalarDataPoint>*>(&dataSet)) {
-        if (auto disk = dynamic_cast<DiskDataSet*>(&dataSet)) disk->rewind();
+        if (auto disk = dynamic_cast<DiskDataSet<>*>(&dataSet)) disk->rewind();
         file = fit_stream(*stream, boundaries, chunkIntervals);
         polynomials.clear();
     } else {

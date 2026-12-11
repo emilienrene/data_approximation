@@ -9,7 +9,7 @@
  * This file contains the basis function for a cubic splines interpolator. The Interpolator will call CubicSplines, which will use coefficients to weight at sum of basis functions, herein defined and computed for specific instances.
  */
 
-class CubicSplinesBasis : public Basis
+class CubicSplinesBasis : public Basis<>
 {
 
   /* ------------------------------------------------------------------------ */
@@ -26,7 +26,7 @@ public:
   std::vector<double> evaluate_basis(double x) override;
 
   /// @copydoc Basis::Basis(DataSet&)
-  using Basis::Basis;
+  using Basis<>::Basis;
 };
 
 /* -------------------------------------------------------------------------- */

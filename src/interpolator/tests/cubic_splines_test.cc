@@ -146,7 +146,7 @@ static void check_unknown_length() {
         return CubicSplines::BoundaryEquation{1, 0, 0, 0};
     };
     auto custom = CubicSplines::fit_stream(second, rules, 1);
-    RAMDataSet reference(points);
+    RAMDataSet<> reference(points);
     CubicSplines expected(reference, Conditions::natural());
     for (const auto* fit : {streamed.get(), custom.get()}) {
         for (std::size_t i = 0; i < fit->size(); ++i) {
@@ -205,7 +205,7 @@ void CubicSplinesTest::streaming() {
     assert(stream.chunk_streamer(1).empty());
     TestSupport::near(natural.compute(1.5).y(), 2.2);
 
-    RAMDataSet ram({{0,0},{1,1},{2,4},{3,9}});
+    RAMDataSet<> ram({{0,0},{1,1},{2,4},{3,9}});
     CubicSplines reference(ram, Conditions::natural());
     std::ostringstream exported, expected;
     natural.write_coefficients(exported);

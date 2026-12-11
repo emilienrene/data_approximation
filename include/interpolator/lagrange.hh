@@ -14,7 +14,7 @@
  * The Lagrange Interpolator object can compute the y-coordinate associated with a queried x-coordinate using the basis module
  */
 
-class Lagrange : public Interpolator
+class Lagrange : public Interpolator<>
 {
 
   /* ------------------------------------------------------------------------ */
@@ -30,7 +30,7 @@ public:
    *
    * @param data Borrowed RAM dataset that must outlive the interpolator.
    */
-  explicit Lagrange(RAMDataSet& data);
+  explicit Lagrange(RAMDataSet<>& data);
 
   //! Store the ordinate of each knot as its cardinal basis coefficient.
   void compute_coefficients() override;
@@ -43,7 +43,7 @@ public:
 
 private:
   //! Dataset supplying the samples used for interpolation.
-  DataSet& dataSet;
+  DataSet<>& dataSet;
   //! Vector containing the basis function values which are weighted by their respective coefficients
   LagrangeBasis basis;
 

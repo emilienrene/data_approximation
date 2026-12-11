@@ -29,4 +29,7 @@ public:
     virtual std::vector<Record> chunk_streamer(std::size_t count = 4096) = 0;
 };
 
+template<class Record>
+Streamable<Record>::~Streamable() = default;
+
 #endif // STREAMABLEHEADERDEF

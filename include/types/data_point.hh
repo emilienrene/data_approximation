@@ -1,4 +1,3 @@
-/// @file types/data_point.hh
 #ifndef DATAPOINTHEADERDEF
 #define DATAPOINTHEADERDEF
 
@@ -13,10 +12,11 @@
 template<std::size_t N, std::size_t M>
 class DataPoint : private Record<N + M> {
     static_assert(N > 0 && M > 0, "Both point dimensions must be positive");
-    /// Fixed-width storage for input and output coordinates.
     using Storage = Record<N + M>;
 
 public:
+    /// Input key used for ordered lookup (a scalar for a single input).
+    using Input = std::conditional_t<N == 1, double, std::array<double, N>>;
     using typename Storage::Fields;
     using Storage::num_elements;
     using Storage::validate;
@@ -57,8 +57,8 @@ public:
      */
     double output(std::size_t index) const;
 
-    /// @return The input coordinate of a point with one input dimension.
-    double x() const noexcept;
+    /// @return The input coordinate or the ordered tuple of all input coordinates.
+    Input x() const noexcept;
     /// @return The output coordinate of a point with one output dimension.
     double y() const noexcept;
 };

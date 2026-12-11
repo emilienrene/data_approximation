@@ -6,13 +6,13 @@
 #include "streamable/temporary_directory.hh"
 #include "tests/test_support.hh"
 
-class CountingDiskDataSet : public DiskDataSet {
+class CountingDiskDataSet : public DiskDataSet<> {
 public:
-    using DiskDataSet::DiskDataSet;
+    using DiskDataSet<>::DiskDataSet;
     mutable std::size_t reads{}, lastFirst{}, lastKnots{};
     mutable const ScalarDataPoint* lastBuffer{};
     std::vector<ScalarDataPoint> read_intervals(std::size_t first, std::size_t count) const override {
-        auto block = DiskDataSet::read_intervals(first, count);
+        auto block = DiskDataSet<>::read_intervals(first, count);
         ++reads;
         lastFirst = first;
         lastKnots = block.size();
@@ -33,17 +33,17 @@ void DiskDataSetTest::run() {
     assert(encoded.str() == "1,4\n");
     records.seek_records(2);
     assert(records.readNext()->x() == 2);
-    DiskDataSet native(std::move(parser), {{1,0},{3,0}}, 1);
+    DiskDataSet<> native(std::move(parser), {{1,0},{3,0}}, 1);
     assert(native.size() == 3 && native.get_point(1).y() == 4);
     assert(native.chunk_streamer(1).back().x() == 2);
     std::istringstream source("1 1\n2 4");
     WhiteSpaceParser<ScalarDataPoint> spaces(source);
-    RAMDataSet memory(spaces);
+    RAMDataSet<> memory(spaces);
     assert(memory.size() == 2 && memory.get_point(1).y() == 4);
     auto path = *tmp / "points.bin";
     double points[][2] = {{0,0},{1,1},{2,4},{3,9},{4,16}};
     std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(points), sizeof(points));
-    DiskDataSet disk(path.string(), {{1,0},{4,0}});
+    DiskDataSet<> disk(path.string(), {{1,0},{4,0}});
     Streamable<ScalarDataPoint>& stream = disk;
     auto first = stream.chunk_streamer(2);
     assert(disk.get_sample_interval(3).rightBound().x() == 4);
@@ -77,9 +77,9 @@ void DiskDataSetTest::run() {
     auto overlapping = transfer.read_intervals(1, 1);
     assert(overlapping.front().x() == 1 && overlapping.back().x() == 2);
     assert(transfer.chunk_streamer(1).front().x() == 0);
-    TestSupport::throws<std::invalid_argument>([&] { DiskDataSet invalid(path.string(), {{1,0},{4,0}}, 0); });
-    DiskDataSet empty(path.string(), {{8,0},{9,0}}, 1);
+    TestSupport::throws<std::invalid_argument>([&] { DiskDataSet<> invalid(path.string(), {{1,0},{4,0}}, 0); });
+    DiskDataSet<> empty(path.string(), {{8,0},{9,0}}, 1);
     TestSupport::throws<std::out_of_range>([&] { empty.get_point(0); });
-    DiskDataSet single(path.string(), {{2,0},{2,0}});
+    DiskDataSet<> single(path.string(), {{2,0},{2,0}});
     assert(single.get_sample_interval(2).rightBound().y() == 4 && single.chunk_streamer().empty());
 }

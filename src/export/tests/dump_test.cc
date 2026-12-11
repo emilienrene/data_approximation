@@ -6,7 +6,7 @@
 #include <sstream>
 
 namespace {
-class Linear : public Interpolator {
+class Linear : public Interpolator<> {
 public:
     void compute_coefficients() override {}
     void write_coefficients(std::ostream&) const override {}

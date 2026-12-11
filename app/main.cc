@@ -73,11 +73,11 @@ std::size_t count(std::string_view token) {
     return value;
 }
 
-Interval range(const std::string& left, const std::string& right) {
+Interval<> range(const std::string& left, const std::string& right) {
     return {{number(left), 0}, {number(right), 0}};
 }
 
-Interval range(const std::string& value) {
+Interval<> range(const std::string& value) {
     const auto first = value.find_first_not_of(" \t");
     const auto last = value.find_last_not_of(" \t");
     if (first == std::string::npos || value[first] != '[' || value[last] != ']')

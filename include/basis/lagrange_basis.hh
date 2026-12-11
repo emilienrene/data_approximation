@@ -6,7 +6,7 @@
 #include "basis/basis.hh"
 
 /// Global Lagrange cardinal polynomials for the selected knots.
-class LagrangeBasis : public Basis
+class LagrangeBasis : public Basis<>
 {
 
   /* ------------------------------------------------------------------------ */
@@ -23,7 +23,7 @@ public:
   std::vector<double> evaluate_basis(double x) override;
  
   /// @copydoc Basis::Basis(DataSet&)
-  using Basis::Basis;
+  using Basis<>::Basis;
 };
 
 /* -------------------------------------------------------------------------- */

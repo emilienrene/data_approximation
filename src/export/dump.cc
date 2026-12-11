@@ -32,7 +32,7 @@ void Dump::write(std::ostream& output) const {
     if (!output.flush()) throw std::runtime_error("Could not flush interpolated points");
 }
 
-void Dump::write_coefficients(const Interpolator& fit, std::ostream& output) {
+void Dump::write_coefficients(const Interpolator<>& fit, std::ostream& output) {
     output.precision(std::numeric_limits<long double>::max_digits10);
     fit.write_coefficients(output);
     if (!output.flush()) throw std::runtime_error("Could not write fitted coefficients");

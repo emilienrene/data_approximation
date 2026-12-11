@@ -13,7 +13,7 @@ public:
      * @param fit Fitted interpolator supplying the coefficient table.
      * @param[out] output Destination stream for coefficient CSV.
      */
-    static void write_coefficients(const Interpolator& fit, std::ostream& output);
+    static void write_coefficients(const Interpolator<>& fit, std::ostream& output);
     using Export::Export;
     /**
      * Write sampled x and y values as buffered CSV.

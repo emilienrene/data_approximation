@@ -7,6 +7,7 @@
 #include "types/data_point.hh"
 
 /** Interface for computing interpolation coefficients and evaluating an interpolant. */
+template<std::size_t N = 1, std::size_t M = 1>
 class Interpolator
 {
 public:
@@ -29,12 +30,14 @@ public:
      * @param x Finite query coordinate; outside the knots, evaluate the polynomial extension.
      * @return The query coordinate paired with its interpolated or extrapolated ordinate.
      */
-    virtual ScalarDataPoint compute(double x) = 0;
+    virtual DataPoint<N, M> compute(typename DataPoint<N, M>::Input x) = 0;
 
     /// Start an ordered traversal. The fit must outlive the returned callable.
     /// @param firstX First finite sample coordinate, possibly outside the fitted domain.
     /// @return Evaluator for nondecreasing coordinates starting at firstX.
-    virtual std::function<ScalarDataPoint(double)> ordered_evaluator(double firstX);
+    virtual std::function<DataPoint<N, M>(typename DataPoint<N, M>::Input)> ordered_evaluator(typename DataPoint<N, M>::Input firstX);
 };
+
+#include "interpolator/interpolator.cc"
 
 #endif // INTERPOLATORHEADERDEF

@@ -1,17 +1,22 @@
+#ifndef DISKDATASETIMPLEMENTATIONDEF
+#define DISKDATASETIMPLEMENTATIONDEF
 #include "data_set/disk_data_set.hh"
 #include <algorithm>
 #include "record_parser/binary_parser.hh"
 
-DiskDataSet::DiskDataSet(const std::string &filePath, Interval range, std::size_t chunkIntervals)
-    : DiskDataSet(std::make_unique<BinaryParser<ScalarDataPoint>>(filePath), range, chunkIntervals) {}
+template <std::size_t N, std::size_t M>
+DiskDataSet<N, M>::DiskDataSet(const std::string &filePath, Interval<N, M> range, std::size_t chunkIntervals)
+    : DiskDataSet(std::make_unique<BinaryParser<DataPoint<N, M>>>(filePath), range, chunkIntervals) {}
 
-DiskDataSet::DiskDataSet(std::unique_ptr<RecordParser<ScalarDataPoint>> parser, Interval range,
-                         std::size_t chunkIntervals)
+template <std::size_t N, std::size_t M>
+DiskDataSet<N, M>::DiskDataSet(std::unique_ptr<RecordParser<DataPoint<N, M>>> parser, Interval<N, M> range,
+                               std::size_t chunkIntervals)
     : reader(std::move(parser)), length(0), chunkIntervals(chunkIntervals)
 {
     if (!chunkIntervals)
         throw std::invalid_argument("Disk chunk size must be positive");
-    if (!reader) throw std::invalid_argument("Missing dataset parser");
+    if (!reader)
+        throw std::invalid_argument("Missing dataset parser");
     length = reader->record_count();
     auto [first, end] = sample_indices(range);
     cachedKnots.clear();
@@ -19,7 +24,8 @@ DiskDataSet::DiskDataSet(std::unique_ptr<RecordParser<ScalarDataPoint>> parser, 
     length = end - first;
 }
 
-ScalarDataPoint DiskDataSet::get_point(std::size_t index) const
+template <std::size_t N, std::size_t M>
+DataPoint<N, M> DiskDataSet<N, M>::get_point(std::size_t index) const
 {
     if (index >= length)
         throw std::out_of_range("Sample index");
@@ -28,7 +34,7 @@ ScalarDataPoint DiskDataSet::get_point(std::size_t index) const
 
     if (length == 1)
     {
-        ScalarDataPoint singleton;
+        DataPoint<N, M> singleton;
         reader->read_records(offset, 1, &singleton);
         cachedKnots = {singleton};
         cachedFirst = 0;
@@ -43,20 +49,22 @@ ScalarDataPoint DiskDataSet::get_point(std::size_t index) const
     return cachedKnots[index - cachedFirst];
 }
 
-std::size_t DiskDataSet::interval_index(double x) const
+template <std::size_t N, std::size_t M>
+std::size_t DiskDataSet<N, M>::interval_index(typename DataPoint<N, M>::Input x) const
 {
     if (cachedKnots.empty() || !(cachedKnots.front().x() <= x && x <= cachedKnots.back().x()))
-        return DataSet::interval_index(x);
+        return DataSet<N, M>::interval_index(x);
     if (length == 1)
         return 0;
     auto right = std::upper_bound(cachedKnots.begin(), cachedKnots.end(), x,
-                                  [](double x, const ScalarDataPoint &knot)
+                                  [](typename DataPoint<N, M>::Input x, const DataPoint<N, M> &knot)
                                   { return x < knot.x(); });
     auto left = cachedFirst + static_cast<std::size_t>(right - cachedKnots.begin()) - 1;
     return std::min(left, length - 2);
 }
 
-std::vector<ScalarDataPoint> DiskDataSet::read_intervals(std::size_t first, std::size_t count) const
+template <std::size_t N, std::size_t M>
+std::vector<DataPoint<N, M>> DiskDataSet<N, M>::read_intervals(std::size_t first, std::size_t count) const
 {
     const auto intervals = interval_count();
     if (first > intervals)
@@ -64,7 +72,7 @@ std::vector<ScalarDataPoint> DiskDataSet::read_intervals(std::size_t first, std:
     count = std::min(count, intervals - first);
     if (!count)
         return {};
-    std::vector<ScalarDataPoint> knots;
+    std::vector<DataPoint<N, M>> knots;
     knots.swap(cachedKnots);
     if (first >= cachedFirst && first - cachedFirst < knots.size())
     {
@@ -81,7 +89,8 @@ std::vector<ScalarDataPoint> DiskDataSet::read_intervals(std::size_t first, std:
     return knots;
 }
 
-std::vector<ScalarDataPoint> DiskDataSet::chunk_streamer(std::size_t count)
+template <std::size_t N, std::size_t M>
+std::vector<DataPoint<N, M>> DiskDataSet<N, M>::chunk_streamer(std::size_t count)
 {
     if (!count)
         throw std::invalid_argument("Chunk size must be positive");
@@ -91,23 +100,31 @@ std::vector<ScalarDataPoint> DiskDataSet::chunk_streamer(std::size_t count)
     return block;
 }
 
-std::size_t DiskDataSet::size() const { return length; }
+template <std::size_t N, std::size_t M>
+std::size_t DiskDataSet<N, M>::size() const { return length; }
 
-std::size_t DiskDataSet::interval_count() const { return length ? length - 1 : 0; }
+template <std::size_t N, std::size_t M>
+std::size_t DiskDataSet<N, M>::interval_count() const { return length ? length - 1 : 0; }
 
-Interval DiskDataSet::get_sample_interval(double x) const
+template <std::size_t N, std::size_t M>
+Interval<N, M> DiskDataSet<N, M>::get_sample_interval(typename DataPoint<N, M>::Input x) const
 {
-    return DataSet::get_sample_interval(x);
+    return DataSet<N, M>::get_sample_interval(x);
 }
 
-std::pair<std::size_t, std::size_t> DiskDataSet::sample_indices(Interval range) const
+template <std::size_t N, std::size_t M>
+std::pair<std::size_t, std::size_t> DiskDataSet<N, M>::sample_indices(Interval<N, M> range) const
 {
-    return DataSet::sample_indices(range);
+    return DataSet<N, M>::sample_indices(range);
 }
 
-Interval DiskDataSet::get_bounds() const
+template <std::size_t N, std::size_t M>
+Interval<N, M> DiskDataSet<N, M>::get_bounds() const
 {
-    return DataSet::get_bounds();
+    return DataSet<N, M>::get_bounds();
 }
 
-void DiskDataSet::rewind() { nextInterval = 0; }
+template <std::size_t N, std::size_t M>
+void DiskDataSet<N, M>::rewind() { nextInterval = 0; }
+
+#endif

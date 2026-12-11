@@ -116,21 +116,21 @@ DataLoader::~DataLoader() noexcept {
     }
 }
 
-static std::unique_ptr<RAMDataSet> load_ram(const DiskDataSet& selection) {
+static std::unique_ptr<RAMDataSet<>> load_ram(const DiskDataSet<>& selection) {
     auto points = selection.read_intervals(0, selection.interval_count());
     if (selection.size() == 1) points.push_back(selection.get_point(0));
-    return std::make_unique<RAMDataSet>(std::move(points));
+    return std::make_unique<RAMDataSet<>>(std::move(points));
 }
 
-std::unique_ptr<RAMDataSet> DataLoader::get_data(Interval range) const {
-    DiskDataSet selection(sortedPath.string(), range);
+std::unique_ptr<RAMDataSet<>> DataLoader::get_data(Interval<> range) const {
+    DiskDataSet<> selection(sortedPath.string(), range);
     if (selection.size() > capacity)
         throw std::length_error("Selected samples exceed RAM capacity");
     return load_ram(selection);
 }
 
-std::unique_ptr<DataSet> DataLoader::get_spline_data(Interval range, std::size_t chunkIntervals) const {
-    auto selection = std::make_unique<DiskDataSet>(sortedPath.string(), range, chunkIntervals);
+std::unique_ptr<DataSet<>> DataLoader::get_spline_data(Interval<> range, std::size_t chunkIntervals) const {
+    auto selection = std::make_unique<DiskDataSet<>>(sortedPath.string(), range, chunkIntervals);
     if (selection->size() > capacity) return selection;
     return load_ram(*selection);
 }

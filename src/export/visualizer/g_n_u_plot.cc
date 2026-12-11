@@ -70,7 +70,7 @@ void GNUPlot::write(std::ostream &output) const
     std::vector<bool> extrapolated;
     auto segment = [&](double left, double right, bool outside) {
         commands << "$curve" << extrapolated.size() << " << EOD\n";
-        for_each_plot_point(false, point, Interval{{left, 0}, {right, 0}});
+        for_each_plot_point(false, point, Interval<>{{left, 0}, {right, 0}});
         commands << "EOD\n";
         extrapolated.push_back(outside);
     };

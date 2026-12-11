@@ -2,7 +2,7 @@
 
 std::vector<double> CubicSplinesBasis::evaluate_basis(double x)
 {
-    Interval point_interval = dataSet.get_sample_interval(x);
+    Interval<> point_interval = dataSet.get_sample_interval(x);
     double x_0 = point_interval.leftBound().x();
 
     double t = (x - x_0);

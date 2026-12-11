@@ -3,8 +3,8 @@
 #include <cmath>
 #include <stdexcept>
 
-BarycentricBasis::BarycentricBasis(DataSet& data)
-    : Basis(data) {
+BarycentricBasis::BarycentricBasis(DataSet<>& data)
+    : Basis<>(data) {
     compute_weights();
 }
 

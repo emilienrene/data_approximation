@@ -4,7 +4,7 @@
 #include <cmath>
 
 void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(ScalarDataPoint)> &emit,
-                                     std::optional<Interval> selection) const
+                                     std::optional<Interval<>> selection) const
 {
     const long double left = domain.leftBound().x();
     const long double width = static_cast<long double>(domain.rightBound().x()) - left;
@@ -67,5 +67,5 @@ void Visualizer::for_each_plot_point(bool drawKnots, const std::function<void(Sc
     flush();
 }
 
-Visualizer::Visualizer(Interpolator &fit, Interval bounds, double step, const DataSet &knots)
+Visualizer::Visualizer(Interpolator<> &fit, Interval<> bounds, double step, const DataSet<> &knots)
     : Export(fit, bounds, step), knots(knots), domain(bounds) {}

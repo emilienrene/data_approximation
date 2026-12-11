@@ -14,7 +14,7 @@
  * A test double supplying already parsed, finite, strictly increasing samples.
  */
 
-class TestDataSet : public DataSet
+class TestDataSet : public DataSet<>
 {
 
   /* ------------------------------------------------------------------------ */
@@ -36,7 +36,7 @@ public:
    * @return Adjacent samples bracketing x.
    * @throws std::out_of_range For fewer than two samples or an out-of-domain query.
    */
-  Interval get_sample_interval(double x) const override;
+  Interval<> get_sample_interval(double x) const override;
 
   /// @copydoc DataSet::size
   std::size_t size() const override;
@@ -49,12 +49,12 @@ public:
    *
    * @return First and last sample.
    */
-  Interval get_bounds() const override;
+  Interval<> get_bounds() const override;
 
     /// @copydoc DataSet::interval_index
     std::size_t interval_index(double x) const override;
     /// @copydoc DataSet::sample_indices
-    std::pair<std::size_t, std::size_t> sample_indices(Interval range) const override;
+    std::pair<std::size_t, std::size_t> sample_indices(Interval<> range) const override;
 
   /* ------------------------------------------------------------------------ */
   /* Members                                                                  */

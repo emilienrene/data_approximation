@@ -2,7 +2,7 @@
 #include "interpolator/lagrange.hh"
 #include <stdexcept>
 
-Lagrange::Lagrange(RAMDataSet& data) : dataSet(data), basis(data) {
+Lagrange::Lagrange(RAMDataSet<>& data) : dataSet(data), basis(data) {
     compute_coefficients();
 }
 
